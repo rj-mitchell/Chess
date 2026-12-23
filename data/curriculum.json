@@ -1,0 +1,62 @@
+{
+  "tracks": [
+    {
+      "key": "tactics",
+      "name": "Tactics",
+      "blurb": "Win pieces and games with short, sharp combinations.",
+      "lessons": [
+        "checks-captures-threats",
+        "forks",
+        "pins",
+        "skewers",
+        "discovered-attacks",
+        "removing-the-defender",
+        "deflection-and-decoy",
+        "in-between-moves",
+        "trapped-pieces",
+        "back-rank-mate",
+        "mating-patterns"
+      ]
+    },
+    {
+      "key": "endgames",
+      "name": "Endgames",
+      "blurb": "Turn an extra pawn into a win, and save the games you should lose.",
+      "lessons": [
+        "king-in-the-endgame",
+        "opposition",
+        "passed-pawns",
+        "rook-endings",
+        "lucena-and-philidor",
+        "drawing-tricks"
+      ]
+    },
+    {
+      "key": "strategy",
+      "name": "Strategy",
+      "blurb": "What to do when there is no tactic: better pieces, better pawns, a plan.",
+      "lessons": [
+        "piece-activity",
+        "open-files",
+        "outposts",
+        "good-and-bad-bishops",
+        "pawn-weaknesses",
+        "king-safety",
+        "when-to-trade"
+      ]
+    },
+    {
+      "key": "openings",
+      "name": "Openings",
+      "blurb": "Start every game with a good position and know the traps.",
+      "lessons": [
+        "opening-principles",
+        "weak-f7",
+        "italian-game",
+        "queens-gambit",
+        "defending-against-e4",
+        "opening-traps"
+      ]
+    }
+  ]
+}

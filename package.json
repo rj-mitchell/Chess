@@ -1,0 +1,17 @@
+{
+  "name": "knight-school",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Interactive chess lessons and puzzles for improving players",
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "index": "node tools/build-index.mjs",
+    "validate": "node tools/validate.mjs",
+    "test": "node --test tools/test/"
+  },
+  "devDependencies": {
+    "chess.js": "1.4.0",
+    "stockfish": "19.0.2"
+  }
+}

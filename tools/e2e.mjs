@@ -1,0 +1,215 @@
+#!/usr/bin/env node
+// Browser test: plays through a lesson and some puzzles like a learner would.
+// Needs Playwright with Chromium available to `require` (not a project dependency).
+//
+//   node tools/e2e.mjs            phone-sized viewport
+//   node tools/e2e.mjs --desktop  desktop viewport, moves made by dragging
+import { createRequire } from 'node:module';
+import { spawn } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Chess } from 'chess.js';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const PORT = 8791;
+const BASE = `http://localhost:${PORT}/`;
+const desktop = process.argv.includes('--desktop');
+const lessonId = process.argv.find((a) => a.startsWith('--lesson='))?.slice(9) || 'forks';
+const json = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
+
+const server = spawn(process.execPath, [join(ROOT, 'tools', 'serve.mjs'), String(PORT)], { stdio: 'ignore' });
+await new Promise((r) => setTimeout(r, 600));
+const browser = await chromium.launch();
+const context = await browser.newContext({ viewport: desktop ? { width: 1280, height: 800 } : { width: 390, height: 844 }, hasTouch: !desktop });
+const page = await context.newPage();
+const problems = [];
+page.on('console', (m) => { if (m.type() === 'error') problems.push(`console: ${m.text()}`); });
+page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+page.on('requestfailed', (r) => { if (!r.url().includes('fonts.g')) problems.push(`request failed: ${r.url()}`); });
+
+let checks = 0;
+function ok(cond, what) { checks++; if (!cond) { problems.push(`FAILED: ${what}`); console.log(`  ✗ ${what}`); } else console.log(`  ✓ ${what}`); }
+
+const BOARD = '.play-board .board';
+async function point(square, sel = BOARD) {
+  const el = page.locator(sel);
+  const box = await el.boundingBox();
+  const o = await el.getAttribute('data-orientation');
+  const f = 'abcdefgh'.indexOf(square[0]), r = +square[1] - 1;
+  const x = o === 'w' ? f : 7 - f, y = o === 'w' ? 7 - r : r;
+  return { x: box.x + (x + 0.5) * box.width / 8, y: box.y + (y + 0.5) * box.height / 8 };
+}
+async function tap(square, sel) { const p = await point(square, sel); await page.mouse.click(p.x, p.y); }
+async function playMove(mv, sel) {
+  if (desktop) {
+    const a = await point(mv.from, sel), b = await point(mv.to, sel);
+    await page.mouse.move(a.x, a.y); await page.mouse.down();
+    await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2, { steps: 4 }); await page.mouse.move(b.x, b.y, { steps: 4 });
+    await page.mouse.up();
+  } else { await tap(mv.from, sel); await page.waitForTimeout(60); await tap(mv.to, sel); }
+  if (mv.promotion) await page.locator(`.board-promo [data-piece="${mv.promotion}"]`).click();
+}
+/** Play the learner's moves of a SAN line, waiting for the opponent's replies. */
+async function solveLine(fen, line, sel) {
+  const chess = new Chess(fen);
+  for (let i = 0; i < line.length; i++) {
+    const san = Array.isArray(line[i]) ? line[i][0] : line[i];
+    const mv = chess.move(san);
+    if (i % 2 === 0) { await playMove(mv, sel); await page.waitForTimeout(i < line.length - 1 ? 1100 : 300); }
+  }
+}
+const store = () => page.evaluate(() => JSON.parse(localStorage.getItem('knight-school.v1') || '{}'));
+
+try {
+  // ---------------------------------------------------------------- home
+  console.log('Home');
+  await page.goto(BASE);
+  await page.waitForSelector('.warmup .board .piece');
+  ok(await page.locator('.track-card').count() === 4, 'four lesson tracks listed');
+  ok(await page.locator('.warmup .piece').count() > 3, 'warm-up puzzle is on the board');
+
+  // ---------------------------------------------------------------- a whole lesson
+  const lesson = json(`data/lessons/${lessonId}.json`);
+  console.log(`Lesson: ${lesson.title}`);
+  await page.goto(`${BASE}#lesson-${lessonId}`);
+  await page.waitForSelector(`${BOARD} .piece`);
+  const next = page.locator('.panel-actions .btn.primary');
+  let triedWrongMove = false, triedWrongChoice = false, triedWrongSquare = false;
+  for (const [i, step] of lesson.steps.entries()) {
+    await page.waitForFunction((n) => document.querySelector('.step-count')?.textContent.startsWith(`Step ${n} `), i + 1);
+    if (step.type === 'watch') {
+      for (let k = 0; k < step.moves.length; k++) { await next.click(); await page.waitForTimeout(40); }
+      ok(await next.textContent() !== 'Next move', `step ${i + 1} watch: all ${step.moves.length} moves played`);
+    } else if (step.type === 'move') {
+      ok(await next.isDisabled(), `step ${i + 1} move: cannot continue before solving`);
+      await page.waitForTimeout(350);
+      const wrongSan = Object.keys(step.wrong || {})[0];
+      if (wrongSan && !triedWrongMove) {
+        triedWrongMove = true;
+        await playMove(new Chess(step.fen).move(wrongSan));
+        await page.waitForSelector('.feedback.bad');
+        ok((await page.locator('.feedback.bad').textContent()).includes(step.wrong[wrongSan].slice(0, 20)), `step ${i + 1} move: wrong move gets its own explanation`);
+        await page.waitForTimeout(1000);
+      }
+      await solveLine(step.fen, step.line);
+      await page.waitForSelector('.feedback.good .verdict');
+      ok(!(await next.isDisabled()), `step ${i + 1} move: solved`);
+    } else if (step.type === 'choice') {
+      const wrongIdx = step.options.findIndex((o) => !o.correct), rightIdx = step.options.findIndex((o) => o.correct);
+      if (!triedWrongChoice) { triedWrongChoice = true; await page.locator('.option').nth(wrongIdx).click(); ok(await page.locator('.option.wrong').count() === 1, `step ${i + 1} choice: wrong answer marked`); }
+      await page.locator('.option').nth(rightIdx).click();
+      ok(await page.locator('.option.right').count() === 1, `step ${i + 1} choice: right answer accepted`);
+    } else if (step.type === 'squares') {
+      if (!triedWrongSquare) {
+        triedWrongSquare = true;
+        const miss = ['h1', 'a8', 'h8', 'a1'].find((s) => !step.targets.includes(s));
+        await tap(miss);
+        await page.waitForSelector('.feedback.bad');
+        ok(true, `step ${i + 1} squares: wrong square rejected`);
+      }
+      for (const t of step.targets) await tap(t);
+      await page.waitForSelector('.feedback.good');
+      ok(!(await next.isDisabled()), `step ${i + 1} squares: all targets found`);
+    }
+    await next.click();
+  }
+  await page.waitForSelector('.finish-card');
+  const afterLesson = await store();
+  ok(afterLesson.lessons[lessonId]?.done === true, 'lesson saved as done');
+  ok(afterLesson.lessons[lessonId].best < 100 && afterLesson.lessons[lessonId].best > 0, `score reflects the deliberate mistakes (${afterLesson.lessons[lessonId].best}%)`);
+
+  // ---------------------------------------------------------------- practice puzzles
+  console.log('Practice');
+  const bank = json('data/puzzles/fork.json');
+  const toSpec = (p) => { const c = new Chess(p[1]); const sans = p[2].split(' ').map((u) => c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }).san); const s = new Chess(p[1]); s.move(sans[0]); return { fen: s.fen(), line: sans.slice(1) }; };
+  await page.goto(`${BASE}#practice-fork`);
+  await page.waitForSelector(`${BOARD}[data-puzzle]`);
+  await page.waitForFunction(() => document.querySelector('.task')?.textContent.includes('to move'));
+  let id = await page.locator(BOARD).getAttribute('data-puzzle');
+  let spec = toSpec(bank.find((p) => p[0] === id));
+  await solveLine(spec.fen, spec.line);
+  await page.waitForSelector('.rating-change');
+  let st = await store();
+  ok(st.rating > 1000, `solving a puzzle raises the rating (${st.rating})`);
+  ok(st.themes.fork.solved === 1, 'solved puzzle counted for its theme');
+
+  await page.locator('.panel-actions .btn.primary').click();
+  await page.waitForFunction((old) => document.querySelector('.play-board .board').dataset.puzzle !== old, id);
+  await page.waitForFunction(() => document.querySelector('.task')?.textContent.includes('to move'));
+  id = await page.locator(BOARD).getAttribute('data-puzzle');
+  const second = bank.find((p) => p[0] === id);
+  spec = toSpec(second);
+  const c = new Chess(spec.fen);
+  const best = c.move(spec.line[0]); c.undo();
+  const bad = c.moves({ verbose: true }).find((m) => m.san !== best.san && !m.san.includes('#') && !m.promotion);
+  await playMove(bad);
+  await page.waitForSelector('.feedback.bad');
+  const before = st.rating;
+  st = await store();
+  ok(st.rating < before, `a wrong move lowers the rating (${before} → ${st.rating})`);
+  ok(st.review.length === 1 && st.review[0].id === id, 'missed puzzle goes on the review pile');
+  await page.waitForTimeout(900);
+  await page.getByRole('button', { name: 'Show answer' }).click();
+  await page.waitForSelector('.result:not([hidden])');
+  ok(true, 'show answer plays out the solution');
+
+  // ---------------------------------------------------------------- review, including a promotion
+  console.log('Review');
+  await page.goto(`${BASE}#review`);
+  await page.waitForSelector('.finish-card');
+  ok((await page.locator('.finish-card h1').textContent()).includes('Nothing to review'), 'nothing due on the same day');
+  const promo = json('data/puzzles/promotion.json').find((p) => { const s = toSpec(p); return /=/.test(s.line[0]) && s.line.length <= 3; });
+  await page.evaluate(({ id, promo }) => {
+    const s = JSON.parse(localStorage.getItem('knight-school.v1'));
+    s.review = [{ ...s.review.find((r) => r.id === id), due: '2000-01-01' }, { id: promo[0], fen: promo[1], moves: promo[2], rating: promo[3], theme: 'promotion', box: 0, due: '2000-01-02' }];
+    localStorage.setItem('knight-school.v1', JSON.stringify(s));
+  }, { id, promo });
+  await page.reload();
+  await page.waitForSelector(`${BOARD}[data-puzzle]`);
+  await page.waitForFunction(() => document.querySelector('.task')?.textContent.includes('to move'));
+  await solveLine(spec.fen, spec.line);
+  await page.waitForSelector('.result:not([hidden])');
+  await page.locator('.panel-actions .btn.primary').click();
+  await page.waitForFunction((pid) => document.querySelector('.play-board .board').dataset.puzzle === pid, promo[0]);
+  await page.waitForFunction(() => document.querySelector('.task')?.textContent.includes('to move'));
+  const pspec = toSpec(promo);
+  await solveLine(pspec.fen, pspec.line);
+  await page.waitForSelector('.result:not([hidden])');
+  ok(true, 'promotion chooser works');
+  await page.locator('.panel-actions .btn.primary').click();
+  await page.waitForSelector('.finish-card');
+  ok((await page.locator('.finish-card .score').textContent()).includes('2 of 2'), 'review session reports both solved');
+  st = await store();
+  ok(st.review.length === 2 && st.review.every((r) => r.box === 1), 'solved review puzzles move to a longer gap');
+
+  // ---------------------------------------------------------------- menus
+  console.log('Menus');
+  await page.goto(`${BASE}#practice`);
+  await page.waitForSelector('.theme-tile');
+  ok(await page.locator('.theme-tile').count() > 40, 'practice menu lists the themes');
+  await page.goto(`${BASE}#track-tactics`);
+  await page.waitForSelector('.lesson-row');
+  ok(await page.locator('.lesson-state.done').count() >= 1, 'finished lesson shows as done in its track');
+  await page.goto(`${BASE}#progress`);
+  await page.waitForSelector('.stats');
+  await page.getByRole('button', { name: 'Reset all progress' }).click();
+  await page.getByRole('button', { name: 'Yes, start again' }).click();
+  st = await store();
+  ok(st.rating === 1000 && Object.keys(st.lessons).length === 0, 'reset clears everything');
+  await page.goto(`${BASE}#nonsense`);
+  await page.waitForSelector('.warmup');
+  ok(page.url().endsWith('#home'), 'unknown address goes home');
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+  ok(!wide, 'no sideways scrolling');
+} catch (e) {
+  problems.push(`test crashed: ${e.message.split('\n')[0]}`);
+  await page.screenshot({ path: join(ROOT, '.cache', 'e2e-failure.png') }).catch(() => {});
+}
+
+await browser.close();
+server.kill();
+console.log(problems.length ? `\n${problems.length} problem(s):\n${problems.join('\n')}` : `\nAll ${checks} checks passed (${desktop ? 'desktop, dragging' : 'phone, tapping'}).`);
+process.exit(problems.length ? 1 : 0);
