@@ -1,0 +1,247 @@
+{
+  "id": "mating-patterns",
+  "track": "tactics",
+  "title": "Checkmate patterns",
+  "blurb": "Learn four mating shapes, then spot them quickly in your own games.",
+  "intro": "Many checkmates follow the same few shapes. Once you know them, you can spot the finish in your own games. Here you learn four: the supported queen, the ladder, the smothered mate and the Arabian mate.",
+  "practice": [
+    "mate-in-1",
+    "mate-in-2",
+    "smothered-mate",
+    "arabian-mate"
+  ],
+  "steps": [
+    {
+      "type": "show",
+      "part": "The supported queen",
+      "title": "Pattern one: the supported queen",
+      "fen": "5rk1/5ppp/8/8/8/3B3Q/5PPP/6K1 w - - 0 1",
+      "arrows": [
+        "h3h7",
+        "d3h7:blue"
+      ],
+      "text": "Strong players know the shapes of common mates.\n\nThe first is the **supported queen**. The queen lands right next to the king with a friend guarding her. Here Qxh7 is mate, because the bishop on d3 protects h7.",
+      "facts": [
+        {
+          "mate": "Qxh7#"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Find her friend",
+      "fen": "4r2k/2b3p1/4q1Qp/8/6RP/P5PK/8/8 w - - 0 49",
+      "text": "First spot which of your pieces can guard a square beside the black king. Then bring the queen there.",
+      "prompt": "White to move. Checkmate in one.",
+      "line": [
+        "Qxg7#"
+      ],
+      "hint": "Find a square next to the king where another white piece protects your queen.",
+      "explain": "The king could not take the queen because the rook on g4 was guarding her from below. A guard counts even when it is pinned, as this rook is.",
+      "wrong": {
+        "Qxh6+": "Nothing protects the queen on h6, so the pawn on g7 takes her."
+      },
+      "facts": [
+        {
+          "mate": "Qxg7#"
+        },
+        {
+          "pinned": "g4"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "A friend far away",
+      "fen": "8/1q1P1rk1/5b2/p2Q4/4N1p1/8/PPP5/1K1R4 b - - 0 47",
+      "text": "The piece that guards your queen does not have to stand near her.",
+      "prompt": "Black to move. Checkmate in one.",
+      "line": [
+        "Qxb2#"
+      ],
+      "hint": "The bishop on f6 looks a long way down one diagonal. Where does it lead?",
+      "explain": "The bishop protected the queen from the far side of the board. Long-range helpers are easy to miss.",
+      "facts": [
+        {
+          "mate": "Qxb2#"
+        }
+      ]
+    },
+    {
+      "type": "watch",
+      "part": "The ladder",
+      "title": "Pattern two: the ladder",
+      "fen": "8/8/8/4k3/8/8/8/RK5R w - - 0 1",
+      "text": "Two rooks can mate without help. This is the **ladder**: one rook holds a row while the other checks on the next, pushing the king to the edge.",
+      "moves": [
+        "Ra4",
+        "Kf5",
+        "Rh5+",
+        "Kg6",
+        "Rb5",
+        "Kf6",
+        "Ra6+",
+        "Ke7",
+        "Rb7+",
+        "Kd8",
+        "Ra8#"
+      ],
+      "notes": {
+        "0": "The first rook makes a fence. The king cannot cross the fourth row.",
+        "2": "The other rook checks and takes over one row higher.",
+        "4": "The king attacked the rook, so it runs to the far side of the board.",
+        "6": "The rooks take turns again.",
+        "10": "The king has run out of board. Checkmate."
+      }
+    },
+    {
+      "type": "move",
+      "title": "Climb the ladder",
+      "fen": "5rk1/8/6p1/1P2R3/6R1/6P1/6K1/5r2 b - - 0 47",
+      "text": "This time you are Black. Think about which rook should check first.",
+      "prompt": "Black to move. Checkmate in two with your rooks.",
+      "line": [
+        "R8f2+",
+        "Kh3",
+        "Rh1#"
+      ],
+      "hint": "One rook can check along the second row while the other guards it. Then what can the guarding rook do?",
+      "explain": "The ladder. The first check drove the king to h3. The rook on f2 then held the second row, and the other rook mated on the h-file.",
+      "wrong": {
+        "R1f2+": "The king goes to h3, and now your rook on f8 cannot reach the h-file because your own king is in the way. Check with that rook first."
+      }
+    },
+    {
+      "type": "watch",
+      "part": "The smothered mate",
+      "title": "Pattern three: smothered mate",
+      "fen": "3r3k/pp1b1Qbp/6p1/4p1N1/8/1BP5/PP4PK/2q5 w - - 0 32",
+      "text": "A **smothered mate** is a knight mating a king that is shut in by its own pieces. The most famous version starts with a **sacrifice**: you give up your queen on purpose.",
+      "moves": [
+        "Qg8+",
+        "Rxg8",
+        "Nf7#"
+      ],
+      "notes": {
+        "0": "The queen is offered on g8. The bishop on b3 protects her, so the king cannot take.",
+        "1": "Black has to take with the rook, which now blocks in its own king.",
+        "2": "The knight gives check. The king has no square and nothing can take the knight."
+      }
+    },
+    {
+      "type": "move",
+      "title": "Your turn to smother",
+      "fen": "r1bqr2k/pppppQbp/5np1/n5N1/8/1B1P4/PPP2PPP/R1B2RK1 w - - 3 13",
+      "text": "The same plan in a new position. This time Black has two ways to take your queen.",
+      "prompt": "White to move. Checkmate in two.",
+      "line": [
+        "Qg8+",
+        "Nxg8",
+        "Nf7#"
+      ],
+      "hint": "How can you force a black piece to fill the last square beside the king?",
+      "explain": "The same idea, with a knight taking on g8. Whichever piece takes the queen ends up trapping its own king.",
+      "wrong": {
+        "Qxe8+": "Black takes the queen back and there is no mate. Keep the black pieces crowded round their king."
+      }
+    },
+    {
+      "type": "show",
+      "part": "The Arabian mate",
+      "title": "Pattern four: the Arabian mate",
+      "fen": "7k/7R/5N2/8/8/8/8/6K1 b - - 0 1",
+      "arrows": [
+        "f6h7:blue",
+        "f6g8"
+      ],
+      "text": "In the **Arabian mate** a rook and knight trap a king in the corner.\n\nThe knight on f6 does two jobs. It protects the rook on h7 and it covers g8. The rook gives check and covers g7.",
+      "facts": [
+        {
+          "attackers": "h7",
+          "by": "w",
+          "count": 1
+        },
+        {
+          "attackers": "g8",
+          "by": "w",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "The knight is ready",
+      "fen": "7k/5R1p/4PN2/3pr3/7K/1P5P/5r2/8 w - - 1 48",
+      "text": "Check which squares your knight guards before you move a rook.",
+      "prompt": "White to move. Checkmate in one.",
+      "line": [
+        "Rxh7#"
+      ],
+      "hint": "Which square next to the king does your knight protect?",
+      "explain": "Rook beside the king, knight guarding it: the Arabian shape exactly.",
+      "facts": [
+        {
+          "mate": "Rxh7#"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Set up the shape",
+      "fen": "4Nbk1/3R4/4p1p1/8/1p2KPP1/2r5/8/8 w - - 7 56",
+      "text": "This time your knight has to get into place first.",
+      "prompt": "White to move. Checkmate in two.",
+      "line": [
+        "Nf6+",
+        "Kh8",
+        "Rh7#"
+      ],
+      "hint": "Put your knight on its best Arabian square first.",
+      "explain": "The knight check drove the king into the corner, and from f6 the knight then protected the rook on h7.",
+      "wrong": {
+        "Rg7+": "The bishop takes the rook. Bring the knight up first."
+      }
+    },
+    {
+      "type": "move",
+      "part": "Test yourself",
+      "title": "Which pattern? (1)",
+      "fen": "8/8/2r5/3k4/3rp3/1P6/1P4Q1/1K6 b - - 1 56",
+      "text": "Now nobody tells you the pattern. Look at the white king and pick the shape that fits.",
+      "prompt": "Black to move. Checkmate in two.",
+      "line": [
+        "Rd1+",
+        "Ka2",
+        "Ra6#"
+      ],
+      "hint": "Black has two rooks. Which pattern uses them one after the other?",
+      "explain": "The ladder. One rook checked along the first rank and the other came to the a-file to finish.",
+      "wrong": {
+        "Rc1+": "The king takes the rook, because nothing protects it on c1."
+      }
+    },
+    {
+      "type": "move",
+      "title": "Which pattern? (2)",
+      "fen": "5r1k/pp2n1pp/3N4/4p3/4P3/3P4/PPP1q1PP/5R1K w - - 0 24",
+      "text": "One more. Look at what surrounds the black king.",
+      "prompt": "White to move. Checkmate in two.",
+      "line": [
+        "Rxf8+",
+        "Ng8",
+        "Nf7#"
+      ],
+      "hint": "The black king has very little room. What happens if another of its own pieces fills g8?",
+      "explain": "A smothered mate. The only way out of the rook check was to block on g8, which left the king with no square at all.",
+      "wrong": {
+        "Nf7+": "Too soon: the rook on f8 takes your knight. Deal with that rook first."
+      }
+    }
+  ],
+  "takeaways": [
+    "A queen next to the king is often mate if something protects her.",
+    "With two rooks, fence the king off with one and check with the other.",
+    "A king surrounded by its own pieces may be mated by a single knight.",
+    "Rook and knight work together to trap a king in the corner."
+  ]
+}

@@ -1,0 +1,268 @@
+{
+  "id": "defending-against-e4",
+  "track": "openings",
+  "title": "Meeting 1.e4 as Black",
+  "blurb": "Four good replies to the king pawn, and the plan behind each.",
+  "intro": "When White starts with 1.e4, you need a reply you understand. Here are four good ones and the plan behind each. Then pick one and stick with it for a while, so you learn its ideas.",
+  "practice": [
+    "opening-sicilian",
+    "opening-french",
+    "opening-caro-kann"
+  ],
+  "steps": [
+    {
+      "part": "The classical 1...e5",
+      "type": "watch",
+      "title": "1...e5: meet it head on",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "text": "Here are four popular replies to 1.e4. The **classical** one is 1...e5: take an equal share of the centre. Learn this one first.",
+      "moves": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "c3",
+        "Nf6",
+        "d3",
+        "d6",
+        "O-O",
+        "O-O"
+      ],
+      "notes": {
+        "1": "Now your queen and bishop can come out.",
+        "3": "Develop a piece and defend e5 at the same time.",
+        "5": "The bishop points at f2, the weak spot next to the White king.",
+        "7": "Another piece out, and it attacks e4.",
+        "11": "Both kings are safe. These open games are full of tactics, so look for them every move."
+      }
+    },
+    {
+      "type": "choice",
+      "title": "Defend your pawn",
+      "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+      "orientation": "black",
+      "question": "Black to move. The knight attacks e5. Which move defends it well?",
+      "options": [
+        {
+          "text": "Nc6",
+          "move": "Nc6",
+          "correct": true,
+          "why": "You defend the pawn and develop a piece in one move."
+        },
+        {
+          "text": "f6",
+          "move": "f6",
+          "correct": false,
+          "why": "This weakens your king. White can even take on e5 with the knight and attack with the queen."
+        }
+      ]
+    },
+    {
+      "part": "The Sicilian",
+      "type": "watch",
+      "title": "1...c5: the Sicilian",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "text": "The **Sicilian** fights for d4 from the side. The two halves of the board look different, so games are sharp.",
+      "moves": [
+        "e4",
+        "c5",
+        "Nf3",
+        "d6",
+        "d4",
+        "cxd4",
+        "Nxd4",
+        "Nf6",
+        "Nc3",
+        "a6"
+      ],
+      "notes": {
+        "1": "The c-pawn guards d4 without copying White.",
+        "5": "Black swaps a side pawn for a centre pawn. That is the big idea.",
+        "7": "Develop and hit e4.",
+        "9": "Black stops pieces landing on b5. Later Black often attacks along the c-file, which has no black pawn now, while White attacks the king."
+      }
+    },
+    {
+      "type": "move",
+      "title": "A Sicilian tactic",
+      "fen": "r1bq1rk1/pp4bp/3Ppnp1/4p1B1/PP2N3/8/3QBPPP/R4RK1 b - - 1 16",
+      "text": "Sharp Sicilian games are often won by spotting a loose piece. In this one, the bishop on g5 makes your knight look stuck.",
+      "prompt": "Black to move. Find a capture that wins a piece.",
+      "line": [
+        "Nxe4",
+        "Bxd8",
+        "Nxd2"
+      ],
+      "hint": "Which white piece has no defender? Then count what happens if White takes your queen.",
+      "explain": "The knight on e4 had no defender. After White took your queen, your knight took White's, so you are a knight ahead. The bishop on d8 is still attacked, and your knight also hits the rook on f1.",
+      "facts": [
+        {
+          "undefended": "e4"
+        },
+        {
+          "eval": "black-winning"
+        }
+      ]
+    },
+    {
+      "part": "The French",
+      "type": "watch",
+      "title": "1...e6: the French",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "text": "The **French** builds a **pawn chain**, pawns that guard each other in a slanting line. Then it hits back at White's chain.",
+      "moves": [
+        "e4",
+        "e6",
+        "d4",
+        "d5",
+        "e5",
+        "c5",
+        "c3",
+        "Nc6",
+        "Nf3",
+        "Qb6"
+      ],
+      "notes": {
+        "1": "This prepares ...d5. The catch: the e6 pawn shuts in the bishop on c8.",
+        "3": "Black challenges e4 straight away.",
+        "4": "White pushes past and takes space.",
+        "5": "The key blow. Black attacks the bottom of the pawn chain at d4.",
+        "9": "The knight and c-pawn press on d4, and the queen backs them up."
+      }
+    },
+    {
+      "type": "choice",
+      "title": "The French pawn break",
+      "fen": "rnbqkbnr/ppp2ppp/4p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+      "orientation": "black",
+      "question": "Black to move. A **pawn break** is a pawn push that attacks the enemy pawn chain. Which one is right here?",
+      "options": [
+        {
+          "text": "c5",
+          "move": "c5",
+          "correct": true,
+          "why": "It attacks d4, the pawn that holds up e5. Look for this move in every French."
+        },
+        {
+          "text": "g5",
+          "move": "g5",
+          "correct": false,
+          "why": "This leaves d4 alone and only loosens the pawns on your **kingside** (the e to h files)."
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "A French tactic",
+      "fen": "2kr3r/Qp1n1ppp/2pb1qn1/3p4/5P2/2NP1BP1/PPPB3P/R4RK1 b - - 0 14",
+      "text": "In a French, your dark-squared bishop is the free one. Here White's queen has wandered off to grab a pawn.",
+      "prompt": "Black to move. Use your dark-squared bishop to win the queen.",
+      "line": [
+        "Bc5+",
+        "Qxc5",
+        "Nxc5"
+      ],
+      "hint": "Look for a bishop check that attacks the queen at the same moment.",
+      "explain": "The bishop checked the king and attacked the queen at once. White had to give up the queen for the bishop."
+    },
+    {
+      "part": "The Caro-Kann",
+      "type": "watch",
+      "title": "1...c6: the Caro-Kann",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "text": "The **Caro-Kann** also plays for ...d5, but it keeps a path open for the bishop on c8.",
+      "moves": [
+        "e4",
+        "c6",
+        "d4",
+        "d5",
+        "e5",
+        "Bf5",
+        "Nf3",
+        "e6",
+        "Be2",
+        "c5"
+      ],
+      "notes": {
+        "1": "This prepares ...d5, with the c-pawn ready to take back.",
+        "5": "The bishop gets out first. This is the point.",
+        "7": "Only now does the e-pawn move.",
+        "9": "Black still gets to hit d4 with the c-pawn, after spending one extra move on it."
+      }
+    },
+    {
+      "type": "choice",
+      "title": "Which defence is it?",
+      "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+      "orientation": "black",
+      "question": "You want ...d5, and you want your light-squared bishop (the one on c8) out before you play ...e6. What do you play now?",
+      "options": [
+        {
+          "text": "c6, the Caro-Kann",
+          "correct": true,
+          "why": "Yes. After ...d5 the bishop can still leave through f5 or g4."
+        },
+        {
+          "text": "e6, the French",
+          "correct": false,
+          "why": "That shuts the bishop in at once."
+        },
+        {
+          "text": "c5, the Sicilian",
+          "correct": false,
+          "why": "A good move, but the plan there is to fight for d4 from the side, not to build with ...d5 first."
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "A Caro-Kann tactic",
+      "fen": "rn1qkbnr/pp2p1pp/2p5/5B2/3P4/8/PPP2PPP/R1BQK1NR b KQkq - 0 7",
+      "text": "This one came from a Caro-Kann. White has just taken your bishop on f5.",
+      "prompt": "Black to move. Win the bishop back with a queen check.",
+      "line": [
+        "Qa5+",
+        "Bd2",
+        "Qxf5"
+      ],
+      "hint": "Which check lets your queen look along the fifth rank?",
+      "explain": "The check and the attack on f5 came from the same square. White had to deal with the check first.",
+      "facts": [
+        {
+          "undefended": "f5"
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Your choice",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "question": "You now know four defences. What is the best way to get good at meeting 1.e4?",
+      "options": [
+        {
+          "text": "Pick one and stick with it for a while",
+          "correct": true,
+          "why": "Yes. You will see the same plans again and again and learn them well. 1...e5 is a great one to start with."
+        },
+        {
+          "text": "Play a different one every game",
+          "correct": false,
+          "why": "Then every game is new, and you never get to know any of the plans."
+        },
+        {
+          "text": "Memorise twenty moves of all four",
+          "correct": false,
+          "why": "Your opponent will soon play something else. The plan matters more than a long line."
+        }
+      ]
+    }
+  ],
+  "takeaways": [
+    "1...e5 shares the centre and is the best one to learn first.",
+    "The Sicilian 1...c5 fights for d4 from the side and leads to sharp games.",
+    "The French and Caro-Kann both play ...d5, and the Caro-Kann lets the c8 bishop out first.",
+    "Pick one defence and stick with it for a while."
+  ]
+}

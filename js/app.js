@@ -2,6 +2,7 @@
 import { homeView, trackView, practiceMenuView, progressView } from './views.js';
 import { lessonView } from './lesson.js';
 import { practiceView, reviewView } from './puzzle.js';
+import { ensureSprite } from './board.js';
 import { h } from './util.js';
 
 const main = document.getElementById('main');
@@ -44,5 +45,6 @@ async function render() {
   }
 }
 
+ensureSprite();
 addEventListener('hashchange', render);
 render();

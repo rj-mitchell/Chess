@@ -1,0 +1,367 @@
+{
+  "id": "pawn-weaknesses",
+  "track": "strategy",
+  "title": "Weak pawns",
+  "blurb": "Pawns cannot step back, so their weaknesses last. Find them and attack.",
+  "intro": "Pawns cannot step back, so a weak one can stay weak all game. Learn to spot isolated, doubled and backward pawns. Then you can attack your opponent's and avoid making your own.",
+  "practice": [
+    "pawn-endgame"
+  ],
+  "steps": [
+    {
+      "type": "show",
+      "part": "Isolated pawns",
+      "title": "The lonely pawn",
+      "fen": "8/pp4pp/4k3/4p3/8/8/PP3PPP/4R1K1 w - - 0 1",
+      "arrows": [
+        "e1e5:red"
+      ],
+      "marks": [
+        "e5:red"
+      ],
+      "text": "Pawns can never step back, so a weakness often lasts all game.\n\nBlack's e5 pawn is **isolated**: there is no black pawn on the d-file or f-file. No pawn can protect it, so the king has to stay and guard it while White's rook attacks.",
+      "facts": [
+        {
+          "isolated": "e5"
+        },
+        {
+          "attackers": "e5",
+          "by": "w",
+          "count": 1
+        },
+        {
+          "attackers": "e5",
+          "by": "b",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "squares",
+      "title": "Isolated pawns",
+      "fen": "6k1/1p4pp/2p1p3/8/3P4/8/P4PPP/6K1 w - - 0 1",
+      "text": "Check the files on both sides of each pawn.",
+      "prompt": "Tap every isolated pawn, White's and Black's.",
+      "targets": [
+        "a2",
+        "d4",
+        "e6"
+      ],
+      "explain": "a2 has no white pawn beside it on the b-file. d4 has no white pawn on the c-file or e-file. e6 has no black pawn on the d-file or f-file.",
+      "facts": [
+        {
+          "isolated": "a2"
+        },
+        {
+          "isolated": "d4"
+        },
+        {
+          "isolated": "e6"
+        }
+      ]
+    },
+    {
+      "type": "show",
+      "part": "Doubled pawns",
+      "title": "Two on one file",
+      "fen": "4k3/ppp3pp/8/8/4P3/4P3/PP3PPP/4K3 w - - 0 1",
+      "marks": [
+        "e3:yellow",
+        "e4:yellow"
+      ],
+      "text": "White's pawns on e3 and e4 are **doubled**: two pawns of one colour on the same file. It happens after a capture.\n\nNeither one can protect the other, and the back one cannot move while the front one is in its way.",
+      "facts": [
+        {
+          "doubled": "e3"
+        },
+        {
+          "doubled": "e4"
+        }
+      ]
+    },
+    {
+      "type": "squares",
+      "title": "Doubled pawns",
+      "fen": "6k1/pp3p1p/5p2/8/2P5/2P1P3/P4PPP/6K1 w - - 0 1",
+      "text": "Now look for both colours.",
+      "prompt": "Tap all the doubled pawns, both colours.",
+      "targets": [
+        "c3",
+        "c4",
+        "f6",
+        "f7"
+      ],
+      "explain": "White is doubled on the c-file and Black on the f-file. Doubled pawns are not always bad, but they are often harder to defend and to push.",
+      "facts": [
+        {
+          "doubled": "c3"
+        },
+        {
+          "doubled": "c4"
+        },
+        {
+          "doubled": "f6"
+        },
+        {
+          "doubled": "f7"
+        }
+      ]
+    },
+    {
+      "type": "show",
+      "part": "Backward pawns",
+      "title": "Left behind",
+      "fen": "8/pp2kppp/3p4/4p3/4P3/8/PPP2PPP/3R2K1 w - - 0 1",
+      "arrows": [
+        "d1d6:red",
+        "e4d5"
+      ],
+      "marks": [
+        "d6:red"
+      ],
+      "text": "Black's d6 pawn is **backward**. The pawns beside it have gone past or gone missing, so none can protect it. If it steps to d5, White's e4 pawn takes it.\n\nWhite has no d-pawn, so the rook can attack d6 down this **half-open file**.",
+      "facts": [
+        {
+          "halfOpenFile": "d",
+          "for": "w"
+        },
+        {
+          "attackers": "d6",
+          "by": "w",
+          "count": 1
+        },
+        {
+          "attackers": "d5",
+          "by": "w",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "type": "squares",
+      "title": "Find the backward pawn",
+      "fen": "rnbq1rk1/1p2bppp/p2p1n2/4p3/4P3/1NN5/PPP1BPPP/R1BQ1RK1 w - - 6 9",
+      "text": "This one comes from a real opening. Look for a pawn its neighbours have left behind.",
+      "prompt": "Tap Black's backward pawn.",
+      "targets": [
+        "d6"
+      ],
+      "explain": "The c-pawn is gone and the e-pawn has moved past. d6 is hard to push, because White's pawn, knight and queen all watch d5. White can attack it down the half-open d-file.",
+      "facts": [
+        {
+          "halfOpenFile": "d",
+          "for": "w"
+        },
+        {
+          "piece": "p",
+          "on": "d6"
+        },
+        {
+          "attackers": "d5",
+          "by": "w",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "type": "watch",
+      "part": "Blockade, then pile up",
+      "title": "Blockade, then pile up",
+      "fen": "2rr2k1/pp3ppp/4bn2/3p4/8/4PNP1/PP3PBP/2RR2K1 w - - 0 1",
+      "text": "Before you attack a weak pawn, stop it moving. A piece right in front of it is called a **blockade**. Watch White blockade d5, then line up more attackers.",
+      "moves": [
+        "Nd4",
+        "Kf8",
+        "Rd2",
+        "Ke7",
+        "Rcd1"
+      ],
+      "notes": {
+        "0": "The blockade. The d-pawn cannot move, and it even shields the knight from the rook on d8.",
+        "2": "White gets ready to put both rooks on the d-file.",
+        "4": "Both rooks wait behind the knight, and the bishop on g2 already attacks d5. When the knight moves, the rooks join in."
+      }
+    },
+    {
+      "type": "squares",
+      "title": "Choose the blockade square",
+      "fen": "r2q1rk1/pp2bppp/2n1bn2/3p4/8/2N1PNP1/PP3PBP/R1BQ1RK1 w - - 0 1",
+      "text": "This is the first job against any isolated pawn.",
+      "prompt": "Black's d-pawn is isolated. Tap the square where a white piece would blockade it.",
+      "targets": [
+        "d4"
+      ],
+      "explain": "A piece on d4 stops the pawn, and no black pawn can ever chase it away. A knight is the best blockader: it can jump over things and still attack from there.",
+      "facts": [
+        {
+          "isolated": "d5"
+        },
+        {
+          "outpost": "d4",
+          "for": "w"
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Count before you take",
+      "fen": "2rr2k1/pp3ppp/5n2/3p4/8/1PN3P1/P2RPPKP/3R4 w - - 0 1",
+      "question": "How many white pieces can join an attack on d5, and how many black pieces defend it?",
+      "options": [
+        {
+          "text": "3 attackers, 2 defenders",
+          "correct": true,
+          "why": "The knight on c3 and the rook on d2 attack it, and the rook on d1 backs up from behind. Black has the knight on f6 and the rook on d8."
+        },
+        {
+          "text": "2 attackers, 2 defenders",
+          "correct": false,
+          "why": "Do not forget the rook on d1. Once the rook in front has moved, it joins in."
+        },
+        {
+          "text": "3 attackers, 3 defenders",
+          "correct": false,
+          "why": "The rook on c8 is not on the d-file and cannot recapture on d5."
+        }
+      ],
+      "facts": [
+        {
+          "attackers": "d5",
+          "by": "w",
+          "count": 2
+        },
+        {
+          "attackers": "d5",
+          "by": "b",
+          "count": 2
+        }
+      ],
+      "text": "The second job: have more attackers than the pawn has defenders."
+    },
+    {
+      "type": "move",
+      "title": "Win the pawn",
+      "fen": "2rr2k1/pp3ppp/5n2/3p4/8/1PN3P1/P2RPPKP/3R4 w - - 0 1",
+      "text": "You have more attackers than defenders. Capture with the cheapest piece first.",
+      "prompt": "White to move. Win the isolated pawn.",
+      "line": [
+        "Nxd5",
+        "Rxd5",
+        "Rxd5",
+        "Nxd5",
+        "Rxd5"
+      ],
+      "hint": "Start with the piece that is worth least.",
+      "explain": "After all the captures White is a clear pawn up. Three attackers beat two defenders.",
+      "wrong": {
+        "Rxd5": "...Nxd5 wins your rook, and you only got a pawn for it. Lead with the knight, your cheapest attacker."
+      },
+      "facts": [
+        {
+          "eval": "white-better",
+          "after": [
+            "Nxd5",
+            "Rxd5",
+            "Rxd5",
+            "Nxd5",
+            "Rxd5"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "show",
+      "part": "Keeping your pawns healthy",
+      "title": "Look after your own pawns",
+      "fen": "6k1/pp3ppp/8/8/8/8/P1P1P1PP/6K1 w - - 0 1",
+      "marks": [
+        "a2:red",
+        "c2:red",
+        "e2:red",
+        "g2",
+        "h2"
+      ],
+      "text": "A **pawn island** is a group of your pawns on files next to each other, cut off from the rest.\n\nWhite has four islands and Black has two. Fewer is better, because pawns in a group can protect each other. So before you capture with a pawn, picture the islands you will have afterwards.",
+      "facts": [
+        {
+          "isolated": "a2"
+        },
+        {
+          "isolated": "c2"
+        },
+        {
+          "isolated": "e2"
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Count the islands",
+      "fen": "4k3/p1pp1p1p/8/8/8/8/PP3PPP/4K3 w - - 0 1",
+      "question": "How many pawn islands does Black have?",
+      "options": [
+        {
+          "text": "2",
+          "correct": false,
+          "why": "That is White's count: a2 and b2, then f2, g2 and h2."
+        },
+        {
+          "text": "3",
+          "correct": false,
+          "why": "Look for the empty files: b, e and g. Each gap splits the pawns again."
+        },
+        {
+          "text": "4",
+          "correct": true,
+          "why": "a7, then c7 and d7, then f7, then h7. Fewer islands is better, because pawns in a group can protect each other."
+        }
+      ],
+      "facts": [
+        {
+          "isolated": "a7"
+        },
+        {
+          "isolated": "f7"
+        },
+        {
+          "isolated": "h7"
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Which way to take?",
+      "fen": "4k3/ppp2ppp/8/8/8/2n5/PP1P1PPP/4K3 w - - 0 1",
+      "question": "Black's knight has just taken your knight on c3. Which recapture keeps your pawns healthier?",
+      "options": [
+        {
+          "text": "dxc3",
+          "move": "dxc3",
+          "correct": true,
+          "why": "You get two islands: a2, b2, c3 and f2, g2, h2. Every pawn has a neighbour."
+        },
+        {
+          "text": "bxc3",
+          "move": "bxc3",
+          "correct": false,
+          "why": "This leaves a2 isolated and gives you three islands. Capturing towards the centre is a good habit, but always check what it leaves behind."
+        }
+      ],
+      "facts": [
+        {
+          "isolated": "a2",
+          "after": [
+            "bxc3"
+          ]
+        }
+      ],
+      "text": "Picture your pawns after each capture before you choose."
+    }
+  ],
+  "takeaways": [
+    "Pawns cannot go back, so think before you make a weakness.",
+    "Blockade a weak pawn first, then attack it with more pieces than can defend it.",
+    "Count attackers and defenders, and capture with the cheapest piece first.",
+    "Fewer pawn islands is usually better."
+  ]
+}

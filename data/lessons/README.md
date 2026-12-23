@@ -11,7 +11,8 @@ notation, and have heard of forks and pins, but miss them in games.
 - Short sentences. Plain words. Talk to the reader as "you".
 - British spelling: centre, defence, colour, practise (verb), practice (noun).
 - Explain a new chess word once, in **bold**, the first time it appears.
-- Say what to look for, then let them do it. Most steps should be something to solve.
+- These are lessons, not puzzle sets. **Teach first, then ask.** Nothing is tested before it has
+  been shown or explained. Every exercise is there to practise the idea just taught.
 - Friendly, never babyish. No jokes that need explaining. At most one exclamation mark per lesson.
 - No em-dashes. No "simply", "obviously", "just".
 - Every statement about the position must be true on the board. Check it with the tools below.
@@ -24,11 +25,32 @@ notation, and have heard of forks and pins, but miss them in games.
   "track": "tactics",         // tactics | endgames | strategy | openings
   "title": "Forks",           // 6 words at most
   "blurb": "Attack two things at once. Your opponent can only save one.",   // 18 words at most
+  "intro": "A fork is one piece attacking two things at once. ...",          // 50 words at most
   "practice": ["fork"],       // puzzle themes to offer afterwards (keys from tools/themes.mjs); may be []
-  "steps": [ ... ],           // 8 to 14 steps, at least half of them interactive
+  "steps": [ ... ],           // 10 to 16 steps in 3 to 5 parts
   "takeaways": ["...", "..."] // 2 to 4 one-sentence points to remember
 }
 ```
+
+`intro` is shown on the lesson's opening screen: what the idea is and why it wins games, in two
+or three short sentences.
+
+### Parts
+
+A lesson is split into 3 to 5 named **parts**, each one idea. The step that opens a part carries
+`"part": "Setting up a fork"` (5 words at most). The reader sees the part names as headings.
+
+- Every part opens with a teaching step (`show` or `watch`) that explains its idea on a board,
+  with arrows, marks or a played-out example. Then come one to four exercises on that idea.
+- A worked example is the best teaching step for tactics: a `watch` that plays through a real
+  example move by move, with a note on each important move saying why it works. The exercises
+  that follow ask the reader to do the same thing in a new position.
+- Only the last part may be exercises alone, as a "Test yourself" round on the whole lesson.
+- A part has 2 to 5 steps. At least 3 steps in the lesson are teaching steps, and at least half
+  are exercises.
+- Exercises (`move`, `choice`, `squares`) may carry a `title` and a short `text` above the task.
+  Use the text to add one small point or to say what is new about this example. It must not
+  give the answer away.
 
 Tactics and endgame lessons need at least 3 `move` steps, openings 2, strategy 1.
 
@@ -37,6 +59,7 @@ Tactics and endgame lessons need at least 3 `move` steps, openings 2, strategy 1
 | Field | Meaning |
 | --- | --- |
 | `type` | `show`, `watch`, `move`, `choice` or `squares` |
+| `part` | On the first step of each part: the part's name |
 | `fen` | The position. Must be legal. |
 | `title` | Optional heading, 8 words at most |
 | `text` | Explanation. `**bold**`, `*italic*`, blank line for a new paragraph |
@@ -47,7 +70,8 @@ Tactics and endgame lessons need at least 3 `move` steps, openings 2, strategy 1
 
 ### `show`: explain something
 
-`text` (75 words at most) with arrows and marks. Use it to introduce an idea, never two in a row.
+`text` (75 words at most) with arrows and marks. Use it to introduce an idea. Avoid two in a row:
+if an idea needs more room, make the second one a `watch`.
 
 ### `watch`: step through moves
 

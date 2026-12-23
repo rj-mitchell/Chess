@@ -3,9 +3,20 @@ import { Chess } from './vendor/chess.js';
 import { Board } from './board.js';
 import { Exercise, showPosition } from './exercise.js';
 import { store } from './store.js';
-import { h, append, rich, say, loadJson } from './util.js';
+import { h, append, rich, say, loadJson, escapeHtml } from './util.js';
 
 const INTERACTIVE = new Set(['move', 'choice', 'squares']);
+const KIND = { show: 'Learn', watch: 'Watch', move: 'Your turn', choice: 'Question', squares: 'Find it' };
+
+/** Split the steps into the lesson's named parts: [{ name, start, end }]. */
+export function lessonParts(steps) {
+  const parts = [];
+  steps.forEach((s, i) => {
+    if (s.part || i === 0) parts.push({ name: s.part || '', start: i, end: steps.length });
+    if (parts.length > 1 && parts[parts.length - 1].start === i) parts[parts.length - 2].end = i;
+  });
+  return parts;
+}
 
 export async function lessonView(root, id) {
   const [lesson, index, puzzles] = await Promise.all([
@@ -18,6 +29,8 @@ export async function lessonView(root, id) {
   const nextLesson = track.lessons[order.indexOf(id) + 1] || null;
 
   const total = lesson.steps.length;
+  const parts = lessonParts(lesson.steps);
+  const partOf = (i) => parts.findIndex((p) => i >= p.start && i < p.end);
   const results = new Array(total).fill(null); // true = solved first time, false = needed help
   let at = Math.min(store.lesson(id).at || 0, total - 1);
   let active = null; // { destroy() } for the current step
@@ -43,7 +56,43 @@ export async function lessonView(root, id) {
     bar.innerHTML = '';
     bar.setAttribute('aria-valuenow', at + 1);
     bar.setAttribute('aria-label', `Step ${at + 1} of ${total}`);
-    for (let i = 0; i < total; i++) bar.append(h(`span.seg${i < at ? '.done' : i === at ? '.now' : ''}`));
+    for (const p of parts) {
+      const group = h('span.seg-group', { style: `flex-grow:${p.end - p.start}` });
+      for (let i = p.start; i < p.end; i++) group.append(h(`span.seg${i < at ? '.done' : i === at ? '.now' : ''}`));
+      bar.append(group);
+    }
+  }
+
+  /** Opening page: what the lesson is about and how it is laid out. */
+  function intro() {
+    active?.destroy?.();
+    active = null;
+    root.className = `view lesson-intro track-${track.key}`;
+    root.innerHTML = '';
+    const number = order.indexOf(id) + 1;
+    const start = h('button.btn.primary', { type: 'button', onclick: () => { mountPlayer(); go(0); } }, 'Start lesson');
+    append(root,
+      h('header.play-head', h('a.back', { href: `#track-${track.key}` }, h('span.back-arrow', { 'aria-hidden': 'true' }, '←'), track.name)),
+      h('section.intro-card',
+        h('p.eyebrow', `${track.name} · Lesson ${number} of ${order.length}`),
+        h('h1', lesson.title),
+        h('div.prose', { html: rich(lesson.intro || lesson.blurb) }),
+        parts.length > 1 ? [
+          h('h2', 'In this lesson'),
+          h('ol.parts-list', parts.map((p) => h('li', p.name))),
+        ] : null,
+        h('p.intro-meta', `${total} steps · about ${Math.max(4, Math.round(total * 0.8))} minutes`),
+        h('div.finish-actions', start),
+      ),
+    );
+    window.scrollTo(0, 0);
+    start.focus({ preventScroll: true });
+  }
+
+  function mountPlayer() {
+    root.className = `view play track-${track.key}`;
+    root.innerHTML = '';
+    append(root, head, boardWrap, panel);
   }
 
   function go(i) {
@@ -71,8 +120,11 @@ export async function lessonView(root, id) {
         nextBtn.focus({ preventScroll: true });
       },
     };
-    body.append(h('p.step-count', `Step ${at + 1} of ${total}`));
-    if (step.title) body.append(h('h2.step-title', step.title));
+    const k = partOf(at);
+    body.append(h('p.step-count',
+      parts.length > 1 ? h('span.part-name', `Part ${k + 1} · ${parts[k].name}`) : null,
+      h('span.step-no', `Step ${at + 1} of ${total}`)));
+    body.append(h('h2.step-title', h(`span.kind.kind-${step.type}`, KIND[step.type]), step.title ? h('span', step.title) : null));
     active = STEP[step.type](ctx);
     panel.scrollTop = 0;
   }
@@ -96,9 +148,9 @@ export async function lessonView(root, id) {
         h('h2', 'Remember'),
         h('ul.takeaways', lesson.takeaways.map((t) => h('li', t))),
         h('div.finish-actions',
-          themes.length ? h('a.btn.primary', { href: `#practice-${themes[0].key}` }, `Practise: ${themes[0].name}`) : null,
-          nextLesson ? h(`a.btn${themes.length ? '' : '.primary'}`, { href: `#lesson-${nextLesson.id}` }, `Next lesson: ${nextLesson.title}`) : null,
-          h('button.btn.quiet', { type: 'button', onclick: () => { results.fill(null); root.className = `view play track-${track.key}`; root.innerHTML = ''; append(root, head, boardWrap, panel); go(0); } }, 'Do it again'),
+          nextLesson ? h('a.btn.primary', { href: `#lesson-${nextLesson.id}` }, `Next lesson: ${nextLesson.title}`) : h('a.btn.primary', { href: '#home' }, 'Back to the course'),
+          themes.length ? h('a.btn', { href: `#practice-${themes[0].key}` }, `Extra practice: ${themes[0].name}`) : null,
+          h('button.btn.quiet', { type: 'button', onclick: () => { results.fill(null); mountPlayer(); go(0); } }, 'Do it again'),
         ),
         themes.length > 1 ? h('p.more-practice', 'More practice: ', themes.slice(1).map((t, i) => [i ? ', ' : '', h('a', { href: `#practice-${t.key}` }, t.name)])) : null,
       ),
@@ -107,8 +159,20 @@ export async function lessonView(root, id) {
     window.scrollTo(0, 0);
   }
 
-  go(at);
+  if (at === 0) intro(); else go(at);
   return () => { active?.destroy?.(); };
+}
+
+/** "1. Nd6+ Ke6 2. Nxe4" for a move step's line. */
+function numbered(step) {
+  let n = 1, white = new Chess(step.fen).turn() === 'w', out = '';
+  step.line.forEach((el, i) => {
+    const san = Array.isArray(el) ? el[0] : el;
+    if (white) out += `${n}. ${san} `;
+    else { out += i === 0 ? `${n}... ${san} ` : `${san} `; n++; }
+    white = !white;
+  });
+  return out.trim();
 }
 
 // ------------------------------------------------------------------ step types
@@ -125,7 +189,11 @@ function feedbackBox() {
   const el = h('div.feedback', { role: 'status', hidden: true });
   return {
     el,
-    show(kind, html) { el.hidden = false; el.className = `feedback ${kind}`; el.innerHTML = html; },
+    show(kind, html) {
+      el.hidden = false; el.className = `feedback ${kind}`; el.innerHTML = html;
+      // On a phone the feedback can land below the fold: bring it into view above the button bar.
+      requestAnimationFrame(() => el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+    },
     hide() { el.hidden = true; },
   };
 }
@@ -202,7 +270,9 @@ const STEP = {
       },
       onSolved() {
         hintBtn.hidden = true; showBtn.hidden = true;
-        fb.show('good', `<p class="verdict">${ex.clean ? 'Correct.' : ex.helped && ex.mistakes === 0 ? 'That is the line.' : 'Got there.'}</p>${rich(step.explain)}`);
+        const verdict = ex.revealed ? 'Here is the answer.' : ex.clean ? 'Correct.' : ex.mistakes === 0 ? 'Correct, with a hint.' : 'Got there.';
+        const played = ex.revealed ? `<p class="answer-line">${escapeHtml(numbered(step))}</p>` : '';
+        fb.show('good', `<p class="verdict">${verdict}</p>${played}${rich(step.explain)}`);
         say('Solved');
         done(ex.clean);
       },
@@ -217,12 +287,16 @@ const STEP = {
       fb.show('info', `<p class="hint-text">Hint: ${rich(step.hint).replace(/^<p>|<\/p>$/g, '')}</p>`);
       if (level >= 2) hintBtn.hidden = true;
     };
-    showBtn.onclick = () => { fb.hide(); hintBtn.hidden = true; showBtn.hidden = true; ex.reveal(); };
+    showBtn.onclick = () => {
+      hintBtn.hidden = true; showBtn.hidden = true;
+      fb.show('info', '<p>Watch the board. Each move is shown with an arrow before it is played.</p>');
+      ex.reveal();
+    };
     return { destroy: () => ex.destroy() };
   },
 
   choice({ step, board, body, actions, nextBtn, done }) {
-    const chess = setStatic(board, step, new Chess(step.fen).turn());
+    const chess = setStatic(board, step);
     let mistakes = 0, solved = false;
     if (step.text) body.append(h('div.prose', { html: rich(step.text) }));
     const list = h('div.options', { role: 'group', 'aria-label': 'Answers' });

@@ -1,0 +1,275 @@
+{
+  "id": "open-files",
+  "track": "strategy",
+  "title": "Rooks need open files",
+  "blurb": "Find the open file, get there first, and aim for the seventh rank.",
+  "intro": "Rooks are strong, but only when they can see. A file with no pawns in the way lets your rook reach deep into the enemy camp. Get there first, and you can attack pawns and even the king.",
+  "practice": [
+    "rook-endgame"
+  ],
+  "steps": [
+    {
+      "type": "show",
+      "part": "Open and half-open files",
+      "title": "Open and half-open files",
+      "fen": "r4rk1/pp3ppp/4p3/8/3P4/8/PP3PPP/2R2RK1 w - - 0 1",
+      "text": "Rooks move in straight lines, so pawns get in their way.\n\nAn **open file** has no pawns on it, like the c-file here. A **half-open file** has none of your pawns, only enemy ones, like the e-file for White. Put your rooks on these files.",
+      "arrows": [
+        "c1c8",
+        "f1e1:blue"
+      ],
+      "facts": [
+        {
+          "openFile": "c"
+        },
+        {
+          "halfOpenFile": "e",
+          "for": "w"
+        }
+      ]
+    },
+    {
+      "type": "squares",
+      "fen": "r2r2k1/1p3ppp/2p5/8/4P3/8/P4PPP/R4RK1 w - - 0 1",
+      "prompt": "Tap the black pawns that stand on half-open files for White.",
+      "targets": [
+        "b7",
+        "c6"
+      ],
+      "explain": "White has no b-pawn or c-pawn, so your rooks can press straight against these two.",
+      "title": "Targets for your rooks",
+      "facts": [
+        {
+          "halfOpenFile": "b",
+          "for": "w"
+        },
+        {
+          "halfOpenFile": "c",
+          "for": "w"
+        },
+        {
+          "openFile": "d"
+        }
+      ],
+      "text": "A pawn at the end of a half-open file is a target."
+    },
+    {
+      "type": "squares",
+      "fen": "r4rk1/pp3ppp/2n1p3/8/3P4/5N2/PP3PPP/R4RK1 w - - 0 1",
+      "prompt": "One file is completely open. Tap the square on White's first rank where a rook takes it.",
+      "targets": [
+        "c1"
+      ],
+      "explain": "The c-file has no pawns at all. A rook on c1 sees all the way up to c6. Try to get there before your opponent does.",
+      "title": "Get there first",
+      "facts": [
+        {
+          "openFile": "c"
+        }
+      ]
+    },
+    {
+      "type": "watch",
+      "part": "Using the file",
+      "title": "Double, then invade",
+      "fen": "r4rk1/pp3ppp/2p1p3/8/8/1P2P3/P1P2PPP/R4RK1 w - - 0 1",
+      "text": "An open file is a road into the enemy camp. The d-file is open here. Watch White take it, put both rooks on it and break in. Black plays too slowly.",
+      "moves": [
+        "Rfd1",
+        "a5",
+        "Rd2",
+        "h6",
+        "Rad1",
+        "g6",
+        "Rd7",
+        "Rfb8"
+      ],
+      "notes": {
+        "0": "White gets to the open file first.",
+        "2": "The rook steps up and leaves d1 free for its partner.",
+        "4": "The rooks are now **doubled**: two on one file, backing each other up.",
+        "6": "The rook breaks in to the seventh rank and attacks b7 and f7.",
+        "7": "Black's rook has to sit on b8 and do guard duty.",
+        "1": "Black would do better to bring a rook to d8 and fight for the file."
+      },
+      "facts": [
+        {
+          "openFile": "d"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "fen": "r3k2r/p1p2ppp/4q3/1p4B1/2P5/bK1Q1N2/5PPP/R7 w kq - 0 19",
+      "prompt": "White to move. Use the open file. Black's king and queen are both on it.",
+      "line": [
+        "Re1"
+      ],
+      "hint": "Your rook can reach the open file in one move.",
+      "explain": "The rook pins the queen to the king, so she cannot leave the e-file. Black is going to lose her for a rook.",
+      "title": "An open file is a weapon",
+      "wrong": {
+        "Rxa3": "Winning the bishop looks nice, but Black castles, the king leaves the file and your chance is gone."
+      },
+      "facts": [
+        {
+          "openFile": "e"
+        },
+        {
+          "pinned": "e6",
+          "after": [
+            "Re1"
+          ]
+        }
+      ],
+      "text": "A file is also a weapon when the enemy king is still standing on it."
+    },
+    {
+      "type": "show",
+      "part": "The seventh rank",
+      "title": "Why the seventh rank is special",
+      "fen": "r4k2/pR4pp/8/8/8/8/5PPP/6K1 b - - 0 1",
+      "text": "For White, the **seventh rank** is the row where Black's pawns start. A rook there attacks pawns from the side. Here it hits a7 and g7 at once. It also stops the black king stepping up to e7 or f7.",
+      "arrows": [
+        "b7a7:red",
+        "b7g7:red"
+      ],
+      "marks": [
+        "e7",
+        "f7"
+      ],
+      "facts": [
+        {
+          "piece": "R",
+          "on": "b7"
+        },
+        {
+          "piece": "p",
+          "on": "a7"
+        },
+        {
+          "piece": "p",
+          "on": "g7"
+        },
+        {
+          "illegal": "Ke7"
+        },
+        {
+          "illegal": "Kf7"
+        }
+      ]
+    },
+    {
+      "type": "squares",
+      "fen": "5rk1/pp3pp1/7p/8/8/8/PP3PPP/3R2K1 w - - 0 1",
+      "prompt": "Tap the seventh-rank square your rook can reach in one move, where it attacks two pawns.",
+      "targets": [
+        "d7"
+      ],
+      "explain": "From d7 the rook attacks b7 on one side and f7 on the other. The open d-file is how it gets there.",
+      "title": "Find the way in",
+      "facts": [
+        {
+          "piece": "p",
+          "on": "b7"
+        },
+        {
+          "piece": "p",
+          "on": "f7"
+        },
+        {
+          "openFile": "d"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "fen": "8/1b3k1p/p4P2/1p6/2n5/P6r/1P3R2/4R1K1 w - - 2 35",
+      "prompt": "White to move. Get a rook to the seventh rank and win a piece.",
+      "line": [
+        "Re7+",
+        "Kf8",
+        "Rxb7"
+      ],
+      "hint": "Look for a check on the seventh rank, then see what the rook attacks sideways.",
+      "explain": "The rook went up the open e-file with check. Once the king moved, the rook swept sideways along the seventh rank and took the bishop.",
+      "title": "Break in with check",
+      "wrong": {
+        "Rf4": "That attacks the knight, but Black checks you on h1 and swaps a pair of rooks. The chance has gone."
+      },
+      "facts": [
+        {
+          "openFile": "e"
+        },
+        {
+          "piece": "b",
+          "on": "b7"
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "fen": "1r4k1/p4ppp/1p6/8/8/6P1/P4P1P/2R3K1 w - - 0 1",
+      "question": "White is a pawn down. Where should the rook go?",
+      "options": [
+        {
+          "text": "Rc7",
+          "correct": true,
+          "why": "The rook lands on the seventh rank and attacks a7. Black has to worry about defending.",
+          "move": "Rc7"
+        },
+        {
+          "text": "Ra1",
+          "correct": false,
+          "why": "The rook guards a2, which nothing is attacking yet. A passive rook lets Black make all the plans.",
+          "move": "Ra1"
+        },
+        {
+          "text": "h3",
+          "correct": false,
+          "why": "Your king already has a safe square on g2, so there is no hurry. This leaves the best square for your rook unused.",
+          "move": "h3"
+        }
+      ],
+      "title": "Active rook or passive rook?",
+      "facts": [
+        {
+          "openFile": "c"
+        }
+      ],
+      "text": "An active rook can matter more than a pawn."
+    },
+    {
+      "type": "move",
+      "fen": "5rk1/RR4pp/8/8/8/8/3q1PPP/6K1 w - - 0 1",
+      "prompt": "White to move. Black has a queen, but your two rooks can force mate.",
+      "line": [
+        "Rxg7+",
+        "Kh8",
+        "Rxh7+",
+        "Kg8",
+        "Rag7#"
+      ],
+      "hint": "Start by taking a pawn with check. Which rook should stay behind to help?",
+      "explain": "Two rooks on the seventh took turns giving check while protecting each other. Players call them **pigs on the seventh** because they gobble everything.",
+      "title": "Pigs on the seventh",
+      "wrong": {
+        "h3": "There is no time for this. Black takes on f2 with check."
+      },
+      "alsoGood": [
+        "Rhg7+"
+      ],
+      "facts": [
+        {
+          "legal": "Rxg7+"
+        }
+      ],
+      "text": "Two rooks on the seventh rank are even stronger than one."
+    }
+  ],
+  "takeaways": [
+    "An open file has no pawns; a half-open file has only enemy pawns.",
+    "Get your rooks to the open file first, and double them if you can.",
+    "A rook on the seventh rank attacks pawns and traps the king."
+  ]
+}

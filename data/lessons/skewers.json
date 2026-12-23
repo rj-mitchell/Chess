@@ -1,0 +1,256 @@
+{
+  "id": "skewers",
+  "track": "tactics",
+  "title": "Skewers",
+  "blurb": "Hit the big piece in front, then take what was hiding behind it.",
+  "intro": "A skewer attacks a valuable piece with another piece hiding behind it. The front one has to move, and you take the one at the back. Kings and queens can be caught this way, so one good line can win the game.",
+  "practice": [
+    "skewer",
+    "x-ray"
+  ],
+  "steps": [
+    {
+      "type": "show",
+      "part": "What a skewer is",
+      "title": "A pin turned round",
+      "fen": "8/p7/4q3/4k3/8/8/PP4K1/4R3 b - - 0 1",
+      "orientation": "white",
+      "arrows": [
+        "e1e5:red",
+        "e5e6:red"
+      ],
+      "text": "In a **skewer**, the more valuable piece is in front. It has to move, and you take what is behind. A pin is the other way round, with the bigger piece at the back.\n\nHere the rook gives check. When the black king steps off the line, the rook takes the queen. Even if the king can take the rook back, a queen for a rook is a fine trade.",
+      "facts": [
+        {
+          "attackers": "e5",
+          "by": "w",
+          "count": 1
+        },
+        {
+          "piece": "q",
+          "on": "e6"
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Pin or skewer?",
+      "fen": "6k1/8/4q3/8/8/1B6/P7/6K1 b - - 0 1",
+      "orientation": "white",
+      "question": "The white bishop attacks the queen, with the king behind her. What is this?",
+      "options": [
+        {
+          "text": "A pin",
+          "correct": true,
+          "why": "The more valuable piece, the king, is at the back. The queen may only move along the line."
+        },
+        {
+          "text": "A skewer",
+          "correct": false,
+          "why": "In a skewer the more valuable piece is in front. Here the king is at the back, so this is a pin."
+        }
+      ],
+      "facts": [
+        {
+          "pinned": "e6"
+        }
+      ],
+      "text": "Both use a straight line. Look at which piece is in front."
+    },
+    {
+      "type": "move",
+      "title": "Your first skewer",
+      "fen": "5r2/8/8/3K2k1/8/8/3R4/8 b - - 0 66",
+      "text": "Find a rook move that lines up on both white pieces.",
+      "prompt": "Black to move. Skewer the white king and rook.",
+      "line": [
+        "Rd8+",
+        "Kc4",
+        "Rxd2"
+      ],
+      "hint": "The white king and rook are on the same file. Put your rook on that file, with check.",
+      "explain": "The check came down the d-file. Once the king stepped aside, the rook behind it had no protection.",
+      "wrong": {
+        "Rf5+": "That is a check along the rank, but nothing stands behind the king that way."
+      }
+    },
+    {
+      "type": "watch",
+      "part": "Skewers with check",
+      "title": "Check along the rank",
+      "fen": "8/p6R/6p1/8/1r2k3/6P1/7P/6K1 w - - 0 35",
+      "text": "A skewer with check is the strongest kind, because your opponent has to deal with the check first. The black king and rook share a rank.",
+      "moves": [
+        "Rh4+",
+        "Kf5",
+        "Rxb4"
+      ],
+      "notes": {
+        "0": "The rook checks along the rank, with the black rook behind the king. The pawn on g3 guards your rook.",
+        "1": "The king has to get out of check, and leaves the rook behind.",
+        "2": "The rook runs along the empty rank and takes it."
+      },
+      "facts": [
+        {
+          "defended": "h4",
+          "after": [
+            "Rh4+"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Bishop skewer",
+      "fen": "2r5/p7/5p2/1pp2k1B/3P4/2P2K2/PP6/8 w - - 0 32",
+      "prompt": "White to move. Use your bishop to skewer the king and rook.",
+      "line": [
+        "Bg4+",
+        "Kg5",
+        "Bxc8"
+      ],
+      "hint": "Which diagonal holds both the black king and the black rook?",
+      "explain": "The king and rook stood on one diagonal with the king in front. A bishop won a whole rook.",
+      "wrong": {
+        "Bg6+": "The king takes your bishop. This line has nothing behind the king anyway."
+      },
+      "text": "Bishops skewer along diagonals."
+    },
+    {
+      "type": "move",
+      "title": "Queen skewer",
+      "fen": "8/8/5k1p/p2Q4/7q/8/6P1/6K1 w - - 2 40",
+      "text": "The queen can skewer along straight lines and diagonals, so check both.",
+      "prompt": "White to move. Win the black queen.",
+      "line": [
+        "Qd8+",
+        "Kg6",
+        "Qxh4"
+      ],
+      "hint": "Find a diagonal that runs through the king to the queen.",
+      "explain": "The check on d8 pointed through f6 to h4. After the king moved, the queen was yours.",
+      "wrong": {
+        "Qxa5": "A pawn is not much when a queen is on offer. Look for checks before captures like this.",
+        "Qf5+": "This check has nothing behind the king, and the king can take your queen."
+      }
+    },
+    {
+      "type": "squares",
+      "title": "Find the skewer square",
+      "fen": "2k4q/1pp5/8/Q3pNp1/3pPnP1/P2P1K2/8/8 w - - 8 41",
+      "prompt": "Tap the square where the white queen should go to skewer the king and queen.",
+      "targets": [
+        "a8"
+      ],
+      "explain": "From a8 the queen checks along the back rank. The black king must leave it, and then the queen on h8 falls.",
+      "facts": [
+        {
+          "eval": "white-winning",
+          "after": [
+            "Qa8+"
+          ]
+        }
+      ],
+      "text": "Picture the line first, then choose the square."
+    },
+    {
+      "type": "watch",
+      "part": "Skewers after a pawn race",
+      "title": "The pawn race trap",
+      "fen": "8/8/p6P/1p2K2P/1P6/k4p2/8/8 b - - 0 63",
+      "text": "In a **pawn race**, both sides rush a pawn to the end to make a queen. New queens often end up in line with a king. Watch who gets the better of it.",
+      "moves": [
+        "f2",
+        "h7",
+        "f1=Q",
+        "h8=Q",
+        "Qa1+",
+        "Kd5",
+        "Qxh8"
+      ],
+      "notes": {
+        "3": "Both sides have a new queen. It is Black's turn, and that decides it.",
+        "4": "Check along the long diagonal. The white king stands between the two queens.",
+        "6": "The king had to move, so the new white queen is lost. After a pawn race, look for checks first."
+      }
+    },
+    {
+      "type": "move",
+      "title": "Your turn to race",
+      "fen": "8/7P/8/1b6/4k1K1/1p6/1p6/8 w - - 0 54",
+      "prompt": "White to move. Make a queen, then deal with Black's new one.",
+      "line": [
+        "h8=Q",
+        "b1=Q",
+        "Qh7+",
+        "Ke3",
+        "Qxb1"
+      ],
+      "hint": "After both sides have a new queen, look for a diagonal through the black king.",
+      "explain": "Black made a queen too, but the check from h7 ran through the king to b1. The new black queen lasted one move."
+    },
+    {
+      "type": "watch",
+      "part": "Setting up a skewer",
+      "title": "Trade first, then skewer",
+      "fen": "1r2kq2/1p6/p7/2Q1P3/1P6/P6R/5PPK/3r4 w - - 3 40",
+      "text": "Sometimes the skewer is not there yet. A capture with check can drag the king where you want it. Watch White set one up.",
+      "moves": [
+        "Qxf8+",
+        "Kxf8",
+        "Rh8+",
+        "Ke7",
+        "Rxb8"
+      ],
+      "notes": {
+        "0": "White trades queens with check. Only the king can take back.",
+        "1": "The king has been pulled to f8.",
+        "2": "The skewer. The rook checks the king, with the black rook behind it on b8.",
+        "4": "The king moved, so the rook on b8 falls."
+      }
+    },
+    {
+      "type": "move",
+      "title": "Trade, then skewer",
+      "fen": "3r4/2p5/1p1k2p1/p2r3p/P2R3P/6P1/5PK1/2R5 w - - 0 33",
+      "prompt": "White to move. Pull the black king forward, then skewer it.",
+      "line": [
+        "Rxd5+",
+        "Kxd5",
+        "Rd1+",
+        "Kc6",
+        "Rxd8"
+      ],
+      "hint": "Start with a capture that gives check. Where does the king have to go?",
+      "explain": "The first capture brought the king to d5, on the same file as Black's other rook. The next rook check skewered them.",
+      "wrong": {
+        "Rc6+": "Look at what can take on c6. The king captures your rook."
+      }
+    },
+    {
+      "type": "move",
+      "title": "Sacrifice to set it up",
+      "fen": "2k5/2P5/8/8/8/4Kp1r/2R5/8 b - - 4 53",
+      "text": "This time you give something away. A **sacrifice** can drag the king onto the line.",
+      "prompt": "Black to move. Use a sacrifice to set up a skewer.",
+      "line": [
+        "f2+",
+        "Kxf2",
+        "Rh2+",
+        "Ke3",
+        "Rxc2"
+      ],
+      "hint": "Which square would you like the white king to stand on? Push something there, and see which check it opens.",
+      "explain": "Pushing the pawn opened your rook's line, so it was check. When the king took the pawn, it stood in front of the rook on c2. The next rook check skewered them.",
+      "wrong": {
+        "Rh2": "White just takes your rook with the rook on c2. Bring the king to the rank first."
+      }
+    }
+  ],
+  "takeaways": [
+    "In a skewer the valuable piece is in front. It moves, and you take what is behind.",
+    "Skewers with check are the strongest, so look along every line through the enemy king.",
+    "After a pawn race, check for skewers before anything else.",
+    "If the pieces are not in line, a capture or sacrifice may drag one there."
+  ]
+}

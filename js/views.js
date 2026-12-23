@@ -13,8 +13,7 @@ function masthead(current) {
     h('a.wordmark', { href: '#home' }, h('span.mark', { html: pieceSvg('wn'), 'aria-hidden': 'true' }), h('span', 'Knight School')),
     h('nav', { 'aria-label': 'Main' },
       link('home', 'Lessons'),
-      link('practice', 'Practice'),
-      link('review', 'Review', due ? h('span.badge', { 'aria-label': `${due} due` }, String(due)) : null),
+      link('practice', 'Puzzles', due ? h('span.badge', { 'aria-label': `${due} to review` }, String(due)) : null),
       link('progress', 'Progress')));
 }
 
@@ -52,37 +51,42 @@ export async function homeView(root) {
   const due = store.dueReviews().length;
   const up = nextUp(tracks);
 
-  const warm = h('section.warmup', { 'aria-label': 'Warm-up puzzle' }, h('p.boot', 'Setting up the board…'));
-  append(root, 
+  append(root,
     masthead('home'),
-    h('section.stats', { 'aria-label': 'Your progress' },
-      h('div.stat', h('span.stat-num', String(streak)), h('span.stat-label', streak === 1 ? 'day in a row' : 'days in a row')),
-      h('div.stat', h('span.stat-num', String(store.state.rating)), h('span.stat-label', 'puzzle rating')),
-      h('div.stat', h('span.stat-num', `${doneLessons}/${totalLessons}`), h('span.stat-label', 'lessons done'))),
-    warm,
-    up ? h('a.nextup', { href: `#lesson-${up.id}`, class: `nextup track-${up.track.key}` },
-      h('span.eyebrow', up.resume ? 'Carry on where you stopped' : doneLessons ? 'Next lesson' : 'Start here'),
-      h('span.nextup-title', up.title),
-      h('span.nextup-blurb', up.blurb),
-      h('span.btn.primary', { 'aria-hidden': 'true' }, up.resume ? 'Resume' : 'Start lesson')) : null,
-    h('section.tracks', { 'aria-label': 'Lessons' },
-      h('h2.section-title', 'Lessons'),
+    up ? h(`a.hero.track-${up.track.key}`, { href: `#lesson-${up.id}` },
+      h('span.eyebrow', up.resume ? 'Carry on where you stopped' : doneLessons ? 'Your next lesson' : 'Start here'),
+      h('span.hero-title', up.title),
+      h('span.hero-blurb', up.blurb),
+      h('span.hero-where', `${up.track.name} · Lesson ${up.track.lessons.findIndex((l) => l.id === up.id) + 1} of ${up.track.lessons.length} · about ${up.minutes} minutes`),
+      h('span.btn.primary', { 'aria-hidden': 'true' }, up.resume ? 'Carry on' : 'Start lesson'))
+      : h('section.hero.all-done',
+        h('span.eyebrow', 'Course complete'),
+        h('span.hero-title', 'Every lesson done'),
+        h('span.hero-blurb', 'Go back over any lesson you like, or keep sharp with the puzzles.')),
+    h('section.stats.two', { 'aria-label': 'Your progress' },
+      h('div.stat', h('span.stat-num', `${doneLessons}/${totalLessons}`), h('span.stat-label', 'lessons done')),
+      h('div.stat', h('span.stat-num', String(streak)), h('span.stat-label', streak === 1 ? 'day in a row' : 'days in a row'))),
+    h('section.tracks', { 'aria-label': 'The course' },
+      h('h2.section-title', 'The course'),
+      h('p.section-lede', `${totalLessons} lessons in four sets. Each lesson explains one idea on the board, then gets you to use it. Start with Tactics and take each set in order.`),
       h('div.track-grid', tracks.map((t) => {
         const p = trackProgress(t);
+        const next = t.lessons.find((l) => !store.lesson(l.id).done);
         return h(`a.track-card.track-${t.key}`, { href: `#track-${t.key}` },
           h('span.track-piece', { html: pieceSvg(TRACK_PIECE[t.key] || 'wp'), 'aria-hidden': 'true' }),
           h('span.track-name', t.name),
           h('span.track-blurb', t.blurb),
+          h('span.track-next', next ? `${p.done ? 'Next' : 'First'}: ${next.title}` : 'All done'),
           h('span.track-foot', meter(p.done, p.total), h('span.track-count', `${p.done} of ${p.total}`)));
       }))),
-    h('section.extras',
-      h('a.extra', { href: '#practice' }, h('span.extra-title', 'Practice puzzles'), h('span.extra-blurb', 'Thousands of positions from real games, sorted by theme and matched to your rating.')),
-      h('a.extra', { href: '#review' }, h('span.extra-title', due ? `Review: ${plural(due, 'puzzle')} due` : 'Review'), h('span.extra-blurb', due ? 'Puzzles you missed are back for another go.' : 'Puzzles you miss come back here a day later.'))),
+    h('section.extras', { 'aria-label': 'Extra practice' },
+      h('h2.section-title', 'Extra practice'),
+      h('p.section-lede', 'Finished a lesson? Puzzles from real games help the idea stick.'),
+      h('div.extras-grid',
+        h('a.extra', { href: '#practice' }, h('span.extra-title', 'Puzzles'), h('span.extra-blurb', "Today's puzzle, and thousands more sorted by idea.")),
+        h('a.extra', { href: '#review' }, h('span.extra-title', due ? `Review: ${plural(due, 'puzzle')} due` : 'Review'), h('span.extra-blurb', due ? 'Puzzles you missed are back for another go.' : 'Puzzles you miss come back here a day later.')))),
     footer(),
   );
-  let cleanup = null;
-  mountWarmup(warm).then((fn) => { cleanup = fn; }).catch(() => { warm.hidden = true; });
-  return () => cleanup?.();
 }
 
 function footer() {
@@ -118,6 +122,8 @@ export async function trackView(root, key) {
 
 export async function practiceMenuView(root) {
   const index = await loadJson('data/puzzles/index.json');
+  const due = store.dueReviews().length;
+  const warm = h('section.warmup', { 'aria-label': "Today's puzzle" }, h('p.boot', 'Setting up the board…'));
   root.innerHTML = '';
   root.className = 'view practice-menu';
   const tile = (t, cls = '') => {
@@ -130,14 +136,19 @@ export async function practiceMenuView(root) {
   append(root, 
     masthead('practice'),
     h('header.page-head',
-      h('h1', 'Practice'),
-      h('p.lede', `Every puzzle is from a real game. They get harder as your rating goes up. Your rating is ${store.state.rating}.`)),
+      h('h1', 'Puzzles'),
+      h('p.lede', `Extra practice for after your lessons. Every puzzle is from a real game, and they get harder as your rating goes up. Your rating is ${store.state.rating}.`)),
+    warm,
+    h('a.extra', { href: '#review' }, h('span.extra-title', due ? `Review: ${plural(due, 'puzzle')} due` : 'Review'), h('span.extra-blurb', due ? 'Puzzles you missed are back for another go.' : 'Puzzles you miss come back here a day later.')),
     tile(index.mixed, '.featured'),
     index.groups.map((g) => h('section.theme-group',
       h('h2.section-title', g.name),
       h('div.theme-grid', index.themes.filter((t) => t.group === g.key).map((t) => tile(t))))),
     footer(),
   );
+  let cleanup = null;
+  mountWarmup(warm).then((fn) => { cleanup = fn; }).catch(() => { warm.hidden = true; });
+  return () => cleanup?.();
 }
 
 export async function progressView(root) {
@@ -160,9 +171,10 @@ export async function progressView(root) {
     masthead('progress'),
     h('header.page-head', h('h1', 'Progress')),
     h('section.stats',
-      h('div.stat', h('span.stat-num', String(store.streak())), h('span.stat-label', 'days in a row')),
+      h('div.stat', h('span.stat-num', `${tracks.reduce((n, t) => n + trackProgress(t).done, 0)}/${tracks.reduce((n, t) => n + t.lessons.length, 0)}`), h('span.stat-label', 'lessons done')),
       h('div.stat', h('span.stat-num', String(s.rating)), h('span.stat-label', s.played ? `puzzle rating (started at ${START_RATING})` : 'puzzle rating')),
       h('div.stat', h('span.stat-num', String(solved)), h('span.stat-label', `puzzles solved of ${tried} tried`))),
+    h('p.streak-line', `${plural(store.streak(), 'day')} in a row.`),
     h('section',
       h('h2.section-title', 'Lessons'),
       h('div.track-rows', tracks.map((t) => {

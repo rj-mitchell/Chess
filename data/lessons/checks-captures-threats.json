@@ -1,0 +1,376 @@
+{
+  "id": "checks-captures-threats",
+  "track": "tactics",
+  "title": "Look before you move",
+  "blurb": "Check every check, capture and threat, for both sides, before you move.",
+  "intro": "Most games at your level are decided by a move somebody did not look at. Before every move, look at checks, captures and threats, for both sides. You will stop giving pieces away and start winning them.",
+  "practice": [
+    "hanging-piece",
+    "mate-in-1",
+    "defensive-move"
+  ],
+  "steps": [
+    {
+      "type": "watch",
+      "part": "Checks first",
+      "title": "Look at every check",
+      "fen": "8/3R1pkp/6p1/4b1P1/1p1N4/5K2/1r4P1/8 w - - 3 43",
+      "text": "Before you move, ask about **checks**, then **captures**, then **threats**. Checks come first because they must be answered. White has three here. Watch which one works.",
+      "moves": [
+        "Ne6+",
+        "Kg8",
+        "Rd8#"
+      ],
+      "notes": {
+        "0": "Rxf7+ would lose the rook, and Nf5+ would lose the knight. But on e6 the knight is safe, because your rook pins the f7 pawn.",
+        "2": "Checkmate. The rook checks along the back rank, and the knight covers f8 and g7."
+      },
+      "facts": [
+        {
+          "pinned": "f7"
+        },
+        {
+          "mate": "Rd8#",
+          "after": [
+            "Ne6+",
+            "Kh8"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Which check is mate?",
+      "fen": "5k2/6p1/p7/1P1Pp2p/1Pr5/5N1q/5P2/R2BR1K1 b - - 0 31",
+      "text": "A check might even be mate. You have several here, so test each one.",
+      "prompt": "Black to move. Find the check that is checkmate.",
+      "line": [
+        "Rg4#"
+      ],
+      "hint": "For each check, ask how White could get out. One of them leaves no way at all.",
+      "explain": "The rook checks down the g-file and your queen covers the squares beside the king. White cannot take, block or run.",
+      "wrong": {
+        "Qg4+": "The king can still step to h2. Check the other checks too.",
+        "Qg2+": "Look at what can take the queen on g2. The king can."
+      },
+      "facts": [
+        {
+          "mate": "Rg4#"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Check and attack",
+      "fen": "r1b1r3/ppp3pk/3p1q2/3Q4/8/2P5/P4PPP/R1B2RK1 w - - 1 19",
+      "text": "A check can also win material. A piece that nothing defends is **loose**. A check that also attacks a loose piece often wins it.",
+      "prompt": "White to move. Use a check to win the loose rook on e8.",
+      "line": [
+        "Qh5+",
+        "Kg8",
+        "Qxe8+"
+      ],
+      "hint": "Find a check from which your queen will also see e8.",
+      "explain": "From h5 the queen gave check and attacked the rook at the same time. Black had to answer the check, so the rook was lost.",
+      "facts": [
+        {
+          "undefended": "e8"
+        }
+      ]
+    },
+    {
+      "type": "show",
+      "part": "Then captures",
+      "title": "Then look at captures",
+      "fen": "3r4/p4ppp/5k2/2p5/2n1Rn2/8/PPP2PPP/2K5 w - - 0 23",
+      "arrows": [
+        "e4f4",
+        "e4c4"
+      ],
+      "marks": [
+        "c4:red",
+        "f4:red"
+      ],
+      "text": "Second question: what can be captured? Look for loose pieces first.\n\nHere the white rook attacks two black knights, and nothing defends either of them. Both can be taken for free, and taking on f4 comes with check.",
+      "facts": [
+        {
+          "hanging": "c4"
+        },
+        {
+          "hanging": "f4"
+        }
+      ]
+    },
+    {
+      "type": "squares",
+      "title": "Spot the loose ones",
+      "fen": "r7/1p3kb1/6p1/p1q1pb2/7P/2PR4/PP3PQ1/1K1R4 w - - 0 25",
+      "prompt": "Tap every black piece and pawn that nothing defends. Leave out the king.",
+      "targets": [
+        "a8",
+        "b7",
+        "c5"
+      ],
+      "explain": "The rook, the queen and the b7 pawn have no defender. A loose piece is a target, because anything that reaches it can win it.",
+      "facts": [
+        {
+          "undefended": "a8"
+        },
+        {
+          "undefended": "b7"
+        },
+        {
+          "undefended": "c5"
+        },
+        {
+          "defended": "a5"
+        },
+        {
+          "defended": "e5"
+        },
+        {
+          "defended": "f5"
+        },
+        {
+          "defended": "g6"
+        },
+        {
+          "defended": "g7"
+        }
+      ],
+      "text": "Loose pieces are targets. Practise spotting them."
+    },
+    {
+      "type": "move",
+      "title": "Free to take",
+      "fen": "r1r3k1/6p1/p1N2n1p/3p1Q2/1q6/8/PP3PPP/3RR1K1 b - - 1 26",
+      "text": "A piece that is attacked and not defended is **hanging**. Look at all your captures, and ask what can take back.",
+      "prompt": "Black to move. One white piece is hanging. Take it.",
+      "line": [
+        "Rxc6"
+      ],
+      "hint": "Which white piece has no defender?",
+      "explain": "The knight on c6 had no defender. It was also attacking your queen, so one capture solved two problems.",
+      "wrong": {
+        "Qxe1+": "The rook on e1 is defended. After the other rook takes back, you have given your queen for a rook."
+      },
+      "facts": [
+        {
+          "hanging": "c6"
+        },
+        {
+          "defended": "e1"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Look at every capture",
+      "fen": "2r3k1/5ppp/p2R4/1p2P3/1P3b2/P6P/4N1P1/7K w - - 1 31",
+      "prompt": "White to move. You have more than one capture. Find the one that wins most.",
+      "line": [
+        "Nxf4"
+      ],
+      "hint": "Compare what each capture wins. A pawn is nice, but is there more?",
+      "explain": "The bishop on f4 was hanging. A bishop is worth far more than the pawn you could have taken on a6.",
+      "wrong": {
+        "Rxa6": "That wins only a pawn, and the bishop gets away. Look at all your captures before you choose."
+      },
+      "facts": [
+        {
+          "hanging": "f4"
+        },
+        {
+          "hanging": "a6"
+        }
+      ]
+    },
+    {
+      "type": "watch",
+      "part": "Then threats",
+      "title": "Then look at threats",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "orientation": "black",
+      "text": "A **threat** is what a move will do next if it is ignored. After every enemy move, ask what it threatens. Watch Black stop two threats.",
+      "moves": [
+        "e4",
+        "e5",
+        "Qh5",
+        "Nc6",
+        "Bc4",
+        "g6",
+        "Qf3",
+        "Nf6"
+      ],
+      "notes": {
+        "4": "White now threatens Qxf7, which would be checkmate.",
+        "5": "Black blocks the queen's path to f7 and attacks her too.",
+        "6": "The queen steps back, and threatens f7 again, this time up the f-file.",
+        "7": "The knight blocks the file. Black has stopped the threat and developed a piece."
+      },
+      "facts": [
+        {
+          "mate": "Qxf7#",
+          "after": [
+            "e4",
+            "e5",
+            "Qh5",
+            "Nc6",
+            "Bc4",
+            "a6"
+          ]
+        },
+        {
+          "mate": "Qxf7#",
+          "after": [
+            "e4",
+            "e5",
+            "Qh5",
+            "Nc6",
+            "Bc4",
+            "g6",
+            "Qf3",
+            "a6"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "What do they want?",
+      "fen": "rnb1k1nr/pppp1ppp/8/2b1p3/2B1P2q/3P4/PPP2PPP/RNBQK1NR w KQkq - 1 4",
+      "text": "Your turn to spot a threat. You are White, and Black has just played the queen to h4.",
+      "question": "What is Black threatening?",
+      "options": [
+        {
+          "text": "Taking the f2 pawn with checkmate",
+          "correct": true,
+          "why": "The queen and the bishop both aim at f2. Qxf2 would be mate, so White must deal with that first."
+        },
+        {
+          "text": "Winning the e4 pawn",
+          "correct": false,
+          "why": "Your d3 pawn defends e4, so the queen will not want to take it. Look for something much bigger."
+        },
+        {
+          "text": "Nothing yet",
+          "correct": false,
+          "why": "Two black pieces point at f2, and only your king guards it. That is a threat of mate."
+        }
+      ],
+      "facts": [
+        {
+          "attackers": "f2",
+          "by": "b",
+          "count": 2
+        },
+        {
+          "attackers": "f2",
+          "by": "w",
+          "count": 1
+        },
+        {
+          "defended": "e4"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Deal with the threat",
+      "fen": "4r1k1/p4ppp/5q2/2PQ4/2R5/P3r3/6PP/4R1K1 w - - 0 30",
+      "text": "Black has just moved a rook to e3. Before you start your own attack, ask what that rook wants.",
+      "prompt": "White to move. Find the threat and stop it.",
+      "line": [
+        "Rxe3"
+      ],
+      "hint": "What happens to your rook on e1 if you do nothing?",
+      "explain": "Black was threatening mate on e1, and taking the rook stops it. If the other black rook takes back, it leaves the back rank weak and Qa8+ leads to mate.",
+      "wrong": {
+        "Qxf7+": "The black queen takes your queen. A check is only good if you have looked at the reply.",
+        "h3": "Black takes your rook on e1 with check, and you are a rook down. Deal with the attacker while you can."
+      },
+      "facts": [
+        {
+          "piece": "r",
+          "on": "e3"
+        },
+        {
+          "mate": "Rxe1#",
+          "after": [
+            "a4"
+          ]
+        },
+        {
+          "mate": "Qxe8#",
+          "after": [
+            "Rxe3",
+            "Rxe3",
+            "Qa8+",
+            "Qd8",
+            "Qxd8+",
+            "Re8"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "watch",
+      "part": "Using all three",
+      "title": "All three questions",
+      "fen": "8/5kpp/8/1p3p1r/6R1/P1B5/1P4K1/5r2 w - - 0 47",
+      "text": "Black's rook has just taken one of your pieces on f1. Taking straight back looks natural. Ask all three questions first.",
+      "moves": [
+        "Rxg7+",
+        "Ke6",
+        "Kxf1"
+      ],
+      "notes": {
+        "0": "Threats: the f5 pawn attacks your rook on g4, so Kxf1 would lose it. Checks and captures: your rook can take on g7 with check, guarded by the bishop.",
+        "1": "Black has to get out of check first.",
+        "2": "Now take the rook. Your other rook has escaped with a pawn."
+      },
+      "facts": [
+        {
+          "defended": "g7",
+          "after": [
+            "Rxg7+"
+          ]
+        },
+        {
+          "illegal": "Kxg7",
+          "after": [
+            "Rxg7+"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Tempting, but wait",
+      "fen": "r7/5pkp/2p3p1/3p4/8/1p6/1PP2PPP/R5K1 w - - 0 26",
+      "text": "A black pawn has just arrived on b3. It looks free. Run through the questions for both sides.",
+      "prompt": "White to move. Check Black's threats as well as your captures.",
+      "line": [
+        "Rxa8"
+      ],
+      "hint": "Imagine you take the pawn. What check does Black have then?",
+      "explain": "The black rook was aiming at your back rank. Taking it first wins a rook. Even if the black pawn then takes on c2, your rook can get back to a1 and stop it.",
+      "wrong": {
+        "cxb3": "The black rook takes on a1, and it is checkmate. Your own pawns trap your king."
+      },
+      "facts": [
+        {
+          "mate": "Rxa1#",
+          "after": [
+            "cxb3"
+          ]
+        }
+      ]
+    }
+  ],
+  "takeaways": [
+    "Before every move, look at checks, then captures, then threats, for both sides.",
+    "A loose piece has no defender. Notice yours as well as theirs.",
+    "Ask what your opponent's last move threatens before you start your own plan."
+  ]
+}

@@ -1,0 +1,526 @@
+{
+  "id": "passed-pawns",
+  "track": "endgames",
+  "title": "Passed pawns",
+  "blurb": "A pawn with no pawns to stop it can win the game.",
+  "intro": "A passed pawn has no enemy pawn that can stop it, so it threatens to become a queen. Your opponent must spend pieces or the king on it. Learn to make one, use it and block one.",
+  "practice": [
+    "promotion",
+    "advanced-pawn",
+    "pawn-endgame"
+  ],
+  "steps": [
+    {
+      "type": "show",
+      "part": "Spot it, push it",
+      "title": "Nothing can stop it but pieces",
+      "fen": "6k1/5ppp/8/3P4/8/8/5PPP/6K1 w - - 0 1",
+      "marks": [
+        "c6",
+        "c7",
+        "d6",
+        "d7",
+        "d8",
+        "e6",
+        "e7"
+      ],
+      "arrows": [
+        "d5d8:blue"
+      ],
+      "text": "A **passed pawn** has no enemy pawn in front of it, on its own file or on the files next to it.\n\nThe d5 pawn is passed. No black pawn on the c, d or e files can block it or capture it. Black must use a piece or the king to stop it.",
+      "facts": [
+        {
+          "passed": "d5"
+        }
+      ]
+    },
+    {
+      "type": "squares",
+      "title": "Find them",
+      "fen": "6k1/5pp1/8/3P4/p7/7P/6P1/6K1 w - - 0 1",
+      "text": "Check the file the pawn is on and both files next to it.",
+      "prompt": "Tap every passed pawn, White's or Black's.",
+      "targets": [
+        "d5",
+        "a4"
+      ],
+      "explain": "The d5 and a4 pawns have no enemy pawns ahead on their file or next to it. The other pawns still face enemy pawns.",
+      "facts": [
+        {
+          "passed": "d5"
+        },
+        {
+          "passed": "a4"
+        }
+      ]
+    },
+    {
+      "type": "watch",
+      "title": "Run when nothing catches it",
+      "fen": "8/5k2/8/1P6/8/1K6/8/8 w - - 0 1",
+      "text": "\"Passed pawns must be pushed\" is good advice, but only when the pawn will be safe. Picture its **square**: one side runs from the pawn to the queening square. A king outside it, that cannot step in, is too slow.",
+      "moves": [
+        "b6",
+        "Ke7",
+        "b7",
+        "Kd7",
+        "b8=Q"
+      ],
+      "notes": {
+        "0": "The square now runs from b6 to d8. Black's king cannot step into it.",
+        "3": "The king reaches d7, but it still does not touch b8.",
+        "4": "The pawn queens and nothing can take the queen.",
+        "2": "One more step and the pawn queens. Black's king is too far from b8."
+      },
+      "facts": [
+        {
+          "eval": "white-winning"
+        },
+        {
+          "passed": "b5"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Push now",
+      "fen": "8/8/8/8/P1K1kp2/8/5P2/8 w - - 0 1",
+      "text": "Ask whether the black king can get into your pawn's square.",
+      "prompt": "White to move. Only one move wins.",
+      "line": [
+        "a5"
+      ],
+      "hint": "Your king already guards d5. Which pawn can run?",
+      "explain": "Black's king cannot step into the square, because your king guards d5. Black's king can go and take f2, but your pawn queens first and the queen wins.",
+      "wrong": {
+        "f3+": "Black's king takes the pawn on f3 and your chance is gone. It is a draw.",
+        "Kb5": "Too slow. Black's king goes after your f2 pawn and it is only a draw."
+      },
+      "facts": [
+        {
+          "eval": "white-winning"
+        },
+        {
+          "passed": "a4"
+        },
+        {
+          "illegal": "Kd5",
+          "after": [
+            "a5"
+          ]
+        },
+        {
+          "eval": "draw",
+          "after": [
+            "f3+"
+          ]
+        },
+        {
+          "eval": "draw",
+          "after": [
+            "Kb5"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Push or wait?",
+      "fen": "8/8/3k4/8/1P6/1K6/8/8 w - - 0 1",
+      "text": "Not every passed pawn should run at once.",
+      "question": "White to move. Which move wins?",
+      "options": [
+        {
+          "text": "b5",
+          "move": "b5",
+          "correct": false,
+          "why": "The pawn runs away from its king. Black plays Kc5, attacking it, and draws."
+        },
+        {
+          "text": "Ka4",
+          "move": "Ka4",
+          "correct": true,
+          "why": "The king moves first, ready to step up in front. With its help the pawn can come forward safely later."
+        }
+      ],
+      "facts": [
+        {
+          "eval": "white-winning",
+          "after": [
+            "Ka4"
+          ]
+        },
+        {
+          "eval": "draw",
+          "after": [
+            "b5",
+            "Kc5"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "watch",
+      "part": "The outside passed pawn",
+      "title": "A decoy on the far side",
+      "fen": "8/8/8/8/2K1k1p1/P5P1/8/8 w - - 0 1",
+      "text": "An **outside passed pawn** is far from the other pawns. It works as a **decoy**: the enemy king must go after it, and your king gets the other side to itself.",
+      "moves": [
+        "a4",
+        "Ke5",
+        "Kd3",
+        "Kd5",
+        "Ke3",
+        "Kc5",
+        "Kf4",
+        "Kb4",
+        "Kxg4",
+        "Kxa4",
+        "Kf5"
+      ],
+      "notes": {
+        "0": "The a-pawn is passed. Black must keep an eye on it.",
+        "5": "Black's king sets off to win the a-pawn.",
+        "8": "While Black is away, White takes the g4 pawn.",
+        "10": "Black has won the a-pawn, but is far too late to stop the g-pawn."
+      },
+      "facts": [
+        {
+          "eval": "white-winning"
+        },
+        {
+          "passed": "a3"
+        },
+        {
+          "eval": "white-winning",
+          "after": [
+            "a4",
+            "Ke5",
+            "Kd3",
+            "Kd5",
+            "Ke3",
+            "Kc5",
+            "Kf4",
+            "Kb4",
+            "Kxg4",
+            "Kxa4",
+            "Kf5"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Cash in",
+      "fen": "8/8/8/5p2/2k5/5PK1/8/8 w - - 0 1",
+      "text": "Here the decoy has done its job. It is gone, but it pulled Black's king over to the left.",
+      "prompt": "White to move. Make use of the faraway black king.",
+      "line": [
+        "Kf4"
+      ],
+      "hint": "Which pawn can your king attack right now?",
+      "explain": "Your king attacks f5 and the black king is too far away to defend it. Next you win the pawn and escort your own.",
+      "wrong": {
+        "f4": "The pawns are now blocked too soon, and Black's king gets back to draw."
+      },
+      "facts": [
+        {
+          "eval": "white-winning"
+        },
+        {
+          "eval": "draw",
+          "after": [
+            "f4"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "show",
+      "part": "The protected passed pawn",
+      "title": "A pawn with a bodyguard",
+      "fen": "8/6k1/8/2pP4/2P5/8/6K1/8 w - - 0 1",
+      "marks": [
+        "d5",
+        "c4:blue"
+      ],
+      "arrows": [
+        "c4d5"
+      ],
+      "text": "A **protected passed pawn** is guarded by another pawn.\n\nHere c4 guards d5, so the black king cannot capture d5. And if it goes to take c4 instead, it falls behind the d-pawn, which runs to queen. So the king cannot win either pawn.",
+      "facts": [
+        {
+          "passed": "d5"
+        },
+        {
+          "defended": "d5"
+        },
+        {
+          "attackers": "d5",
+          "by": "w",
+          "count": 1
+        },
+        {
+          "eval": "white-winning",
+          "fen": "8/8/8/2pP4/2k5/8/6K1/8 w - - 0 1"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Make one",
+      "fen": "8/6k1/8/4p3/3PP3/8/8/4K3 w - - 0 1",
+      "text": "You can often create a protected passed pawn with one push.",
+      "prompt": "White to move. Make a passed pawn that has a bodyguard.",
+      "line": [
+        "d5"
+      ],
+      "hint": "Which push gets a pawn past e5 while another pawn still guards it?",
+      "explain": "The d5 pawn is passed and e4 protects it. Black's king must watch it, while yours is free to walk forward and help.",
+      "wrong": {
+        "dxe5": "This wins a pawn but leaves you with two pawns on the same file. They cannot guard each other, and Black can hold the draw."
+      },
+      "facts": [
+        {
+          "eval": "white-winning"
+        },
+        {
+          "passed": "d5",
+          "after": [
+            "d5"
+          ]
+        },
+        {
+          "defended": "d5",
+          "after": [
+            "d5"
+          ]
+        },
+        {
+          "eval": "draw",
+          "after": [
+            "dxe5"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "show",
+      "part": "Making a passed pawn",
+      "title": "Use your majority",
+      "fen": "4k3/1p6/8/8/PP6/8/8/4K3 w - - 0 1",
+      "marks": [
+        "a4",
+        "b4",
+        "b7:red"
+      ],
+      "arrows": [
+        "a4a5"
+      ],
+      "text": "Two pawns against one on the same side is called a **pawn majority**. It can make a passed pawn.\n\nThe rule: first push the pawn that has no enemy pawn in front of it. Here that is the a-pawn. Its partner follows to help it past.",
+      "facts": [
+        {
+          "piece": "p",
+          "on": "b7"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Which pawn first?",
+      "fen": "8/3k4/8/7p/6PP/8/8/7K w - - 0 1",
+      "prompt": "White to move. Turn your two pawns into a passed pawn that wins.",
+      "line": [
+        "g5"
+      ],
+      "hint": "Which of your pawns has no black pawn in front of it?",
+      "explain": "The g-pawn has a clear road, so it goes first. It is now passed, and the h4 pawn keeps Black's h-pawn stuck.",
+      "wrong": {
+        "gxh5": "This leaves you with two pawns on the h-file. Black's king gets to the corner and draws."
+      },
+      "facts": [
+        {
+          "eval": "white-winning"
+        },
+        {
+          "passed": "g5",
+          "after": [
+            "g5"
+          ]
+        },
+        {
+          "eval": "draw",
+          "after": [
+            "gxh5"
+          ]
+        }
+      ],
+      "text": "Now use the majority rule yourself."
+    },
+    {
+      "type": "watch",
+      "title": "The breakthrough",
+      "fen": "8/ppp5/8/PPP5/8/8/7k/5K2 w - - 0 1",
+      "text": "Three pawns face three, and nothing is passed. White can still force one through by giving two pawns away. This is a **breakthrough**.",
+      "moves": [
+        "b6",
+        "axb6",
+        "c6",
+        "bxc6",
+        "a6",
+        "c5",
+        "a7",
+        "c4",
+        "a8=Q"
+      ],
+      "notes": {
+        "0": "The middle pawn goes first, and Black has to capture it. If the a-pawn takes, White plays c6. If the c-pawn takes, White plays a6 and then c6.",
+        "2": "A second pawn is offered, to drag the b7 pawn away from guarding a6.",
+        "4": "No black pawn can reach the a-pawn now.",
+        "8": "The a-pawn has queened."
+      },
+      "facts": [
+        {
+          "eval": "white-winning"
+        },
+        {
+          "passed": "a6",
+          "after": [
+            "b6",
+            "axb6",
+            "c6",
+            "bxc6",
+            "a6"
+          ]
+        },
+        {
+          "eval": "white-winning",
+          "after": [
+            "b6",
+            "cxb6",
+            "a6",
+            "bxa6",
+            "c6"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Break through yourself",
+      "fen": "8/5ppp/1k6/5PPP/8/8/8/1K6 w - - 0 1",
+      "text": "The same idea, now on the other side of the board.",
+      "prompt": "White to move. Force one of your pawns through.",
+      "line": [
+        "g6",
+        "hxg6",
+        "f6",
+        "gxf6",
+        "h6"
+      ],
+      "hint": "Which pawn goes first? Remember what White did with three against three.",
+      "explain": "The middle pawn went first, then the f-pawn was given up to drag the g-pawn out of the way. Nothing can catch the h-pawn.",
+      "wrong": {
+        "f6": "Black captures and ends up with the stronger pawns. The middle pawn goes first.",
+        "h6": "Black captures and ends up with the stronger pawns. The middle pawn goes first."
+      },
+      "facts": [
+        {
+          "eval": "white-winning"
+        },
+        {
+          "passed": "h6",
+          "after": [
+            "g6",
+            "hxg6",
+            "f6",
+            "gxf6",
+            "h6"
+          ]
+        },
+        {
+          "eval": "white-winning",
+          "after": [
+            "g6",
+            "fxg6",
+            "h6"
+          ]
+        },
+        {
+          "eval": "black-winning",
+          "after": [
+            "f6"
+          ]
+        },
+        {
+          "eval": "black-winning",
+          "after": [
+            "h6"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "show",
+      "part": "Blockade",
+      "title": "Stand in its way",
+      "fen": "6k1/5ppp/3n4/3P4/8/8/5PPP/6K1 w - - 0 1",
+      "marks": [
+        "d6"
+      ],
+      "arrows": [
+        "d5d6:red"
+      ],
+      "text": "To stop an enemy passed pawn, put a piece or your king on the square right in front of it. This is a **blockade**.\n\nThe knight on d6 is a perfect blocker. The pawn cannot move, and it cannot capture straight ahead.",
+      "facts": [
+        {
+          "passed": "d5"
+        },
+        {
+          "piece": "n",
+          "on": "d6"
+        },
+        {
+          "illegal": "d6"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Your king as a blocker",
+      "fen": "8/8/8/3kP3/5K2/8/8/8 b - - 0 1",
+      "prompt": "Black to move. Only one move draws.",
+      "line": [
+        "Ke6"
+      ],
+      "hint": "Which square is right in front of the pawn?",
+      "explain": "On e6 your king blockades the pawn. White cannot push it, and your king stays in the way.",
+      "wrong": {
+        "Kc5": "This leaves the pawn's path open. White's king and pawn go forward together and win."
+      },
+      "facts": [
+        {
+          "eval": "draw",
+          "after": [
+            "Ke6"
+          ]
+        },
+        {
+          "eval": "white-winning",
+          "after": [
+            "Kc5"
+          ]
+        },
+        {
+          "passed": "e5"
+        }
+      ]
+    }
+  ],
+  "takeaways": [
+    "A passed pawn has no enemy pawn ahead on its file or the files next to it.",
+    "Push a passed pawn when it will be safe, or use it to drag the enemy king away.",
+    "To make a passed pawn, push the pawn with no enemy pawn in front of it first.",
+    "Block an enemy passed pawn on the square right in front of it."
+  ]
+}

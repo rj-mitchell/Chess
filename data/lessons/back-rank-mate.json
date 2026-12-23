@@ -1,0 +1,336 @@
+{
+  "id": "back-rank-mate",
+  "track": "tactics",
+  "title": "Back-rank mate",
+  "blurb": "A king stuck behind its own pawns can be mated by one rook.",
+  "intro": "A king stuck behind its own pawns can be mated by one check along the back row. You can win games this way, and lose them too. Learn how to strike, how to beat the guards and how to stay safe.",
+  "practice": [
+    "back-rank-mate",
+    "mate-in-2"
+  ],
+  "steps": [
+    {
+      "type": "show",
+      "part": "The back-rank mate",
+      "title": "A king with no way out",
+      "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+      "arrows": [
+        "d1d8"
+      ],
+      "marks": [
+        "f7:red",
+        "g7:red",
+        "h7:red"
+      ],
+      "text": "The **back rank** is the row where a king starts. Here three pawns stop the black king stepping forward.\n\nRd8 is checkmate: the king cannot escape along the back rank, and nothing can block or take the rook.",
+      "facts": [
+        {
+          "mate": "Rd8#"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Spot the weak row",
+      "fen": "6k1/rR3ppp/8/2p5/8/1P4P1/1r3P1P/6K1 w - - 0 22",
+      "text": "There are more pieces here, but the black king has the same problem.",
+      "prompt": "White to move. Checkmate in one.",
+      "line": [
+        "Rb8#"
+      ],
+      "hint": "Look at the pawns in front of the black king. Which row is left open?",
+      "explain": "The king was shut in by f7, g7 and h7, and no black piece could get back to help.",
+      "wrong": {
+        "Rxa7": "That takes a rook, but there was checkmate on the board. Always look for checks on the back rank first."
+      },
+      "facts": [
+        {
+          "mate": "Rb8#"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "It works for Black too",
+      "fen": "8/p4p1k/6p1/4Qr1p/8/8/P5PP/5R1K b - - 0 34",
+      "text": "White has an extra queen, but that does not matter if the white king gets mated.",
+      "prompt": "Black to move. Checkmate in one.",
+      "line": [
+        "Rxf1#"
+      ],
+      "hint": "Which white piece is on the back rank beside the king, and is anything guarding it?",
+      "explain": "Nothing defended the rook on f1, and the white king was boxed in by g2 and h2.",
+      "wrong": {
+        "Rxe5": "Winning the queen is tempting, but White takes on f7 with check and fights on. There is a checkmate on the board."
+      },
+      "facts": [
+        {
+          "mate": "Rxf1#"
+        },
+        {
+          "undefended": "f1"
+        }
+      ]
+    },
+    {
+      "type": "watch",
+      "part": "Count attackers and defenders",
+      "title": "Two against one",
+      "fen": "r5k1/5ppp/8/8/8/8/4RPPP/4R1K1 w - - 0 1",
+      "text": "Before you go in, count. **Attackers** are your pieces aimed at the square, even one lined up behind another. **Defenders** are their pieces that guard it. Here two rooks attack e8 and one defends it.",
+      "moves": [
+        "Re8+",
+        "Rxe8",
+        "Rxe8#"
+      ],
+      "notes": {
+        "0": "The front rook goes in with check. Black has only one reply, which is to take it.",
+        "2": "The back rook takes again. Black has no defender left, so this is checkmate."
+      },
+      "facts": [
+        {
+          "attackers": "e8",
+          "by": "w",
+          "count": 1
+        },
+        {
+          "attackers": "e8",
+          "by": "b",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Count before you strike",
+      "fen": "1r4k1/1q3ppp/8/8/3Q4/4Pb2/1P3PPP/1K1R4 w - - 0 27",
+      "text": "Now you do the counting, before White moves anything.",
+      "question": "White wants to use the d8 square. What does the count say?",
+      "options": [
+        {
+          "text": "Two attackers, one defender. Qd8+ works.",
+          "correct": true,
+          "why": "The queen and the rook both reach d8, and only the rook on b8 guards it. After Qd8+ Rxd8, Rxd8 is mate."
+        },
+        {
+          "text": "One attacker, one defender. White would lose the queen.",
+          "correct": false,
+          "why": "You missed the rook on d1. It stands behind the queen and can follow her to d8."
+        },
+        {
+          "text": "Two attackers, two defenders. Nothing happens.",
+          "correct": false,
+          "why": "The black queen cannot get to d8. Only the rook on b8 guards that square."
+        }
+      ],
+      "facts": [
+        {
+          "attackers": "d8",
+          "by": "w",
+          "count": 1
+        },
+        {
+          "attackers": "d8",
+          "by": "b",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Count, then strike",
+      "fen": "3r3k/B3Q1pp/8/3r4/8/7P/3q1PP1/4R1K1 w - - 1 33",
+      "prompt": "White to move. Count the attackers on e8, then mate in two.",
+      "line": [
+        "Qe8+",
+        "Rxe8",
+        "Rxe8#"
+      ],
+      "hint": "You have a queen and a rook on the e-file. How many black pieces guard e8?",
+      "explain": "Two pieces attacked e8 and only the rook on d8 guarded it. The queen went first so that the rook could finish.",
+      "wrong": {
+        "Qxd8+": "Black takes back with the other rook, and you have given up your queen for a rook. Aim at a square where you have more pieces than they do."
+      },
+      "facts": [
+        {
+          "attackers": "e8",
+          "by": "b",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "watch",
+      "part": "Beat the guard",
+      "title": "Drag the guard away",
+      "fen": "6k1/5ppp/2R1b3/pp1r4/4R3/6P1/PP4nP/6K1 w - - 0 30",
+      "arrows": [
+        "e4e8"
+      ],
+      "marks": [
+        "e6:red"
+      ],
+      "text": "A **guard** is a piece that stops your mate. This bishop blocks your rook's path to e8. You can take a guard, or drag it away, which is called **deflecting** it.",
+      "moves": [
+        "Rc8+",
+        "Bxc8",
+        "Re8#"
+      ],
+      "notes": {
+        "0": "This check is a **sacrifice**: you give up a rook on purpose. Black could block with the rook on d8 instead, but then you take it and that is mate too.",
+        "1": "The bishop has left e6. Nothing stands between your rook and e8.",
+        "2": "Checkmate. One rook was a fair price for winning the game."
+      },
+      "facts": [
+        {
+          "mate": "Rxd8#",
+          "after": [
+            "Rc8+",
+            "Rd8"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Get rid of the guard",
+      "fen": "3r3k/6pp/pb1Q1p2/8/5B2/P5PK/1P3q1P/4R3 w - - 2 32",
+      "text": "Sometimes you can take the guard. If it ends in mate, even your queen is worth giving up.",
+      "prompt": "White to move. Remove the guard of the back rank, then mate.",
+      "line": [
+        "Qxd8+",
+        "Bxd8",
+        "Re8#"
+      ],
+      "hint": "Which black piece stops your rook landing on e8? Get rid of it, whatever it costs.",
+      "explain": "The queen sacrifice swapped the rook on d8 for a bishop, and a bishop on d8 cannot guard e8.",
+      "wrong": {
+        "Re8+": "The rook on d8 takes it. That guard has to go first."
+      }
+    },
+    {
+      "type": "move",
+      "title": "Pull the shield away",
+      "fen": "4r1k1/5pp1/8/8/6Q1/4B3/P1r2PPP/b5K1 b - - 0 24",
+      "text": "The white bishop on e3 is a guard: it blocks your rook on e8.",
+      "prompt": "Black to move. Drag the bishop off the e-file and mate.",
+      "line": [
+        "Rc1+",
+        "Bxc1",
+        "Re1#"
+      ],
+      "hint": "Which check would make the bishop leave e3?",
+      "explain": "The rook check deflected the bishop to c1. That opened the e-file, and the second rook mated. Blocking with the queen on d1 fails too.",
+      "wrong": {
+        "Rxf2": "The king takes the rook and the attack is over. Keep your pieces for the back rank."
+      }
+    },
+    {
+      "type": "move",
+      "title": "A guard that cannot leave",
+      "fen": "2r3k1/pp3ppp/p7/2n5/8/8/5PPP/2RR2K1 w - - 0 1",
+      "text": "A guard has a job, so it may not be free to do anything else. That can win you material, not only mate.",
+      "prompt": "White to move. The knight looks defended. Win it anyway.",
+      "line": [
+        "Rxc5"
+      ],
+      "hint": "If the black rook takes back, what is left guarding the back rank?",
+      "explain": "Black cannot take back. If Black's rook takes on c5, then Rd8 is checkmate. The knight is yours for nothing.",
+      "wrong": {
+        "Rd8+": "Black has one defender and takes your rook. Use the threat against the knight instead."
+      },
+      "facts": [
+        {
+          "defended": "c5"
+        },
+        {
+          "mate": "Rd8#",
+          "after": [
+            "Rxc5",
+            "Rxc5"
+          ]
+        },
+        {
+          "eval": "white-winning",
+          "after": [
+            "Rxc5"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "show",
+      "part": "Give your king air",
+      "title": "Make a way out",
+      "fen": "4r1k1/5ppp/8/8/8/6P1/5P1P/6K1 b - - 0 1",
+      "arrows": [
+        "e8e1:red",
+        "g1g2"
+      ],
+      "marks": [
+        "g2"
+      ],
+      "text": "**Luft** is a German word for air. White has pushed the g-pawn one square to give the king some. If the rook checks on e1, the king steps up to g2.\n\nMake luft when you have a quiet moment.",
+      "facts": [
+        {
+          "legal": "Re1+"
+        },
+        {
+          "legal": "Kg2",
+          "after": [
+            "Re1+"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Which move is safe?",
+      "fen": "3r2k1/5ppp/p7/8/8/8/1R3PPP/6K1 w - - 0 1",
+      "text": "Before you choose, check what Black can do on d1 after each move.",
+      "question": "White to move. Black is eyeing d1. Which move is safe?",
+      "options": [
+        {
+          "text": "h3",
+          "move": "h3",
+          "correct": true,
+          "why": "Now if Rd1+, your king steps to h2. The back-rank problem is gone."
+        },
+        {
+          "text": "Rb6, attacking the a6 pawn",
+          "move": "Rb6",
+          "correct": false,
+          "why": "Rd1 is checkmate. The pawn can wait, because your king needs air first."
+        },
+        {
+          "text": "Ra2",
+          "move": "Ra2",
+          "correct": false,
+          "why": "Rd1 is checkmate. Your rook cannot get back to block it."
+        }
+      ]
+    },
+    {
+      "type": "squares",
+      "title": "Where is the air?",
+      "fen": "3r2k1/5ppp/p7/8/8/7P/1R3PP1/6K1 b - - 0 1",
+      "orientation": "white",
+      "prompt": "White has played h3. If a rook checks on d1, tap the square where the white king can escape.",
+      "targets": [
+        "h2"
+      ],
+      "explain": "The h-pawn moved up and left h2 free. One quiet pawn move like this can save a whole game.",
+      "facts": [
+        {
+          "legal": "Rd1+"
+        }
+      ]
+    }
+  ],
+  "takeaways": [
+    "A king behind three unmoved pawns can be mated on the back rank.",
+    "Count attackers and defenders of the square before you go in.",
+    "A piece guarding the back rank cannot safely do other jobs, so attack or deflect it.",
+    "When you have a quiet moment, give your king air with a move like h3 or g3."
+  ]
+}

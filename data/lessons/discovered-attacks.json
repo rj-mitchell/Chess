@@ -1,0 +1,297 @@
+{
+  "id": "discovered-attacks",
+  "track": "tactics",
+  "title": "Discovered attacks",
+  "blurb": "Move one piece out of the way and let the piece behind it strike.",
+  "intro": "In a discovered attack you move one piece, and another piece behind it suddenly strikes. You get two threats from a single move. Your opponent can usually answer only one, so you often win something big.",
+  "practice": [
+    "discovered-attack",
+    "double-check"
+  ],
+  "steps": [
+    {
+      "type": "show",
+      "title": "The hidden attacker",
+      "fen": "4q1k1/5ppp/8/8/4B3/8/5PPP/4R1K1 w - - 0 1",
+      "arrows": [
+        "e1e8:red",
+        "e4h7"
+      ],
+      "text": "A **discovered attack** happens when one piece moves out of the way and the piece behind it attacks.\n\nThe white bishop is hiding the rook. If the bishop takes on h7 with check, the rook suddenly attacks the queen. Black must deal with the check, so the queen is lost.",
+      "facts": [
+        {
+          "piece": "B",
+          "on": "e4"
+        },
+        {
+          "eval": "white-winning",
+          "after": [
+            "Bxh7+"
+          ]
+        },
+        {
+          "attackers": "e8",
+          "by": "w",
+          "count": 1,
+          "after": [
+            "Bxh7+"
+          ]
+        }
+      ],
+      "part": "The hidden attacker"
+    },
+    {
+      "type": "squares",
+      "title": "Spot the hidden line",
+      "fen": "5R2/pp1k4/2pn4/3p4/3P4/KP3N2/PP3r2/8 w - - 5 40",
+      "prompt": "Tap the white piece that is hiding an attack on the black rook.",
+      "targets": [
+        "f3"
+      ],
+      "explain": "The white rook on f8 is looking down the f-file towards f2, but the knight on f3 is in the way. When the knight moves, the attack is uncovered.",
+      "facts": [
+        {
+          "piece": "R",
+          "on": "f8"
+        },
+        {
+          "attackers": "f2",
+          "by": "w",
+          "count": 0
+        }
+      ]
+    },
+    {
+      "type": "watch",
+      "title": "Two threats in one move",
+      "fen": "1r6/1Pk3p1/5nP1/1p5p/4pq1P/4R3/P2Q1P2/4K3 w - - 1 30",
+      "arrows": [
+        "d2f4:red"
+      ],
+      "text": "The piece that gets out of the way has a **free move**. It can make its own threat while the piece behind attacks. Here your queen is hiding behind your rook, aiming at the black queen.",
+      "moves": [
+        "Rc3+",
+        "Kxb7",
+        "Qxf4"
+      ],
+      "notes": {
+        "0": "The rook leaves with check, and your queen now attacks theirs. Black has to answer the check first, so there is no time to take your queen.",
+        "1": "The king gets out of check by taking a pawn. The black queen is still attacked.",
+        "2": "White has won a queen. A check is a very strong free move."
+      },
+      "facts": [
+        {
+          "illegal": "Qxd2+",
+          "after": [
+            "Rc3+"
+          ]
+        },
+        {
+          "eval": "white-winning",
+          "after": [
+            "Rc3+"
+          ]
+        }
+      ],
+      "part": "The free move"
+    },
+    {
+      "type": "move",
+      "title": "A knight uncovers the queen",
+      "fen": "8/5ppk/6bp/3q4/4N1P1/1P2KQ2/P7/8 w - - 0 50",
+      "text": "A knight can use its free move too. Look for a second threat that Black has to answer.",
+      "prompt": "White to move. Move the knight so that Black has no time to save the queen.",
+      "line": [
+        "Nf6+",
+        "gxf6",
+        "Qxd5"
+      ],
+      "hint": "Look for a knight check that the black queen cannot answer by taking the knight.",
+      "explain": "The knight gave check, so Black had to spend a move dealing with it. Then your queen took theirs. A queen for a knight is a great swap.",
+      "facts": [
+        {
+          "attackers": "f6",
+          "by": "b",
+          "count": 1,
+          "after": [
+            "Nf6+"
+          ]
+        }
+      ],
+      "wrong": {
+        "Ng5+": "That is check, but the black queen can take your knight along the fifth rank, with check. Choose a square she cannot reach."
+      }
+    },
+    {
+      "type": "move",
+      "fen": "2b5/p4k2/4p3/2p3p1/2P2n2/1P3P2/q1BQ2PK/8 w - - 0 41",
+      "text": "The attacker at the back can be a queen, a rook or a bishop. Look along its lines and see what is waiting at the far end.",
+      "prompt": "White to move. Your queen on d2 is pointing at something. Uncover it.",
+      "line": [
+        "Bg6+",
+        "Nxg6",
+        "Qxa2"
+      ],
+      "hint": "The bishop on c2 is in the way. Where can it go with check?",
+      "explain": "The bishop checked the king and opened the second rank. Black had to answer the check, so the queen on a2 fell.",
+      "title": "What is at the far end?"
+    },
+    {
+      "type": "watch",
+      "title": "A famous opening trap",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "text": "When the piece that gets uncovered gives check, it is called a **discovered check**. The moving piece can then go almost anywhere. Watch Black copy White's moves once too often.",
+      "moves": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nf6",
+        "Nxe5",
+        "Nxe4",
+        "Qe2",
+        "Nf6",
+        "Nc6+",
+        "Be7",
+        "Nxd8",
+        "Kxd8"
+      ],
+      "notes": {
+        "5": "Black takes back straight away. It is safer to play d6 first.",
+        "6": "The queen moves to the e-file, facing the black king. Only two knights stand between them.",
+        "7": "A mistake. The knight runs away, so only White's knight now stands between the queen and the king.",
+        "8": "Discovered check. The knight attacks the queen, and Black must answer the check from White's queen.",
+        "11": "Black gets a knight back, but White has won a queen for it."
+      },
+      "facts": [
+        {
+          "eval": "white-winning",
+          "after": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nf6",
+            "Nxe5",
+            "Nxe4",
+            "Qe2",
+            "Nf6",
+            "Nc6+"
+          ]
+        }
+      ],
+      "part": "Discovered check"
+    },
+    {
+      "type": "move",
+      "title": "Into the line of fire",
+      "fen": "8/1p4pk/p1p3Rp/3p3P/8/3Q1P2/PP2r3/1K5q w - - 6 38",
+      "text": "In a discovered check, the moving piece can even land where it could be taken. Your opponent has to deal with the check first.",
+      "prompt": "White to move. You are in check from the queen. Block it and win that queen.",
+      "line": [
+        "Rg1+",
+        "Kg8",
+        "Rxh1"
+      ],
+      "hint": "Move the rook on g6 so that it blocks the check and uncovers your own queen.",
+      "explain": "The rook blocked the check and uncovered your queen against the king. The black queen could not take on g1, because the black king would still be in check.",
+      "facts": [
+        {
+          "illegal": "Qxg1+",
+          "after": [
+            "Rg1+"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "show",
+      "title": "Double check",
+      "fen": "8/5ppk/p4N1p/8/2p2q2/5P2/PnQ4P/5K2 b - - 5 34",
+      "arrows": [
+        "f6h7:red",
+        "c2h7:red"
+      ],
+      "text": "A **double check** is when the moving piece and the piece behind it both give check.\n\nHere the knight and the queen check together. Black could take the knight, or block the queen, but cannot do both at once. **The king must move.**",
+      "facts": [
+        {
+          "attackers": "h7",
+          "by": "w",
+          "count": 2
+        },
+        {
+          "illegal": "gxf6"
+        },
+        {
+          "illegal": "Qxf6"
+        },
+        {
+          "legal": "Kh8"
+        }
+      ],
+      "part": "Double check"
+    },
+    {
+      "type": "squares",
+      "fen": "4k3/5ppp/8/8/4N3/8/5PPP/4R1K1 w - - 0 1",
+      "prompt": "Tap both squares where the white knight would give double check.",
+      "targets": [
+        "d6",
+        "f6"
+      ],
+      "explain": "Any knight move uncovers the rook. From d6 or f6 the knight also attacks the king itself, so both pieces give check.",
+      "facts": [
+        {
+          "attackers": "e8",
+          "by": "w",
+          "count": 2,
+          "after": [
+            "Nd6+"
+          ]
+        },
+        {
+          "attackers": "e8",
+          "by": "w",
+          "count": 2,
+          "after": [
+            "Nf6+"
+          ]
+        }
+      ],
+      "title": "Where is the double check?"
+    },
+    {
+      "type": "move",
+      "title": "Double check and mate",
+      "fen": "5r1k/1p4pp/1B6/8/1P2Q1N1/P6P/5PP1/3rn1K1 b - - 0 29",
+      "prompt": "Black to move. Give a double check that is also checkmate.",
+      "line": [
+        "Nf3#"
+      ],
+      "hint": "The knight on e1 is hiding the rook on d1. Where can the knight go to give check too?",
+      "explain": "The rook and the knight both gave check. The white king had nowhere to go, and capturing or blocking is no help against two checks.",
+      "facts": [
+        {
+          "mate": "Nf3#"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Double check, then mate",
+      "fen": "1k6/1P3pp1/8/7p/8/4bBPP/3r1n1K/1R3R2 b - - 0 43",
+      "prompt": "Black to move. Checkmate in two, starting with a double check.",
+      "line": [
+        "Ng4+",
+        "Kh1",
+        "Rh2#"
+      ],
+      "hint": "The knight on f2 is hiding the rook on d2. Which knight move also checks h2?",
+      "explain": "The double check forced the king into the corner. Then the rook moved next to it, guarded by the knight, and that was mate."
+    }
+  ],
+  "takeaways": [
+    "Look for your own queen, rook or bishop hiding behind another of your pieces.",
+    "The piece that moves gets a free move, so give it a threat of its own.",
+    "In a discovered check, the moving piece can go almost anywhere.",
+    "Against a double check, the king has to move."
+  ]
+}

@@ -1,0 +1,417 @@
+{
+  "id": "good-and-bad-bishops",
+  "track": "strategy",
+  "title": "Good and bad bishops",
+  "blurb": "Your own pawns can shut a bishop in. Learn to spot it.",
+  "intro": "Your own pawns can turn a bishop into a spectator. If you can spot a bad bishop, you can free yours, swap it off, or leave your opponent stuck with one. That decides many games.",
+  "practice": [
+    "bishop-endgame"
+  ],
+  "steps": [
+    {
+      "type": "show",
+      "part": "Good bishop, bad bishop",
+      "title": "One colour only",
+      "fen": "r1bqkbnr/pp3ppp/2n1p3/2ppP3/3P4/2P2N2/PP3PPP/RNBQKB1R b KQkq - 0 5",
+      "arrows": [
+        "c8d7:red"
+      ],
+      "marks": [
+        "d5",
+        "e6"
+      ],
+      "text": "A bishop only ever sees squares of one colour.\n\nBlack's bishop on c8 lives on light squares. So do the pawns on d5 and e6, stuck in the centre and in its way. This is a **bad bishop**: one shut in by its own pawns. If your centre pawns are on the other colour, you have a **good bishop**.",
+      "facts": [
+        {
+          "piece": "b",
+          "on": "c8"
+        },
+        {
+          "piece": "p",
+          "on": "d5"
+        },
+        {
+          "piece": "p",
+          "on": "e6"
+        }
+      ]
+    },
+    {
+      "type": "squares",
+      "title": "Which one is bad?",
+      "fen": "6k1/pp1b1ppp/4p3/3pP3/3P4/3B4/PP3PPP/6K1 w - - 0 1",
+      "prompt": "There are two bishops here. Tap the bad bishop.",
+      "targets": [
+        "d7"
+      ],
+      "explain": "Black's centre pawns on d5 and e6 are on light squares, the same colour as the bishop on d7. White's centre pawns are on dark squares, so the light-squared bishop on d3 has open lines. It is a good bishop.",
+      "facts": [
+        {
+          "piece": "b",
+          "on": "d7"
+        },
+        {
+          "piece": "B",
+          "on": "d3"
+        }
+      ],
+      "text": "Look at the pawns in the middle. Which colour squares are they on?"
+    },
+    {
+      "type": "watch",
+      "part": "Helping a bad bishop",
+      "title": "Get out before you close the door",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "text": "A **pawn chain** is a diagonal line of pawns that protect each other. Watch when White moves the dark-squared bishop.",
+      "moves": [
+        "d4",
+        "d5",
+        "Bf4",
+        "Nf6",
+        "e3",
+        "e6",
+        "Nf3"
+      ],
+      "notes": {
+        "2": "The bishop comes out first, while the path is still open.",
+        "4": "Now White can play e3. The bishop is already outside the chain.",
+        "5": "Black played ...e6 with the bishop still on c8. It is shut in for now."
+      }
+    },
+    {
+      "type": "watch",
+      "title": "Or swap it off",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "text": "This opening is the French Defence. Black's light-squared bishop gets shut in, so Black looks for a way to trade it.",
+      "moves": [
+        "e4",
+        "e6",
+        "d4",
+        "d5",
+        "e5",
+        "c5",
+        "c3",
+        "Qb6",
+        "Nf3",
+        "Bd7",
+        "Be2",
+        "Bb5",
+        "O-O",
+        "Bxe2",
+        "Qxe2"
+      ],
+      "notes": {
+        "5": "Black attacks the white pawn chain at once.",
+        "9": "The bishop steps to d7. It has a plan.",
+        "11": "Bb5 offers a swap for White's light-squared bishop.",
+        "14": "The bad bishop is gone, and White's good one went with it. Black is happy with that."
+      }
+    },
+    {
+      "type": "choice",
+      "title": "Make a plan",
+      "fen": "r2q1rk1/pp1bnppp/2n1p3/3pP3/3P4/P2B1N2/1P3PPP/R1BQ1RK1 b - - 0 1",
+      "orientation": "black",
+      "question": "Black's bishop on d7 is bad. Which long-term plan helps it most?",
+      "options": [
+        {
+          "text": "Play ...b6 or ...a5 later, and trade it for White's bishop on d3",
+          "correct": true,
+          "why": "The bishop can travel to a6 or b5 and swap itself for White's good bishop. Your worst piece for their best one is a great deal."
+        },
+        {
+          "text": "Put more pawns on light squares, such as ...g6 and ...h5",
+          "correct": false,
+          "why": "Every extra pawn on a light square gives the bishop even less room, and leaves holes on the dark squares."
+        },
+        {
+          "text": "Keep it on d7 for good to protect e6",
+          "correct": false,
+          "why": "It does guard e6, but then it does no more than a pawn would. Look for a way to make it active or swap it."
+        }
+      ],
+      "facts": [
+        {
+          "piece": "b",
+          "on": "d7"
+        },
+        {
+          "piece": "B",
+          "on": "d3"
+        }
+      ],
+      "text": "You have seen two cures: get the bishop out, or swap it. Think about which one can still work here."
+    },
+    {
+      "type": "show",
+      "part": "Knight against bad bishop",
+      "title": "Knights love locked pawns",
+      "fen": "2b3k1/5ppp/p3p3/2NpP3/3P4/P7/5PPP/6K1 w - - 0 1",
+      "arrows": [
+        "c5a6",
+        "c5e6"
+      ],
+      "marks": [
+        "c5",
+        "d5:red",
+        "e6:red"
+      ],
+      "text": "Here the centre pawns are locked. Black's bishop is stuck behind its own pawns, busy guarding them.\n\nWhite's knight sits on c5, a dark square. The bishop can never attack it there, and no black pawn can chase it away. The knight is much the stronger piece.",
+      "facts": [
+        {
+          "outpost": "c5",
+          "for": "w"
+        },
+        {
+          "piece": "b",
+          "on": "c8"
+        },
+        {
+          "defended": "a6"
+        },
+        {
+          "defended": "e6"
+        }
+      ]
+    },
+    {
+      "type": "squares",
+      "title": "Count the colours",
+      "fen": "8/4kb2/4p1p1/1p1pP1P1/1P1P4/2N2K2/8/8 w - - 0 1",
+      "prompt": "Tap every black pawn that stands on the same colour square as Black's bishop.",
+      "targets": [
+        "b5",
+        "d5",
+        "e6",
+        "g6"
+      ],
+      "explain": "All four of them. The bishop can hardly move, and it can never guard a dark square. White's knight can visit squares of both colours.",
+      "facts": [
+        {
+          "piece": "b",
+          "on": "f7"
+        },
+        {
+          "piece": "p",
+          "on": "b5"
+        },
+        {
+          "piece": "p",
+          "on": "d5"
+        },
+        {
+          "piece": "p",
+          "on": "e6"
+        },
+        {
+          "piece": "p",
+          "on": "g6"
+        }
+      ],
+      "text": "Before you use your knight, check how bad the other bishop is."
+    },
+    {
+      "type": "move",
+      "title": "Good knight, bad bishop",
+      "fen": "8/4kb2/4p1p1/1p1pP1P1/1P1P4/2N2K2/8/8 w - - 0 1",
+      "text": "Same position. A knight can hop over pawns and visit both colours. Use that now.",
+      "prompt": "White to move. One black pawn has no defender. Win it.",
+      "line": [
+        "Nxb5"
+      ],
+      "hint": "Look at the pawns the bishop on f7 cannot reach. Which can your knight take?",
+      "explain": "The bishop was not guarding b5, and you took the pawn before it could. Now White has an extra pawn, and the knight can head for d6, a dark square the bishop can never cover.",
+      "wrong": {
+        "Ke3": "There is a free pawn to take now. If you wait, the bishop can get back to defend it."
+      },
+      "facts": [
+        {
+          "undefended": "b5"
+        },
+        {
+          "eval": "white-winning",
+          "after": [
+            "Nxb5"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "show",
+      "part": "Open boards",
+      "title": "Open board, long range",
+      "fen": "6k1/1p4pp/8/n7/4B3/8/5PPP/6K1 w - - 0 1",
+      "arrows": [
+        "e4b7",
+        "e4h7"
+      ],
+      "marks": [
+        "b7:red",
+        "h7:red"
+      ],
+      "text": "Now the board is open, with pawns on **both sides**. From e4 the bishop attacks b7 and h7 at once. The knight on a5 would need four jumps before it could guard h7.\n\nBishops like open boards. Two of them cover both colours, and that is called the **bishop pair**.",
+      "facts": [
+        {
+          "attackers": "b7",
+          "by": "w",
+          "count": 1
+        },
+        {
+          "attackers": "h7",
+          "by": "w",
+          "count": 1
+        },
+        {
+          "piece": "n",
+          "on": "a5"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Use the long diagonal",
+      "fen": "6k1/p4ppp/8/1P5n/8/2B5/5PPP/6K1 w - - 0 1",
+      "text": "There are pawns on both sides here, so your bishop's long reach counts.",
+      "prompt": "White to move. Go after the pawn on a7 with your bishop.",
+      "line": [
+        "Bd4"
+      ],
+      "hint": "Find a safe bishop square on the diagonal that leads to a7.",
+      "explain": "From d4 the bishop attacks a7 from a safe distance. If the pawn steps to a6, the b-pawn pushes to b6 and races to promote. The knight is too far away to save the day.",
+      "wrong": {
+        "Bd2": "That only stops the knight going to f4. Your chance is on the other side of the board."
+      },
+      "facts": [
+        {
+          "attackers": "a7",
+          "by": "w",
+          "count": 1,
+          "after": [
+            "Bd4"
+          ]
+        },
+        {
+          "eval": "white-winning",
+          "after": [
+            "Bd4",
+            "a6",
+            "b6"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "The bishop pair",
+      "fen": "3r2k1/pp3ppp/2n1b3/8/8/4BB2/PP3PPP/3R2K1 w - - 0 1",
+      "question": "White has two bishops. Black has a bishop and a knight. Who should be happier in the long run?",
+      "options": [
+        {
+          "text": "White",
+          "correct": true,
+          "why": "Together the bishops cover both colours, and the board is wide open. The bishop pair is a small edge, but it can last the whole game."
+        },
+        {
+          "text": "Black, because knights are better in open positions",
+          "correct": false,
+          "why": "It is the other way round. Knights like blocked positions with safe squares to sit on. Open boards suit bishops."
+        },
+        {
+          "text": "Neither, a bishop and a knight are both worth 3",
+          "correct": false,
+          "why": "The points are equal, but points are only a guide. Two bishops in an open position are a real plus."
+        }
+      ],
+      "facts": [
+        {
+          "piece": "B",
+          "on": "e3"
+        },
+        {
+          "piece": "B",
+          "on": "f3"
+        },
+        {
+          "piece": "n",
+          "on": "c6"
+        },
+        {
+          "piece": "b",
+          "on": "e6"
+        }
+      ]
+    },
+    {
+      "type": "watch",
+      "part": "Opposite-coloured bishops",
+      "title": "The wall on the other colour",
+      "fen": "8/8/4k3/4P3/3K4/8/2bB4/8 w - - 0 1",
+      "text": "**Opposite-coloured bishops** means one bishop lives on light squares and the other on dark. White is a pawn up. Watch White try to make progress.",
+      "moves": [
+        "Bf4",
+        "Bg6",
+        "Kc5",
+        "Bh5",
+        "Kb6",
+        "Bg4"
+      ],
+      "notes": {
+        "0": "The bishop guards the pawn, so White's king is free to walk.",
+        "1": "Black only needs to wait. The king stays on e6, right in front of the pawn.",
+        "4": "White's king cannot push Black's king away, and the dark-squared bishop can never attack e6.",
+        "5": "Nothing has changed. The pawn cannot move, so this is a draw."
+      },
+      "facts": [
+        {
+          "eval": "draw"
+        },
+        {
+          "eval": "draw",
+          "after": [
+            "Bf4",
+            "Bg6",
+            "Kc5",
+            "Bh5",
+            "Kb6",
+            "Bg4"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Can White win?",
+      "fen": "8/8/3k4/3P4/2K5/8/1b2B3/8 w - - 0 1",
+      "question": "White is a pawn up. The bishops move on different colours. What should happen with best play?",
+      "options": [
+        {
+          "text": "A draw",
+          "correct": true,
+          "why": "The black king stands on a dark square in front of the pawn. White's light-squared bishop can never chase it away. Opposite-coloured bishops often draw, even a pawn down."
+        },
+        {
+          "text": "White wins, because an extra pawn is enough",
+          "correct": false,
+          "why": "The pawn cannot get past. The king blocks it on a square White's bishop can never attack."
+        },
+        {
+          "text": "Black wins",
+          "correct": false,
+          "why": "Black has no pawns left, so there is nothing to make a new queen with."
+        }
+      ],
+      "facts": [
+        {
+          "eval": "draw"
+        }
+      ],
+      "text": "Check which colour the black king stands on, and which colour White's bishop uses."
+    }
+  ],
+  "takeaways": [
+    "A bishop is bad when your own centre pawns are stuck on its colour.",
+    "Get it outside the pawn chain, trade it, or put your pawns on the other colour.",
+    "Knights like blocked positions. Bishops like open ones with pawns on both sides.",
+    "Opposite-coloured bishop endings are often drawn."
+  ]
+}

@@ -1,0 +1,289 @@
+{
+  "id": "trapped-pieces",
+  "track": "tactics",
+  "title": "Trapped pieces",
+  "blurb": "A piece with no safe squares can be won. Even a pawn will do.",
+  "intro": "A trapped piece has no safe square to go to. Attack it and you win it, even if it is a queen. Learn to count safe squares, and you will spot easy wins and keep your own pieces safe.",
+  "practice": [
+    "trapped-piece"
+  ],
+  "steps": [
+    {
+      "type": "show",
+      "part": "No safe squares",
+      "title": "Nowhere to go",
+      "fen": "n5k1/5ppp/8/P7/5B2/5B2/5PPP/6K1 b - - 0 1",
+      "arrows": [
+        "f3a8:red",
+        "f4c7",
+        "a5b6"
+      ],
+      "marks": [
+        "b6",
+        "c7"
+      ],
+      "text": "A piece is **trapped** when every square it can go to is unsafe. Attack it and it is lost.\n\nA bishop attacks this knight, and it has only two moves. The pawn guards b6 and the other bishop guards c7. A knight in the centre has up to eight moves, on the edge four at most, in a corner two.",
+      "facts": [
+        {
+          "hanging": "a8"
+        },
+        {
+          "attackers": "b6",
+          "by": "w",
+          "count": 1
+        },
+        {
+          "attackers": "c7",
+          "by": "w",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "squares",
+      "fen": "r4rk1/1p3ppp/p3pn2/8/8/1P2P3/b2NBPPP/2R2RK1 w - - 0 1",
+      "prompt": "One black piece (not a pawn) has no safe square to move to. Tap it.",
+      "targets": [
+        "a2"
+      ],
+      "explain": "The bishop can only go to b1 or take on b3, and White guards both. White is not attacking it yet. When a piece looks this stuck, look for a way to hit it.",
+      "facts": [
+        {
+          "attackers": "b1",
+          "by": "w",
+          "count": 2
+        },
+        {
+          "attackers": "b3",
+          "by": "w",
+          "count": 1
+        },
+        {
+          "attackers": "a2",
+          "by": "w",
+          "count": 0
+        }
+      ],
+      "title": "Find the stuck piece",
+      "text": "A piece can be stuck before anyone attacks it. Check every square each black piece could go to."
+    },
+    {
+      "type": "watch",
+      "part": "Trap it with a pawn",
+      "title": "The Noah's Ark trap",
+      "fen": "r1bqkbnr/2p2ppp/p2p4/1p6/3pP3/1B6/PPP2PPP/RNBQK2R w KQkq - 0 8",
+      "text": "A pawn is the best trapper, because every piece is worth more than a pawn. This old opening trap is called **Noah's Ark**. Black's pawns close in on a white bishop.",
+      "moves": [
+        "Qxd4",
+        "c5",
+        "Qd5",
+        "Be6",
+        "Qc6+",
+        "Bd7",
+        "Qd5",
+        "c4"
+      ],
+      "notes": {
+        "0": "White takes back the pawn on d4 with the queen. It looks natural, but it is a mistake.",
+        "1": "Black attacks the queen and gets a second pawn ready to chase the bishop.",
+        "4": "The queen checks, hoping for more.",
+        "7": "The door shuts. The bishop on b3 has no safe square, and White can only get pawns for it."
+      },
+      "facts": [
+        {
+          "eval": "black-winning",
+          "after": [
+            "Qxd4",
+            "c5",
+            "Qd5",
+            "Be6",
+            "Qc6+",
+            "Bd7",
+            "Qd5",
+            "c4"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Knights on the edge",
+      "fen": "8/4k1pp/5p2/7n/8/3N3P/2P3PK/8 w - - 2 34",
+      "prompt": "White to move. The black knight is on the edge. Trap it.",
+      "line": [
+        "g4",
+        "f5",
+        "gxh5"
+      ],
+      "hint": "Count the knight's safe squares. Then find a cheap way to attack it.",
+      "explain": "The pawn attacked the knight. Your knight covered f4, your king covered g3, and Black's own pawns filled the other squares."
+    },
+    {
+      "type": "move",
+      "title": "Bishops can be shut in",
+      "fen": "8/R5p1/5pkp/7b/5K2/6P1/8/8 w - - 4 50",
+      "prompt": "White to move. The black bishop is short of squares. Attack it.",
+      "line": [
+        "g4",
+        "Bxg4",
+        "Kxg4"
+      ],
+      "hint": "Black's own king is in the bishop's way. Which pawn move hits the bishop?",
+      "explain": "The pawn attacked the bishop and shut its way out. Black's king filled g6, so the bishop could only give itself up for the pawn.",
+      "wrong": {
+        "Ra5": "This attacks the bishop, but it can still get away with Be2."
+      }
+    },
+    {
+      "type": "move",
+      "title": "Order matters",
+      "fen": "3r2k1/pp2bppp/2p2n2/n7/8/1PN1P3/P3BPPP/2BR2K1 w - - 0 1",
+      "prompt": "White to move. The black knight on a5 has no safe square. Win it. Think about the order of your moves.",
+      "line": [
+        "Rxd8+",
+        "Bxd8",
+        "b4"
+      ],
+      "hint": "A pawn can attack the knight, but deal with the rooks first.",
+      "explain": "The rook trade pulled the bishop to d8, where it no longer covers b4. Then the pawn attacked the knight, which has no safe square.",
+      "wrong": {
+        "b4": "Right idea, but too soon. Black takes your rook on d1 first, and then the bishop on e7 takes your pawn on b4."
+      }
+    },
+    {
+      "type": "watch",
+      "part": "The greedy queen",
+      "title": "A pawn too far",
+      "fen": "2kr3r/1p1b1ppp/p1p1p3/8/3P2PP/3K1P2/1qP1Q1B1/R6R w - - 0 21",
+      "text": "A greedy queen goes deep into the other side's half to grab a pawn, and may not get back. Black's queen has taken on b2. Count her safe squares.",
+      "moves": [
+        "Rhb1",
+        "Qxa1",
+        "Rxa1"
+      ],
+      "notes": {
+        "0": "The rook attacks the queen. Every square she can go to is covered by a white piece or pawn.",
+        "1": "The best she can do is take a rook before she is lost.",
+        "2": "White takes the queen. A queen for a rook and a pawn is a huge win."
+      },
+      "facts": [
+        {
+          "eval": "white-winning",
+          "after": [
+            "Rhb1"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Trap her",
+      "fen": "r7/pp3kbQ/6p1/8/8/2P2P1P/P1P5/6K1 b - - 0 23",
+      "prompt": "Black to move. White's queen has gone deep into your half. Trap her.",
+      "line": [
+        "Rh8",
+        "Qxh8",
+        "Bxh8"
+      ],
+      "hint": "Your bishop, king and pawn already take away most of her squares. What can attack her?",
+      "explain": "Every square the queen could go to was covered, so she could only take something and be taken back."
+    },
+    {
+      "type": "move",
+      "title": "Punish the grab",
+      "fen": "r1b1r1k1/1p1n1pbp/p3pnp1/3pN3/3P1B2/P1N4P/1qP1BPP1/R2QK2R w KQ - 0 14",
+      "prompt": "White to move. The black queen took on b2. Trap her.",
+      "line": [
+        "Na4",
+        "Qxa1",
+        "Qxa1"
+      ],
+      "hint": "Which knight move attacks the queen? Then look at every square she could go to.",
+      "explain": "The knight attacked the queen and she had no safe square. The best Black could do was to take a rook before being taken."
+    },
+    {
+      "type": "choice",
+      "title": "Is the pawn worth it?",
+      "fen": "r1b1r1k1/1p1n1pbp/pq2pnp1/3pN3/3P1B2/P1N4P/1PP1BPP1/R2QK2R b KQ - 3 13",
+      "orientation": "black",
+      "question": "You are Black. The pawn on b2 looks free for your queen. What do you play?",
+      "options": [
+        {
+          "text": "Qxb2",
+          "move": "Qxb2",
+          "correct": false,
+          "why": "Your queen has no way home. White plays Na4 and she is trapped."
+        },
+        {
+          "text": "Nxe5",
+          "move": "Nxe5",
+          "correct": true,
+          "why": "Leave the pawn. Before your queen grabs anything far from home, find the squares she can come back on."
+        }
+      ],
+      "text": "Now it is your own queen that is tempted. Think before you grab."
+    },
+    {
+      "type": "watch",
+      "part": "Shut the door first",
+      "title": "A quiet move, then the attack",
+      "fen": "2k4b/pp2p2P/4bp2/2p5/2P5/PP6/5K2/7R w - - 0 30",
+      "text": "Black's bishop on h8 has one square left: g7. You cannot attack it yet. A **quiet move**, with no capture and no check, can shut that door first.",
+      "moves": [
+        "Rg1",
+        "Kd7",
+        "Rg8",
+        "Bf5",
+        "Rxh8"
+      ],
+      "notes": {
+        "0": "Nothing is attacked yet, but the rook now covers g7. The bishop on h8 cannot move safely.",
+        "1": "Black has no way to free the bishop.",
+        "2": "Now the rook attacks it. Taking the rook with Bxg8 would let the h7 pawn take back and become a queen.",
+        "3": "Black gives up on the bishop.",
+        "4": "A whole bishop won."
+      },
+      "arrows": [
+        "h1g1"
+      ],
+      "marks": [
+        "g7"
+      ],
+      "facts": [
+        {
+          "eval": "white-winning"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Shut the door yourself",
+      "fen": "7n/8/8/5KP1/1k6/8/8/8 w - - 4 64",
+      "prompt": "White to move. Trap the knight in the corner, then win it.",
+      "line": [
+        "Kf6",
+        "Kb3",
+        "Kg7",
+        "Kc3",
+        "Kxh8"
+      ],
+      "hint": "The knight can go to f7 or g6. Can your king guard both at once?",
+      "explain": "From f6 the king guarded f7 and g6. The knight could not move safely, so the king walked over and took it.",
+      "wrong": {
+        "g6": "The knight takes the pawn, and then there is nothing left to win with."
+      },
+      "facts": [
+        {
+          "eval": "white-winning"
+        }
+      ],
+      "text": "A king can shut the door too."
+    }
+  ],
+  "takeaways": [
+    "Count the safe squares of a piece, not only its moves.",
+    "Pieces on the edge, or far from home, are the easiest to trap.",
+    "Attack a trapped piece with the cheapest thing you can.",
+    "Sometimes a quiet move that shuts the last door comes first."
+  ]
+}

@@ -1,0 +1,411 @@
+{
+  "id": "when-to-trade",
+  "track": "strategy",
+  "title": "When to trade pieces",
+  "blurb": "Before you swap, ask one question: who is better off afterwards?",
+  "intro": "Every swap changes the game. Learn when a trade helps you, when it helps your opponent, and the one question to ask before you make it.",
+  "practice": [],
+  "steps": [
+    {
+      "type": "watch",
+      "part": "Ahead? Swap pieces",
+      "title": "Ahead? Trade pieces",
+      "fen": "4r3/p4kpp/8/8/8/8/P5PP/2R1R1K1 w - - 0 1",
+      "text": "Count with these points: pawn 1, knight 3, bishop 3, rook 5, queen 9. White is a whole rook ahead. When you are **ahead in material**, swap pieces, but keep your pawns.",
+      "moves": [
+        "Rxe8",
+        "Kxe8",
+        "Rc7",
+        "a5",
+        "Rxg7",
+        "h6",
+        "Rh7",
+        "h5",
+        "Rxh5"
+      ],
+      "notes": {
+        "0": "White swaps a pair of rooks straight away.",
+        "1": "Now Black has no piece left to fight White's rook.",
+        "2": "The rook attacks two pawns at once, and Black cannot save both.",
+        "8": "The pawns are falling and Black can only watch. White wins easily."
+      },
+      "facts": [
+        {
+          "eval": "white-winning"
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Queens off?",
+      "fen": "6k1/pp3ppp/4p3/3q4/8/N5P1/PP5P/3Q2K1 w - - 0 1",
+      "text": "You have an extra knight and Black has two extra pawns, so you are ahead. Your king has little cover.",
+      "question": "What should White do?",
+      "options": [
+        {
+          "text": "Qxd5, swapping queens",
+          "move": "Qxd5",
+          "correct": true,
+          "why": "Without queens Black has nothing left to attack your king with, and your extra knight can go hunting pawns."
+        },
+        {
+          "text": "Qb3",
+          "move": "Qb3",
+          "correct": false,
+          "why": "This offers a swap, but Black does not have to accept. Instead the black queen starts checking your open king, and most of your advantage slips away."
+        },
+        {
+          "text": "Qc2, keeping queens",
+          "move": "Qc2",
+          "correct": false,
+          "why": "Black keeps the queen and gets lots of counterplay against your king."
+        }
+      ]
+    },
+    {
+      "type": "show",
+      "part": "Behind? Keep pieces",
+      "title": "Behind? Keep pieces",
+      "fen": "8/8/4k3/8/3b4/8/3K4/8 w - - 0 1",
+      "arrows": [],
+      "text": "When you are **behind**, avoid swapping pieces. Swap pawns instead.\n\nHere is why. Black is a bishop up, but there are no pawns left, so checkmate is impossible. With fewer pawns, the side ahead has less to work with.",
+      "facts": [
+        {
+          "eval": "draw"
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Behind? Swap pawns",
+      "fen": "8/8/4k3/1p6/P2b4/8/3K4/8 w - - 0 1",
+      "question": "Black is a bishop up. What should White play?",
+      "options": [
+        {
+          "text": "axb5",
+          "move": "axb5",
+          "correct": true,
+          "why": "Black's last pawn goes. Even if your b5 pawn falls to the king or bishop, a lone bishop cannot win: the game is a draw."
+        },
+        {
+          "text": "a5, keeping the pawns",
+          "move": "a5",
+          "correct": false,
+          "why": "Black keeps a pawn, and with the bishop's help that pawn will decide the game."
+        }
+      ],
+      "facts": [
+        {
+          "eval": "draw"
+        },
+        {
+          "eval": "draw",
+          "after": [
+            "axb5"
+          ]
+        },
+        {
+          "eval": "black-winning",
+          "after": [
+            "a5"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "A pawn down",
+      "fen": "8/4k2p/3r4/8/P7/8/2K4P/3R4 b - - 0 1",
+      "question": "Black is a pawn behind. Should Black swap rooks?",
+      "options": [
+        {
+          "text": "Yes: Rxd1",
+          "move": "Rxd1",
+          "correct": false,
+          "why": "After Kxd1 only kings and pawns are left. White's extra a-pawn drags your king away, and White wins."
+        },
+        {
+          "text": "No: Rh6, keeping the rook",
+          "move": "Rh6",
+          "correct": true,
+          "why": "The rook attacks h2 and stays busy. With rooks on, Black can hold the draw."
+        }
+      ],
+      "facts": [
+        {
+          "eval": "draw"
+        },
+        {
+          "eval": "white-winning",
+          "after": [
+            "Rxd1+",
+            "Kxd1"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "show",
+      "part": "Good and bad pieces",
+      "title": "Not all pieces are equal",
+      "fen": "8/3b1kpp/4p3/3pP3/3P1N2/8/5PPP/6K1 w - - 0 1",
+      "marks": [
+        "d5",
+        "e6",
+        "d7:red",
+        "f4"
+      ],
+      "text": "A **bad bishop** is hemmed in by its own pawns, on squares of its colour, like the one on d7. The white knight is far more useful.\n\nSwapping that bishop for a good piece is a fine deal. Try not to swap your best piece for their worst.\n\nPoints are only a guide. With lots of pieces on the board, a knight and a bishop are usually stronger than a rook and a pawn.",
+      "facts": [
+        {
+          "piece": "b",
+          "on": "d7"
+        },
+        {
+          "piece": "N",
+          "on": "f4"
+        },
+        {
+          "eval": "white-winning"
+        }
+      ]
+    },
+    {
+      "type": "squares",
+      "title": "Find the bad bishop",
+      "fen": "r1b1kbnr/pp3ppp/1qn1p3/2ppP3/3P4/2P2N2/PP3PPP/RNBQKB1R w KQkq - 3 6",
+      "orientation": "black",
+      "prompt": "Tap the black bishop that is shut in by its own pawns.",
+      "targets": [
+        "c8"
+      ],
+      "explain": "Black's pawns on e6 and d5 are on light squares, so they block the light-squared bishop on c8. The other bishop can still move out.",
+      "facts": [
+        {
+          "piece": "b",
+          "on": "c8"
+        },
+        {
+          "piece": "p",
+          "on": "e6"
+        },
+        {
+          "piece": "p",
+          "on": "d5"
+        },
+        {
+          "piece": "b",
+          "on": "f8"
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Good knight, bad bishop",
+      "fen": "8/3bkppp/4p3/p1NpP3/3P1P2/6P1/P3K2P/8 w - - 0 1",
+      "question": "Your knight attacks the bishop on d7. Should you take it?",
+      "options": [
+        {
+          "text": "Yes: Nxd7",
+          "move": "Nxd7",
+          "correct": false,
+          "why": "You have swapped your strong knight for a bishop that was shut in by its own pawns. After Kxd7 your advantage has almost gone."
+        },
+        {
+          "text": "No: Nb7, attacking a5",
+          "move": "Nb7",
+          "correct": true,
+          "why": "The knight stays on the board and attacks the a5 pawn. A light-squared bishop can never guard a5, so Black is in trouble."
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Do the sums first",
+      "fen": "r1bq1rk1/pppp1ppp/2n2n2/2b1p1N1/2B1P3/3P4/PPP2PPP/RNBQK2R w KQ - 3 6",
+      "text": "White can take on f7 with the knight and then the bishop. You would give a knight and a bishop (6 points) for a rook and a pawn (6 points).",
+      "question": "Should White do it?",
+      "options": [
+        {
+          "text": "Yes: Nxf7",
+          "move": "Nxf7",
+          "correct": false,
+          "why": "The points look level, but two pieces usually beat a rook and a pawn while there are lots of pieces on the board."
+        },
+        {
+          "text": "No: castle instead",
+          "move": "O-O",
+          "correct": true,
+          "why": "Keep your knight and bishop and get your king safe. Two pieces working together can usually do more than a rook and a pawn."
+        }
+      ],
+      "facts": [
+        {
+          "eval": "black-winning",
+          "after": [
+            "Nxf7",
+            "Rxf7",
+            "Bxf7+",
+            "Kxf7"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "watch",
+      "part": "Queens and attacks",
+      "title": "Queens and attacks",
+      "fen": "5rk1/pp3ppp/6q1/8/8/8/PPQ2P1P/R4RK1 w - - 0 1",
+      "text": "An attack is strongest with the queen on the board. So if you are attacking, keep it. If you are being attacked, try to swap queens. White is in check here.",
+      "moves": [
+        "Qxg6",
+        "fxg6"
+      ],
+      "notes": {
+        "0": "The check is over, and Black's most dangerous attacker comes off.",
+        "1": "With no queen left, Black cannot do much against the white king. White is well ahead."
+      },
+      "facts": [
+        {
+          "eval": "white-winning",
+          "after": [
+            "Qxg6",
+            "fxg6"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "In check? Swap queens",
+      "fen": "8/3r2k1/6pp/1B3p2/p3q3/6PP/2Q1K3/8 w - - 2 46",
+      "text": "When your king is under attack, trading queens often ends the danger.",
+      "prompt": "White to move and in check. Get out of trouble and win material.",
+      "line": [
+        "Qxe4",
+        "fxe4",
+        "Bxd7"
+      ],
+      "hint": "Take the checking piece. Then look for a black piece that nothing defends.",
+      "explain": "The queen trade ended the check. The rook on d7 had no defender, so your bishop took it.",
+      "wrong": {
+        "Kf1": "The black queen takes your queen on c2.",
+        "Kf2": "The black queen takes your queen with check."
+      },
+      "facts": [
+        {
+          "undefended": "d7"
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Swap or attack?",
+      "fen": "4kb1r/p2r1ppp/4qn2/1B2p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 2 15",
+      "text": "Black's king is stuck in the middle and Black is offering a queen swap.",
+      "question": "What should White play?",
+      "options": [
+        {
+          "text": "Qxe6+, swapping queens",
+          "move": "Qxe6+",
+          "correct": false,
+          "why": "White is still well ahead, but the attack is over and there is a longer game to play."
+        },
+        {
+          "text": "Bxd7+, keeping queens",
+          "move": "Bxd7+",
+          "correct": true,
+          "why": "The attack goes on. In the real game Paul Morphy soon gave checkmate."
+        }
+      ],
+      "facts": [
+        {
+          "piece": "k",
+          "on": "e8"
+        },
+        {
+          "legal": "Qxe6+"
+        }
+      ]
+    },
+    {
+      "type": "watch",
+      "part": "Into a pawn ending",
+      "title": "Count, then swap",
+      "fen": "2r5/p2k4/8/6P1/8/4K3/P7/2R5 w - - 0 1",
+      "text": "Swapping the last pieces leaves a **pawn ending**: kings and pawns only. Count before you swap. A pawn far from the enemy king may run all the way to become a queen, or drag that king away from your other pawns.",
+      "moves": [
+        "Rxc8",
+        "Kxc8",
+        "g6",
+        "Kd7",
+        "g7",
+        "Ke7",
+        "g8=Q"
+      ],
+      "notes": {
+        "0": "White swaps rooks, after counting how fast the g-pawn is.",
+        "1": "The pawn needs three moves to become a queen. The black king is too far away to stop it.",
+        "6": "A new queen, and White wins. Swapping the rooks was the only way to win."
+      },
+      "facts": [
+        {
+          "eval": "white-winning",
+          "after": [
+            "Rxc8",
+            "Kxc8"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Swap into a winning ending",
+      "fen": "3r4/4k2p/8/8/P7/4K3/7P/3R4 w - - 0 1",
+      "text": "Sometimes the last trade wins the game. In a pawn ending an extra pawn counts for a lot.",
+      "prompt": "White to move. Find the move that leaves a winning pawn ending.",
+      "line": [
+        "Rxd8"
+      ],
+      "hint": "Picture the board with both rooks gone. Can the black king cope with both your pawns?",
+      "explain": "After Kxd8 your a-pawn and h-pawn are far apart. The black king has to chase the a-pawn, and your king goes to eat on the other side.",
+      "facts": [
+        {
+          "eval": "white-winning",
+          "after": [
+            "Rxd8",
+            "Kxd8"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Harder: queens off, pawn runs",
+      "fen": "8/8/8/1p5K/7P/2k2Q2/6P1/3q4 b - - 2 62",
+      "prompt": "Black to move, and you are pinning the white queen. Trade so that your pawn wins the race.",
+      "line": [
+        "Qxf3+",
+        "gxf3",
+        "b4"
+      ],
+      "hint": "After the queens go, count. How many moves does your b-pawn need to become a queen, and how many do White's pawns need?",
+      "explain": "Your pawn needs three moves to become a queen. White's pawns need more, so your new queen arrives first and can stop them.",
+      "facts": [
+        {
+          "eval": "black-winning",
+          "after": [
+            "Qxf3+",
+            "gxf3"
+          ]
+        }
+      ]
+    }
+  ],
+  "takeaways": [
+    "Ahead in material, swap pieces. Behind, swap pawns and keep pieces.",
+    "Keep your good pieces and swap off your bad ones.",
+    "Under attack, trade queens. When attacking, keep them on.",
+    "Before any trade, ask who will be better off afterwards."
+  ]
+}

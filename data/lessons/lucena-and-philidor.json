@@ -1,0 +1,211 @@
+{
+  "id": "lucena-and-philidor",
+  "track": "endgames",
+  "title": "Lucena and Philidor",
+  "blurb": "The two rook endings every player needs: one to draw, one to win.",
+  "intro": "Rook and pawn against rook comes up again and again. Philidor shows you how to draw it when you defend. Lucena shows you how to win it when you have the pawn. Know both and you will not throw points away.",
+  "practice": ["rook-endgame"],
+  "steps": [
+    {
+      "type": "show",
+      "part": "Philidor: hold the line",
+      "title": "The third rank",
+      "fen": "4k3/R7/7r/4P3/4K3/8/8/8 w - - 0 1",
+      "orientation": "black",
+      "arrows": ["h6a6:blue"],
+      "text": "**Philidor's position** is the way to draw. You are Black.\n\nKeep your king in front of the pawn. Put your rook on your **third rank**, which is the sixth rank on this board. White's king cannot get past it.\n\nThen wait: slide the rook along that rank until the pawn moves up.",
+      "facts": [{ "eval": "draw" }]
+    },
+    {
+      "type": "choice",
+      "title": "Set up the barrier",
+      "fen": "4k3/7R/8/4P3/3K4/8/8/1r6 b - - 0 1",
+      "orientation": "black",
+      "text": "Your rook is not on its post yet.",
+      "question": "Black to move. Which move takes up Philidor's defence?",
+      "options": [
+        { "text": "Rb6", "move": "Rb6", "correct": true, "why": "The rook holds the sixth rank, so the white king cannot step there. This is the drawing set-up." },
+        { "text": "Rb7", "move": "Rb7", "correct": false, "why": "White's rook takes it at once." },
+        { "text": "Rb8", "move": "Rb8", "correct": false, "why": "Guarding from the back rank is passive. White checks on h8 and wins the rook behind your king." }
+      ],
+      "facts": [
+        { "eval": "draw", "after": ["Rb6"] },
+        { "eval": "white-winning", "after": ["Rb8"] },
+        { "eval": "white-winning", "after": ["Rb7"] }
+      ]
+    },
+    {
+      "type": "watch",
+      "part": "Philidor: check from behind",
+      "title": "When the pawn steps up",
+      "fen": "4k3/R7/7r/4P3/4K3/8/8/8 w - - 0 1",
+      "orientation": "black",
+      "text": "Watch the whole defence. The key moment comes when the pawn reaches your third rank.",
+      "moves": ["Kd5", "Rb6", "e6", "Rb1", "Kd6", "Rd1+", "Ke5", "Re1+", "Kf6", "Rf1+"],
+      "notes": {
+        "1": "Black waits on the sixth rank. The white king cannot cross it.",
+        "2": "White pushes the pawn there. Now the white king can no longer shelter on e6.",
+        "3": "So the rook runs to the far end of the board, ready to check from behind.",
+        "5": "The white king has nowhere to hide from the checks.",
+        "9": "Check after check. White cannot make progress, so it is a draw."
+      },
+      "facts": [
+        { "eval": "draw" },
+        { "eval": "draw", "after": ["Kd5", "Rb6", "e6", "Rb1", "Kd6", "Rd1+", "Ke5", "Re1+", "Kf6", "Rf1+"] }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "The pawn has moved",
+      "fen": "4k3/7R/r3P3/3K4/8/8/8/8 b - - 0 1",
+      "orientation": "black",
+      "question": "Black to move. The pawn has reached your third rank. What now?",
+      "options": [
+        { "text": "Ra1", "move": "Ra1", "correct": true, "why": "Right to the far end. From there you can check the white king from behind as often as you like." },
+        { "text": "Rxe6", "move": "Rxe6", "correct": false, "why": "The king on d5 is next to e6 and takes your rook." },
+        { "text": "Ra7", "move": "Ra7", "correct": false, "why": "White's rook on h7 takes it along the seventh rank." }
+      ],
+      "facts": [
+        { "eval": "draw", "after": ["Ra1"] },
+        { "eval": "white-winning", "after": ["Rxe6"] },
+        { "eval": "white-winning", "after": ["Ra7"] }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Find the check",
+      "fen": "4k3/8/3KP3/8/8/5r2/7R/8 b - - 0 1",
+      "text": "White's king has come forward. The pawn is on the sixth, so it has nowhere to shelter from checks from behind.",
+      "prompt": "Black to move. Only one move draws.",
+      "line": ["Rd3+"],
+      "hint": "Check the king from behind.",
+      "explain": "The check from behind gives the white king no rest. Any other move would have let White win.",
+      "facts": [
+        { "eval": "draw" },
+        { "eval": "draw", "after": ["Rd3+"] }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Find it again",
+      "fen": "4k3/7R/4KP2/8/8/8/3r4/8 b - - 0 1",
+      "prompt": "Black to move. White threatens to win. One move saves you.",
+      "line": ["Re2+"],
+      "hint": "Which file does the white king stand on? Check the king along that file, from White's side of the board.",
+      "explain": "A check from behind. The white king has to step away, and you can keep checking.",
+      "facts": [
+        { "eval": "draw" },
+        { "eval": "draw", "after": ["Re2+"] }
+      ]
+    },
+    {
+      "type": "show",
+      "part": "Lucena: building a bridge",
+      "title": "Stuck in front",
+      "fen": "6K1/3k2P1/8/8/8/8/7r/4R3 w - - 0 1",
+      "arrows": ["g8f7:blue", "h2h8:red"],
+      "text": "This is the **Lucena position**. White's pawn is one step from queening, but White's own king is in the way.\n\nThe black rook guards the h-file, and if the king steps out it will check again and again. White needs a shelter. The plan is called **building a bridge**: the rook goes to the fourth rank and later blocks a check.",
+      "facts": [{ "eval": "white-winning" }]
+    },
+    {
+      "type": "watch",
+      "title": "The whole bridge",
+      "fen": "6K1/3k2P1/8/8/8/8/7r/4R3 w - - 0 1",
+      "text": "Follow each step. Black does nothing silly, but cannot stop it.",
+      "moves": ["Re4", "Rh1", "Kf7", "Rf1+", "Kg6", "Rg1+", "Kf6", "Rf1+", "Kg5", "Rg1+", "Rg4"],
+      "notes": {
+        "0": "The plan starts. The rook goes to the fourth rank and waits.",
+        "2": "Now the king steps out.",
+        "3": "The checks begin.",
+        "4": "The king walks down the board, staying close to the rook that will help it.",
+        "8": "The king is now right next to the rook's rank.",
+        "10": "The bridge. The rook blocks the check, and the pawn will queen."
+      },
+      "facts": [
+        { "eval": "white-winning", "after": ["Re4"] },
+        { "eval": "white-winning", "after": ["Re4", "Rh1", "Kf7", "Rf1+", "Kg6", "Rg1+", "Kf6", "Rf1+", "Kg5", "Rg1+", "Rg4"] }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Why the fourth rank?",
+      "fen": "6K1/3k2P1/8/8/4R3/8/7r/8 b - - 1 1",
+      "orientation": "white",
+      "question": "White has just played Re4. What is the rook waiting to do?",
+      "options": [
+        { "text": "Block a check later, and give the king shelter", "correct": true, "why": "When the king has walked down to the fifth rank, the rook drops in between it and the checking rook." },
+        { "text": "Take the black rook", "correct": false, "why": "The black rook is on h2 and the white rook cannot reach it from e4." },
+        { "text": "Queen instead of the pawn", "correct": false, "why": "Only pawns are promoted. The rook's job is to protect the king." }
+      ],
+      "facts": [
+        { "eval": "white-winning" },
+        { "piece": "r", "on": "h2" }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Not yet",
+      "fen": "8/3k1KP1/8/8/4R3/8/8/5r2 w - - 4 3",
+      "question": "White to move, and in check. Which move keeps the win?",
+      "options": [
+        { "text": "Kg6", "move": "Kg6", "correct": true, "why": "The king steps towards safety and keeps guarding g7. The bridge can wait until the king is further down." },
+        { "text": "Rf4", "move": "Rf4", "correct": false, "why": "Too early. Black takes on f4 with check, your king cannot take back, and it is only a draw." }
+      ],
+      "facts": [
+        { "eval": "white-winning", "after": ["Kg6"] },
+        { "eval": "draw", "after": ["Rf4"] }
+      ]
+    },
+    {
+      "type": "choice",
+      "part": "Test yourself",
+      "title": "The key rook move",
+      "fen": "1K6/1P2k3/8/8/8/8/r7/3R4 w - - 2 2",
+      "question": "White to move. This is Lucena on the other wing. Which rook move prepares the bridge?",
+      "options": [
+        { "text": "Rd4", "move": "Rd4", "correct": true, "why": "The fourth rank. The rook is ready to block when your king has walked out." },
+        { "text": "Rd6", "move": "Rd6", "correct": false, "why": "The black king is next to d6 and takes your rook." },
+        { "text": "Ra1", "move": "Ra1", "correct": false, "why": "Nothing defends a1, so the black rook takes your rook." }
+      ],
+      "facts": [
+        { "eval": "white-winning", "after": ["Rd4"] },
+        { "eval": "draw", "after": ["Rd6"] },
+        { "eval": "draw", "after": ["Ra1"] }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Finish the bridge",
+      "fen": "8/1P2k3/8/1K6/3R4/8/8/1r6 w - - 12 7",
+      "question": "White to move, and in check. Which move finishes the job?",
+      "options": [
+        { "text": "Rb4", "move": "Rb4", "correct": true, "why": "The bridge. Your rook blocks the check and is defended by your king, so the pawn will queen." },
+        { "text": "Ka4", "move": "Ka4", "correct": false, "why": "The king walks away, and the black rook takes your pawn on b7. Only a draw." },
+        { "text": "Kc4", "move": "Kc4", "correct": false, "why": "Again the king leaves the pawn, and the rook takes it on b7. Only a draw." }
+      ],
+      "facts": [
+        { "eval": "white-winning", "after": ["Rb4"] },
+        { "eval": "draw", "after": ["Ka4"] },
+        { "eval": "draw", "after": ["Kc4"] }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Back to defending",
+      "fen": "4k3/8/2KP4/8/8/8/1r6/7R b - - 0 1",
+      "prompt": "Black to move. Find the only drawing move.",
+      "line": ["Rc2+"],
+      "hint": "The pawn is on the sixth rank. Where should the checks come from?",
+      "explain": "The same Philidor idea again. Check from behind, and the white king cannot find cover.",
+      "facts": [
+        { "eval": "draw" },
+        { "eval": "draw", "after": ["Rc2+"] }
+      ]
+    }
+  ],
+  "takeaways": [
+    "Defending: keep your rook on your third rank until the pawn gets there.",
+    "Then go to the far end of the board and check from behind.",
+    "Winning: put your rook on the fourth rank, bring the king out, then block."
+  ]
+}

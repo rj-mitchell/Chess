@@ -1,0 +1,322 @@
+{
+  "id": "outposts",
+  "track": "strategy",
+  "title": "Outposts",
+  "blurb": "Find squares enemy pawns can never attack, and plant a knight there.",
+  "intro": "An outpost is a square that enemy pawns can never attack. A knight planted there cannot be chased away by a pawn, so it can bother your opponent for a long time and set up winning attacks.",
+  "practice": [],
+  "steps": [
+    {
+      "type": "show",
+      "part": "What an outpost is",
+      "title": "A square they cannot defend",
+      "fen": "r4rk1/pp2bppp/3p4/2pNp3/4P3/8/PPP2PPP/R4RK1 b - - 0 1",
+      "text": "An **outpost** is a square in or near the enemy camp that no enemy pawn can ever attack, best of all when your own pawn guards it.\n\nWhite's knight on d5 is a monster. Black's c-pawn and e-pawn have gone past it, so no pawn can chase it away.",
+      "marks": [
+        "d5"
+      ],
+      "arrows": [
+        "e4d5:blue",
+        "d5e7:red",
+        "d5b6",
+        "d5c7",
+        "d5f6",
+        "d5f4"
+      ],
+      "facts": [
+        {
+          "outpost": "d5",
+          "for": "w"
+        }
+      ]
+    },
+    {
+      "type": "squares",
+      "fen": "r4rk1/pp3ppp/4p3/2p1P3/8/2N5/PPP2PPP/R4RK1 w - - 0 1",
+      "prompt": "Tap the outpost for your knight on the sixth rank.",
+      "targets": [
+        "d6"
+      ],
+      "explain": "Check the files on both sides. Black has no pawn on the c-file or e-file that can ever attack d6, and your e5 pawn guards it.",
+      "title": "Look at the neighbouring files",
+      "facts": [
+        {
+          "outpost": "d6",
+          "for": "w"
+        },
+        {
+          "piece": "P",
+          "on": "e5"
+        }
+      ]
+    },
+    {
+      "type": "squares",
+      "fen": "r4rk1/pp3ppp/2n5/2p1p3/2P1P3/3P1N2/PP3PPP/R4RK1 b - - 0 1",
+      "prompt": "Now you are Black. Tap the hole in White's camp where your knight would love to sit.",
+      "targets": [
+        "d4"
+      ],
+      "explain": "White's c-pawn and e-pawn have moved forward, and pawns never go back. No white pawn can ever attack d4 now.",
+      "title": "Holes",
+      "orientation": "black",
+      "facts": [
+        {
+          "outpost": "d4",
+          "for": "b"
+        }
+      ],
+      "text": "A square that pawns can no longer guard is called a **hole**. Both sides can have them."
+    },
+    {
+      "type": "watch",
+      "part": "How holes appear",
+      "title": "A hole appears",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "text": "Holes are made by pawn moves. Watch Black's e-pawn in this opening, and keep your eye on d5.",
+      "moves": [
+        "e4",
+        "c5",
+        "Nc3",
+        "Nc6",
+        "Bc4",
+        "e5",
+        "d3",
+        "d6",
+        "Nd5"
+      ],
+      "notes": {
+        "1": "The c-pawn can attack b4 and d4. It has already gone past d5.",
+        "5": "Now the e-pawn has gone past d5 too. No black pawn can ever attack that square again.",
+        "8": "White's knight moves in, guarded by the e4 pawn."
+      },
+      "facts": [
+        {
+          "outpost": "d5",
+          "for": "w",
+          "after": [
+            "e4",
+            "c5",
+            "Nc3",
+            "Nc6",
+            "Bc4",
+            "e5"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "fen": "r4rk1/pp2pppp/3p4/2p5/4P3/2N5/PPP2PPP/R4RK1 b - - 0 1",
+      "question": "Black to move. Which pawn move would give White's knight a permanent home on d5?",
+      "options": [
+        {
+          "text": "...e5",
+          "correct": true,
+          "why": "Yes. The e-pawn can never come back to guard d5, and the c-pawn is already past it."
+        },
+        {
+          "text": "...e6",
+          "correct": false,
+          "why": "This guards d5, so the knight cannot settle there."
+        },
+        {
+          "text": "...h6",
+          "correct": false,
+          "why": "This does not change who guards d5. The e-pawn can still move to e6."
+        }
+      ],
+      "title": "Which move leaves a hole?",
+      "orientation": "black",
+      "text": "Every pawn move leaves behind squares that the pawn can never guard again. Move pawns for a reason."
+    },
+    {
+      "type": "watch",
+      "part": "Getting your knight there",
+      "fen": "r4rk1/pp2bppp/3p4/2p1p3/4P3/5N2/PPP2PPP/3RR1K1 w - - 0 1",
+      "text": "An outpost is only useful if a knight can get there. The d5 square is one, but the knight on f3 is far from it. Watch the route.",
+      "moves": [
+        "Nd2",
+        "Rfd8",
+        "Nf1",
+        "Rac8",
+        "Ne3",
+        "g6",
+        "Nd5"
+      ],
+      "notes": {
+        "0": "It goes backwards first. Plan the whole route before you start.",
+        "2": "Heading for e3, which looks at d5.",
+        "4": "One jump away.",
+        "6": "The knight has arrived, backed by the e4 pawn and the rook on d1."
+      },
+      "title": "The long way round",
+      "facts": [
+        {
+          "outpost": "d5",
+          "for": "w"
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "fen": "r4rk1/1p2bppp/p2p4/2p1p3/4P3/2N5/PPP2PPP/R4RK1 w - - 0 1",
+      "question": "Where should White's knight go?",
+      "options": [
+        {
+          "text": "Nd5",
+          "correct": true,
+          "why": "The outpost. No black pawn can ever attack the knight here.",
+          "move": "Nd5"
+        },
+        {
+          "text": "Nb5",
+          "correct": false,
+          "why": "The pawn on a6 takes the knight. Always check which pawns can reach a square.",
+          "move": "Nb5"
+        },
+        {
+          "text": "Ne2",
+          "correct": false,
+          "why": "This steps back and gives Black time for ...f5, hitting your centre.",
+          "move": "Ne2"
+        }
+      ],
+      "title": "Choose the square",
+      "facts": [
+        {
+          "outpost": "d5",
+          "for": "w"
+        }
+      ],
+      "text": "Before you jump, check which enemy pawns can reach the square."
+    },
+    {
+      "type": "show",
+      "part": "What the knight does there",
+      "title": "A knight with a job",
+      "fen": "2r2rk1/pp3ppp/3Np3/2p1P3/8/8/PPP2PPP/R4RK1 b - - 0 1",
+      "text": "An outpost knight is more than safe. It reaches deep into the enemy camp. From d6 this one attacks the rook on c8 and the pawns on b7 and f7. Look for checks and double attacks from your outpost.",
+      "arrows": [
+        "e5d6:blue",
+        "d6c8:red",
+        "d6b7:red",
+        "d6f7:red"
+      ],
+      "marks": [
+        "d6"
+      ],
+      "facts": [
+        {
+          "outpost": "d6",
+          "for": "w"
+        },
+        {
+          "piece": "r",
+          "on": "c8"
+        },
+        {
+          "piece": "p",
+          "on": "b7"
+        },
+        {
+          "piece": "p",
+          "on": "f7"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "fen": "r3kb1r/1p2np2/p1p4p/4Pbp1/3PN3/8/PPP3PP/R1B2RK1 w kq - 0 16",
+      "prompt": "White to move. Jump into the outpost and win a piece.",
+      "line": [
+        "Nd6+",
+        "Kd7",
+        "Nxf5"
+      ],
+      "hint": "Which square deep in Black's camp is protected by your e5 pawn?",
+      "explain": "From d6 the knight gave check and attacked the bishop on f5 at the same time. A knight on an outpost attacks in every direction.",
+      "title": "A monster on d6",
+      "wrong": {
+        "Nf6+": "It is check, but the king steps to d8 and your knight attacks nothing important."
+      },
+      "facts": [
+        {
+          "outpost": "d6",
+          "for": "w"
+        }
+      ],
+      "text": "Sometimes the jump into the outpost wins something at once."
+    },
+    {
+      "type": "move",
+      "fen": "1k2r2r/1Pp2p2/1n1p1b1p/3Pq1p1/1Q1NP3/2P2P2/P4R1P/R3K3 w Q - 1 23",
+      "prompt": "White to move. Use an outpost to win the queen.",
+      "line": [
+        "Nc6+",
+        "Kxb7",
+        "Nxe5"
+      ],
+      "hint": "Your d5 pawn protects a square near the black king.",
+      "explain": "The knight checked from c6 and attacked the queen too. Black had to deal with the check first.",
+      "title": "Outpost and fork",
+      "facts": [
+        {
+          "outpost": "c6",
+          "for": "w"
+        }
+      ],
+      "text": "An outpost near the enemy king is especially dangerous."
+    },
+    {
+      "type": "watch",
+      "part": "Fighting an outpost",
+      "title": "Swap it off",
+      "fen": "r4rk1/pp2bppp/3p1n2/2pNp3/4P3/8/PPP1BPPP/R4RK1 b - - 0 1",
+      "text": "What if the outpost knight is your opponent's? Pawns cannot chase it, so use a piece. Watch Black trade it off.",
+      "moves": [
+        "Nxd5",
+        "exd5"
+      ],
+      "notes": {
+        "0": "Black swaps a knight for the strong knight.",
+        "1": "White takes back with a pawn. The knight has gone, and a pawn now stands on d5."
+      },
+      "facts": [
+        {
+          "attackers": "d5",
+          "by": "b",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "squares",
+      "fen": "r2q1rk1/pp3ppp/3pb3/2pNp3/4P3/2P5/PP1Q1PPP/R4RK1 b - - 0 1",
+      "prompt": "No black pawn can attack the knight on d5. Tap the one black piece that can take it right now.",
+      "targets": [
+        "e6"
+      ],
+      "explain": "The bishop on e6 can take it. Only a piece can remove an outpost knight, often a bishop or a knight. If no enemy piece can reach it, it may stay all game.",
+      "title": "Find the defender",
+      "orientation": "black",
+      "facts": [
+        {
+          "attackers": "d5",
+          "by": "b",
+          "count": 1
+        },
+        {
+          "outpost": "d5",
+          "for": "w"
+        }
+      ]
+    }
+  ],
+  "takeaways": [
+    "An outpost is a square no enemy pawn can ever attack, ideally guarded by yours.",
+    "Check the pawns on the files next to the square.",
+    "Plan your knight's route, even if it takes several moves.",
+    "Pawns never go back, so do not leave holes without a reason."
+  ]
+}

@@ -1,0 +1,433 @@
+{
+  "id": "king-in-the-endgame",
+  "track": "endgames",
+  "title": "The king joins in",
+  "blurb": "With few pieces left, your king is a fighter. Send it forward.",
+  "intro": "In the endgame your king turns into a strong piece. Use it to win pawns, to catch runaway pawns and to block the enemy king. A player who wakes the king up first often wins the game.",
+  "practice": [
+    "pawn-endgame"
+  ],
+  "steps": [
+    {
+      "type": "show",
+      "part": "The king fights",
+      "title": "A fighting piece",
+      "fen": "6k1/5ppp/8/8/4K3/8/5PPP/8 w - - 0 1",
+      "marks": [
+        "d5",
+        "e5",
+        "f5",
+        "d4",
+        "f4",
+        "d3",
+        "e3",
+        "f3"
+      ],
+      "text": "In the middlegame your king hides. In an **endgame**, with the queens gone and few pieces left, it becomes a strong piece.\n\nBring it to the centre. From e4 it touches eight squares, and it can walk out to attack pawns or help its own.",
+      "facts": [
+        {
+          "piece": "K",
+          "on": "e4"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "March up the board",
+      "fen": "7k/8/8/p1p5/P1P5/8/6K1/8 w - - 0 1",
+      "prompt": "White to move. The pawns are blocked, so only the kings matter. Win a black pawn.",
+      "line": [
+        "Kf3",
+        "Kg7",
+        "Ke4"
+      ],
+      "hint": "Which first step takes your king towards the centre and towards c5?",
+      "explain": "Your king heads for d5, next to the pawn on c5. Black's king is too far away to defend it. Every other first move only draws.",
+      "wrong": {
+        "Kg3": "This does not bring you any closer to c5. Black's king has time to come across and defend."
+      },
+      "facts": [
+        {
+          "eval": "white-winning"
+        },
+        {
+          "eval": "draw",
+          "after": [
+            "Kg3"
+          ]
+        }
+      ],
+      "text": "Now use your king as an attacker."
+    },
+    {
+      "type": "choice",
+      "fen": "6k1/8/1p6/8/8/4K3/1P6/8 w - - 0 1",
+      "question": "White to move. Only one of these wins. Which?",
+      "options": [
+        {
+          "text": "b4",
+          "move": "b4",
+          "correct": false,
+          "why": "The pawn goes before its king can help, and Black holds the draw."
+        },
+        {
+          "text": "Kf2",
+          "move": "Kf2",
+          "correct": false,
+          "why": "The king goes the wrong way, and Black's king has time to come across. Draw."
+        },
+        {
+          "text": "Kd4",
+          "move": "Kd4",
+          "correct": true,
+          "why": "The king goes first. It heads for the b6 pawn and can then help your own pawn forward."
+        }
+      ],
+      "facts": [
+        {
+          "eval": "white-winning",
+          "after": [
+            "Kd4"
+          ]
+        },
+        {
+          "eval": "draw",
+          "after": [
+            "b4"
+          ]
+        },
+        {
+          "eval": "draw",
+          "after": [
+            "Kf2"
+          ]
+        }
+      ],
+      "title": "King or pawn first?",
+      "text": "Sometimes your king must lead before your pawn can move."
+    },
+    {
+      "type": "show",
+      "part": "The rule of the square",
+      "title": "The rule of the square",
+      "fen": "8/8/8/6k1/1P6/8/8/7K b - - 0 1",
+      "marks": [
+        "b4",
+        "b8",
+        "f8",
+        "f4"
+      ],
+      "arrows": [
+        "b4b8:blue",
+        "b4f4:blue"
+      ],
+      "text": "Can a king catch a running **passed pawn** (one no enemy pawn can stop)? Do not count moves. Draw a square.\n\nOne side runs from the pawn to its queening square, here b4 to b8. The other sides are the same length, towards the enemy king. If that king is inside, or can step in on its turn, it catches the pawn. This works when the pawn gets no help.",
+      "facts": [
+        {
+          "passed": "b4"
+        }
+      ]
+    },
+    {
+      "type": "squares",
+      "fen": "8/8/8/6k1/1P6/8/8/7K b - - 0 1",
+      "prompt": "Black to move. The square runs from b4 to f8. Tap every square where the king can step into it.",
+      "targets": [
+        "f4",
+        "f5",
+        "f6"
+      ],
+      "explain": "From f4, f5 or f6 the king is inside the square and catches the pawn. Any move that stays on the g-file or h-file lets the pawn queen.",
+      "facts": [
+        {
+          "eval": "draw",
+          "after": [
+            "Kf4"
+          ]
+        },
+        {
+          "eval": "draw",
+          "after": [
+            "Kf5"
+          ]
+        },
+        {
+          "eval": "draw",
+          "after": [
+            "Kf6"
+          ]
+        },
+        {
+          "eval": "white-winning",
+          "after": [
+            "Kg6"
+          ]
+        }
+      ],
+      "title": "Step into the square",
+      "text": "Use the square you have just drawn."
+    },
+    {
+      "type": "choice",
+      "fen": "8/8/8/4k3/7P/8/8/K7 b - - 0 1",
+      "question": "Black to move. Can the black king catch the h-pawn?",
+      "options": [
+        {
+          "text": "Yes",
+          "correct": true,
+          "why": "The square runs from h4 to h8 and across to d4. The king on e5 is already inside."
+        },
+        {
+          "text": "No",
+          "correct": false,
+          "why": "Draw the square: h4, h8, d8, d4. The king on e5 is inside it, so it gets there in time."
+        }
+      ],
+      "facts": [
+        {
+          "eval": "draw"
+        }
+      ],
+      "title": "Inside or outside?"
+    },
+    {
+      "type": "move",
+      "fen": "8/8/8/8/1P6/6k1/8/7K b - - 0 1",
+      "prompt": "Black to move. Only one king move catches the pawn. Find it.",
+      "line": [
+        "Kf4"
+      ],
+      "hint": "Picture the square of the b4 pawn. Which neighbouring square of your king is inside it?",
+      "explain": "The square runs from b4 to f4 and up to the eighth rank. f4 is its corner, so your king gets there in time.",
+      "wrong": {
+        "Kf3": "f3 is below the square. The pawn runs and your king is one step too slow."
+      },
+      "facts": [
+        {
+          "eval": "draw",
+          "after": [
+            "Kf4"
+          ]
+        },
+        {
+          "eval": "white-winning",
+          "after": [
+            "Kf3"
+          ]
+        }
+      ],
+      "title": "Just in time",
+      "text": "Now make the catch yourself."
+    },
+    {
+      "type": "watch",
+      "part": "Racing the pawn",
+      "title": "A race the pawn wins",
+      "fen": "8/8/8/8/7k/8/1P6/7K w - - 0 1",
+      "text": "White's king is too far away to help. Watch the pawn use its double step to leave Black's king behind.",
+      "moves": [
+        "b4",
+        "Kg5",
+        "b5",
+        "Kf6",
+        "b6",
+        "Ke7",
+        "b7",
+        "Kd7",
+        "b8=Q"
+      ],
+      "notes": {
+        "0": "Two squares at once. The square now runs from b4 to f8, and the black king on h4 is outside it.",
+        "1": "The king steps towards the square, but the next pawn move will make the square smaller.",
+        "8": "The king is one square short, so the new queen is safe."
+      },
+      "facts": [
+        {
+          "eval": "white-winning"
+        },
+        {
+          "eval": "draw",
+          "after": [
+            "b3"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Watch the double step",
+      "fen": "8/8/8/7k/8/8/P7/7K b - - 0 1",
+      "text": "A pawn on its starting square can jump two squares, as you saw. So draw its square as if it already stood one square further on.",
+      "question": "Black to move. Can the black king catch the a-pawn?",
+      "options": [
+        {
+          "text": "Yes",
+          "correct": false,
+          "why": "Draw the square from a3, not a2: it ends on the f-file. The king on h5 can only reach the g-file."
+        },
+        {
+          "text": "No",
+          "correct": true,
+          "why": "Because of the double step, the square runs from a3 to f8. The king cannot step into it."
+        }
+      ],
+      "facts": [
+        {
+          "eval": "white-winning"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "fen": "8/8/8/6k1/1P6/8/8/7K w - - 0 1",
+      "prompt": "White to move. Black's king wants to get into the square. Win.",
+      "line": [
+        "b5"
+      ],
+      "hint": "Your king is far away. What can your pawn do on its own?",
+      "explain": "Now the square runs from b5 to e8. Black's king on g5 is two files outside it, so the pawn will queen.",
+      "wrong": {
+        "Kg2": "Too slow. Black's king steps to the f-file, inside the square, and catches the pawn."
+      },
+      "facts": [
+        {
+          "eval": "white-winning"
+        },
+        {
+          "eval": "draw",
+          "after": [
+            "Kg2"
+          ]
+        }
+      ],
+      "title": "Run, pawn, run"
+    },
+    {
+      "type": "watch",
+      "part": "Shouldering",
+      "title": "Shouldering in action",
+      "fen": "8/8/8/8/3P3k/8/6K1/8 w - - 0 1",
+      "text": "Kings can never stand next to each other. So your king can block the enemy king's path. This is called **shouldering**. Watch White's king do it.",
+      "moves": [
+        "Kf3",
+        "Kg5",
+        "Ke4",
+        "Kf6",
+        "Kd5",
+        "Ke7",
+        "Kc6"
+      ],
+      "notes": {
+        "0": "The white king now guards e4, e3, e2 and g4. Black's king cannot come straight across.",
+        "2": "Again the white king stands between Black's king and the pawn.",
+        "4": "Now e6 and e5 are covered. Black is pushed further away.",
+        "6": "White's king is ahead of its pawn, and the pawn can march."
+      },
+      "facts": [
+        {
+          "eval": "white-winning"
+        },
+        {
+          "eval": "draw",
+          "after": [
+            "d5"
+          ]
+        },
+        {
+          "eval": "white-winning",
+          "after": [
+            "Kf3",
+            "Kg5",
+            "Ke4",
+            "Kf6",
+            "Kd5",
+            "Ke7",
+            "Kc6"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "fen": "8/8/8/4k3/8/2K5/3P4/8 w - - 0 1",
+      "prompt": "White to move. Keep the black king away from your pawn's path.",
+      "line": [
+        "Kc4",
+        "Kd6",
+        "Kd4"
+      ],
+      "hint": "Which king move takes both d4 and d5 away from Black?",
+      "explain": "Each time your king stood in the way, taking squares from Black. Your pawn can now follow behind.",
+      "wrong": {
+        "d4+": "The pawn rushes past your king. Black blocks it and it is a draw.",
+        "Kd3": "This lets the black king come forward to d5, in front of your pawn."
+      },
+      "facts": [
+        {
+          "eval": "white-winning"
+        },
+        {
+          "eval": "draw",
+          "after": [
+            "d4+"
+          ]
+        },
+        {
+          "eval": "draw",
+          "after": [
+            "Kd3"
+          ]
+        },
+        {
+          "illegal": "Kd4",
+          "after": [
+            "Kc4"
+          ]
+        }
+      ],
+      "title": "Shoulder the king away",
+      "text": "Your turn to use your king as a barrier."
+    },
+    {
+      "type": "move",
+      "fen": "8/8/8/6k1/8/8/3K1P2/8 w - - 0 1",
+      "prompt": "White to move. Only one move wins. Shoulder the black king.",
+      "line": [
+        "Ke3",
+        "Kf5",
+        "Kf3"
+      ],
+      "hint": "Black wants to come to f4. Which king move stops that?",
+      "explain": "Your king guarded f4, then stepped to f3, in front of your pawn. Black's king could not get past.",
+      "wrong": {
+        "f4+": "The pawn goes first with nothing to guard it. Black's king takes it. Draw.",
+        "Ke2": "Now Black's king comes to f4, in front of your pawn. Draw."
+      },
+      "facts": [
+        {
+          "eval": "white-winning"
+        },
+        {
+          "eval": "draw",
+          "after": [
+            "f4+"
+          ]
+        },
+        {
+          "eval": "draw",
+          "after": [
+            "Ke2"
+          ]
+        }
+      ],
+      "title": "Block the way again",
+      "text": "Find where the black king wants to go, and stop it getting there."
+    }
+  ],
+  "takeaways": [
+    "In the endgame, bring your king towards the centre and the pawns.",
+    "To catch a passed pawn, your king must get inside its square.",
+    "A pawn on its starting square has a smaller square because of the double step.",
+    "Use your king to block the enemy king's path."
+  ]
+}

@@ -1,0 +1,242 @@
+{
+ "tracks": [
+  {
+   "key": "tactics",
+   "name": "Tactics",
+   "blurb": "Win pieces and games with short, sharp combinations.",
+   "lessons": [
+    {
+     "id": "checks-captures-threats",
+     "title": "Look before you move",
+     "blurb": "Check every check, capture and threat, for both sides, before you move.",
+     "steps": 12,
+     "minutes": 10
+    },
+    {
+     "id": "forks",
+     "title": "Forks",
+     "blurb": "Attack two things at once. Your opponent can only save one.",
+     "steps": 12,
+     "minutes": 10
+    },
+    {
+     "id": "pins",
+     "title": "Pins",
+     "blurb": "Freeze a piece in place, then make the most of it.",
+     "steps": 15,
+     "minutes": 12
+    },
+    {
+     "id": "skewers",
+     "title": "Skewers",
+     "blurb": "Hit the big piece in front, then take what was hiding behind it.",
+     "steps": 12,
+     "minutes": 10
+    },
+    {
+     "id": "discovered-attacks",
+     "title": "Discovered attacks",
+     "blurb": "Move one piece out of the way and let the piece behind it strike.",
+     "steps": 11,
+     "minutes": 9
+    },
+    {
+     "id": "removing-the-defender",
+     "title": "Remove the defender",
+     "blurb": "Find the one piece doing the guarding. Get rid of it, then take the prize.",
+     "steps": 13,
+     "minutes": 10
+    },
+    {
+     "id": "deflection-and-decoy",
+     "title": "Deflection and decoy",
+     "blurb": "Drag a defender away, or lure a piece onto a bad square.",
+     "steps": 11,
+     "minutes": 9
+    },
+    {
+     "id": "in-between-moves",
+     "title": "In-between moves",
+     "blurb": "You don't always have to take back at once. Look first.",
+     "steps": 12,
+     "minutes": 10
+    },
+    {
+     "id": "trapped-pieces",
+     "title": "Trapped pieces",
+     "blurb": "A piece with no safe squares can be won. Even a pawn will do.",
+     "steps": 12,
+     "minutes": 10
+    },
+    {
+     "id": "back-rank-mate",
+     "title": "Back-rank mate",
+     "blurb": "A king stuck behind its own pawns can be mated by one rook.",
+     "steps": 13,
+     "minutes": 10
+    },
+    {
+     "id": "mating-patterns",
+     "title": "Checkmate patterns",
+     "blurb": "Learn four mating shapes, then spot them quickly in your own games.",
+     "steps": 12,
+     "minutes": 10
+    }
+   ]
+  },
+  {
+   "key": "endgames",
+   "name": "Endgames",
+   "blurb": "Turn an extra pawn into a win, and save the games you should lose.",
+   "lessons": [
+    {
+     "id": "king-in-the-endgame",
+     "title": "The king joins in",
+     "blurb": "With few pieces left, your king is a fighter. Send it forward.",
+     "steps": 13,
+     "minutes": 10
+    },
+    {
+     "id": "opposition",
+     "title": "The opposition",
+     "blurb": "King and pawn against king. Who has to move decides the game.",
+     "steps": 14,
+     "minutes": 11
+    },
+    {
+     "id": "passed-pawns",
+     "title": "Passed pawns",
+     "blurb": "A pawn with no pawns to stop it can win the game.",
+     "steps": 15,
+     "minutes": 12
+    },
+    {
+     "id": "rook-endings",
+     "title": "Rook endings",
+     "blurb": "The most common endgame of all. Make your rook work.",
+     "steps": 15,
+     "minutes": 12
+    },
+    {
+     "id": "lucena-and-philidor",
+     "title": "Lucena and Philidor",
+     "blurb": "The two rook endings every player needs: one to draw, one to win.",
+     "steps": 13,
+     "minutes": 10
+    },
+    {
+     "id": "drawing-tricks",
+     "title": "Saving a lost game",
+     "blurb": "Behind on the board? There are still ways to rescue half a point.",
+     "steps": 12,
+     "minutes": 10
+    }
+   ]
+  },
+  {
+   "key": "strategy",
+   "name": "Strategy",
+   "blurb": "What to do when there is no tactic: better pieces, better pawns, a plan.",
+   "lessons": [
+    {
+     "id": "piece-activity",
+     "title": "Active pieces",
+     "blurb": "A piece is worth what it can do. Find your worst one and improve it.",
+     "steps": 11,
+     "minutes": 9
+    },
+    {
+     "id": "open-files",
+     "title": "Rooks need open files",
+     "blurb": "Find the open file, get there first, and aim for the seventh rank.",
+     "steps": 10,
+     "minutes": 8
+    },
+    {
+     "id": "outposts",
+     "title": "Outposts",
+     "blurb": "Find squares enemy pawns can never attack, and plant a knight there.",
+     "steps": 12,
+     "minutes": 10
+    },
+    {
+     "id": "good-and-bad-bishops",
+     "title": "Good and bad bishops",
+     "blurb": "Your own pawns can shut a bishop in. Learn to spot it.",
+     "steps": 13,
+     "minutes": 10
+    },
+    {
+     "id": "pawn-weaknesses",
+     "title": "Weak pawns",
+     "blurb": "Pawns cannot step back, so their weaknesses last. Find them and attack.",
+     "steps": 13,
+     "minutes": 10
+    },
+    {
+     "id": "king-safety",
+     "title": "Keep your king safe",
+     "blurb": "Castle early, keep your pawn walls, and spot danger before it arrives.",
+     "steps": 12,
+     "minutes": 10
+    },
+    {
+     "id": "when-to-trade",
+     "title": "When to trade pieces",
+     "blurb": "Before you swap, ask one question: who is better off afterwards?",
+     "steps": 15,
+     "minutes": 12
+    }
+   ]
+  },
+  {
+   "key": "openings",
+   "name": "Openings",
+   "blurb": "Start every game with a good position and know the traps.",
+   "lessons": [
+    {
+     "id": "opening-principles",
+     "title": "Opening principles",
+     "blurb": "Fight for the centre, bring your pieces out and get your king safe.",
+     "steps": 12,
+     "minutes": 10
+    },
+    {
+     "id": "weak-f7",
+     "title": "The weak spot on f7",
+     "blurb": "One square is guarded only by the king. Attack it, and protect yours.",
+     "steps": 13,
+     "minutes": 10
+    },
+    {
+     "id": "italian-game",
+     "title": "The Italian Game",
+     "blurb": "A first serious opening for White, with clear plans and sharp tricks.",
+     "steps": 14,
+     "minutes": 11
+    },
+    {
+     "id": "queens-gambit",
+     "title": "The Queen's Gambit",
+     "blurb": "Offer a wing pawn to win the centre, and learn how Black stands firm.",
+     "steps": 11,
+     "minutes": 9
+    },
+    {
+     "id": "defending-against-e4",
+     "title": "Meeting 1.e4 as Black",
+     "blurb": "Four good replies to the king pawn, and the plan behind each.",
+     "steps": 11,
+     "minutes": 9
+    },
+    {
+     "id": "opening-traps",
+     "title": "Opening traps",
+     "blurb": "Five famous traps: how to spring them and how to stay out of them.",
+     "steps": 12,
+     "minutes": 10
+    }
+   ]
+  }
+ ]
+}

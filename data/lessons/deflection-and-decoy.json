@@ -1,0 +1,265 @@
+{
+  "id": "deflection-and-decoy",
+  "track": "tactics",
+  "title": "Deflection and decoy",
+  "blurb": "Drag a defender away, or lure a piece onto a bad square.",
+  "intro": "Sometimes you could win something if one enemy piece stood somewhere else, so you make it move. **Deflection** forces a defender away from its job. A **decoy** lures a piece onto a bad square. Both often start with a sacrifice.",
+  "practice": [
+    "deflection",
+    "attraction"
+  ],
+  "steps": [
+    {
+      "type": "watch",
+      "title": "Forced away from the job",
+      "fen": "5r2/pp5p/8/3pk1p1/3R4/1P2KBP1/P6P/8 b - - 3 31",
+      "text": "**Deflection** means forcing a defender away from what it guards. Here the white king is guarding the rook on d4.",
+      "moves": [
+        "Rxf3+",
+        "Kxf3",
+        "Kxd4"
+      ],
+      "notes": {
+        "0": "Black gives up a rook for a bishop, with check.",
+        "1": "The king takes, and that pulls it away from d4.",
+        "2": "Nothing guards the rook now, so the black king takes it. Black has won a rook and a bishop for one rook."
+      },
+      "facts": [
+        {
+          "attackers": "d4",
+          "by": "w",
+          "count": 1
+        },
+        {
+          "undefended": "d4",
+          "after": [
+            "Rxf3+",
+            "Kxf3"
+          ]
+        }
+      ],
+      "part": "Deflection: drag it away"
+    },
+    {
+      "type": "move",
+      "fen": "2k1r3/p2q2pp/2p2p2/P1bp4/4r3/2P1P2Q/6PP/1RB2RK1 w - - 6 26",
+      "text": "A good deflection often uses a **sacrifice**: you give up a piece to get something bigger.",
+      "prompt": "White to move. The black king guards the queen. Drag it away.",
+      "line": [
+        "Rb8+",
+        "Kxb8",
+        "Qxd7"
+      ],
+      "hint": "Which rook check forces the king to step away from d7?",
+      "explain": "The king took the rook and left the queen on d7 alone. A queen for a rook. Stepping to c7 was no better: after Rb7+ Black still loses the queen.",
+      "title": "Drag the king away"
+    },
+    {
+      "type": "move",
+      "title": "Deflect, then mate",
+      "fen": "8/pp1k3p/2p1N3/2Pn4/8/1P3r1n/P3RP1P/4RK2 b - - 1 29",
+      "prompt": "Black to move. The rook on e2 guards f2. Pull it away and mate.",
+      "line": [
+        "Ne3+",
+        "Rxe3",
+        "Rxf2#"
+      ],
+      "hint": "A knight check can force the rook on e2 to leave the second rank.",
+      "explain": "The rook had to take your knight, so it no longer guarded f2. Your rook took the pawn with mate, protected by the knight on h3."
+    },
+    {
+      "type": "move",
+      "title": "Drag a rook off its post",
+      "fen": "2r5/1p3pk1/p5p1/6r1/4P2p/2NBqQ2/PP5P/R4R1K b - - 9 31",
+      "prompt": "Black to move. The white queen has one defender. Deflect it.",
+      "line": [
+        "Rg1+",
+        "Rxg1",
+        "Qxf3+"
+      ],
+      "hint": "The rook on f1 guards f3. Give check in a way that tempts it away.",
+      "explain": "The rook left the f-file to take on g1. Then the white queen had no guard.",
+      "facts": [
+        {
+          "undefended": "f3",
+          "after": [
+            "Rg1+",
+            "Rxg1"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "watch",
+      "title": "Pulled onto a bad square",
+      "fen": "6k1/5pp1/p1p3rp/1p1n4/8/5P1P/PPQ2KP1/8 b - - 1 35",
+      "text": "A **decoy** works the other way round. Deflection pushes a piece **away** from a job. A decoy pulls a piece, often the king, **onto** a square where something is waiting for it.",
+      "moves": [
+        "Rxg2+",
+        "Kxg2",
+        "Ne3+",
+        "Kg3",
+        "Nxc2"
+      ],
+      "notes": {
+        "0": "The king was not guarding anything that matters here. Black wants it standing on g2.",
+        "1": "The king takes the bait. Stepping away instead would let the rook take the queen.",
+        "2": "From e3 the knight forks the king on g2 and the queen on c2.",
+        "4": "Black has won a queen and a pawn for a rook."
+      },
+      "facts": [
+        {
+          "legal": "Rxc2",
+          "after": [
+            "Rxg2+",
+            "Kf1"
+          ]
+        },
+        {
+          "legal": "Rxc2",
+          "after": [
+            "Rxg2+",
+            "Ke1"
+          ]
+        }
+      ],
+      "part": "Decoy: lure it in"
+    },
+    {
+      "type": "squares",
+      "title": "Picture the fork",
+      "fen": "2k5/6p1/8/1pn4p/4p3/2P1P3/1PKQ1q2/R7 b - - 2 36",
+      "prompt": "Imagine the white king on d2 instead of the queen. Tap the square where your knight would fork it and the rook on a1.",
+      "targets": [
+        "b3"
+      ],
+      "explain": "From b3 the knight would attack d2 and a1. Black can try Qxd2+ first: if the king takes back, Nb3+ forks king and rook.",
+      "facts": [
+        {
+          "piece": "n",
+          "on": "c5"
+        },
+        {
+          "legal": "Nb3+",
+          "after": [
+            "Qxd2+",
+            "Kxd2"
+          ]
+        }
+      ],
+      "orientation": "black"
+    },
+    {
+      "type": "move",
+      "title": "Lure the king",
+      "fen": "8/rk2b3/8/4Np1p/6p1/4P1P1/3K3P/R7 w - - 0 42",
+      "prompt": "White to move. Decoy the king onto a square where your knight can fork it.",
+      "line": [
+        "Rxa7+",
+        "Kxa7",
+        "Nc6+",
+        "Kb6",
+        "Nxe7"
+      ],
+      "hint": "Imagine the black king on a7. Which knight check would also hit e7?",
+      "explain": "The king took on a7, and there the knight could check it and attack the bishop at the same time."
+    },
+    {
+      "type": "watch",
+      "title": "The bait that ends in mate",
+      "fen": "7r/2Q2pk1/4P1p1/6p1/8/3RP2P/1PP2qPK/8 b - - 0 29",
+      "text": "The square you lure a king to can be a mating square. Black wants the white king on h3, at the edge of the board.",
+      "moves": [
+        "Rxh3+",
+        "Kxh3",
+        "Qh4#"
+      ],
+      "notes": {
+        "0": "A rook sacrifice. The g2 pawn cannot take it, because the pawn is pinned by the queen on f2.",
+        "1": "The king has to take, and now it stands on h3.",
+        "2": "Checkmate. The queen on h4 is protected by the pawn on g5."
+      },
+      "facts": [
+        {
+          "illegal": "gxh3",
+          "after": [
+            "Rxh3+"
+          ]
+        },
+        {
+          "mate": "Qh4#",
+          "after": [
+            "Rxh3+",
+            "Kxh3"
+          ]
+        }
+      ],
+      "part": "Decoy into mate"
+    },
+    {
+      "type": "move",
+      "title": "Decoy into mate",
+      "fen": "7k/1p1qbp1p/p3pp2/4p3/4P2R/2P4Q/PP3PPP/3r2NK b - - 10 23",
+      "prompt": "Black to move. Lure the white king onto a square where you can mate it.",
+      "line": [
+        "Rxg1+",
+        "Kxg1",
+        "Qd1#"
+      ],
+      "hint": "Make the king come to g1. Then find a queen check on the back rank.",
+      "explain": "The rook drew the king to g1, where its own pawns shut it in. Then the queen dropped to d1 for a back-rank mate."
+    },
+    {
+      "type": "choice",
+      "title": "Which one is it?",
+      "fen": "6k1/ppp2rb1/n2p4/3P4/1P2p1R1/P1N1P3/1K4Q1/3N1q2 w - - 4 33",
+      "question": "White plays Rxg7+, Black takes with the rook, and White takes the queen on f1. What was the idea?",
+      "options": [
+        {
+          "text": "Deflection",
+          "correct": true,
+          "why": "Yes. The rook on f7 was guarding the queen on f1. White dragged it off the f-file."
+        },
+        {
+          "text": "Decoy",
+          "correct": false,
+          "why": "Nothing was waiting for the rook on g7. The point was that it left the f-file, where it guarded the queen."
+        }
+      ],
+      "facts": [
+        {
+          "attackers": "f1",
+          "by": "b",
+          "count": 1
+        },
+        {
+          "undefended": "f1",
+          "after": [
+            "Rxg7+",
+            "Rxg7"
+          ]
+        }
+      ],
+      "part": "Test yourself"
+    },
+    {
+      "type": "move",
+      "title": "Queen first",
+      "fen": "Q5nk/4Rppp/8/5q2/2pP1b2/1P6/P4r1P/K2R4 w - - 2 31",
+      "prompt": "White to move. Checkmate in two.",
+      "line": [
+        "Qxg8+",
+        "Kxg8",
+        "Re8#"
+      ],
+      "hint": "Your rook on e7 would love to give check on e8. Where must the king be for that to be mate?",
+      "explain": "The queen sacrifice lured the king to g8. Then Re8 was mate, because the king's own pawns shut it in."
+    }
+  ],
+  "takeaways": [
+    "Deflection drags a defender away from the thing it guards.",
+    "A decoy lures a piece onto a square where a fork or mate is waiting.",
+    "Checks work best, because your opponent has to answer them at once.",
+    "Before a sacrifice, work out what happens after the piece is taken."
+  ]
+}

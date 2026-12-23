@@ -1,0 +1,314 @@
+{
+  "id": "in-between-moves",
+  "track": "tactics",
+  "title": "In-between moves",
+  "blurb": "You don't always have to take back at once. Look first.",
+  "intro": "You do not always have to take back at once. A check or a big threat played first can win you material. Your opponent can do it too, so think before you start a swap.",
+  "practice": [
+    "intermezzo"
+  ],
+  "steps": [
+    {
+      "type": "watch",
+      "part": "Look before you take back",
+      "title": "Take back? Not so fast",
+      "fen": "6k1/5pp1/rq4p1/R1Q3P1/2p1P2P/1p2P3/1K6/8 w - - 0 39",
+      "text": "When something of yours is taken, you do not have to take back at once. A **forcing move**, one your opponent must answer, can come first. That is an **in-between move**. Black's rook has just taken a pawn on a6. Watch what goes wrong if you grab it.",
+      "moves": [
+        "Rxa6",
+        "Qxc5"
+      ],
+      "notes": {
+        "0": "You take the rook back. It looks natural.",
+        "1": "But your rook was the only defender of your queen, and Black's queen was already facing it. Now your queen is gone."
+      },
+      "facts": [
+        {
+          "attackers": "c5",
+          "by": "w",
+          "count": 1
+        },
+        {
+          "defended": "c5"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "fen": "6k1/5pp1/rq4p1/R1Q3P1/2p1P2P/1p2P3/1K6/8 w - - 0 39",
+      "text": "Chess players also call an in-between move a *zwischenzug*, German for in-between move. Look for checks first.",
+      "prompt": "White to move. Win the rook on a6 without losing your queen.",
+      "line": [
+        "Qc8+",
+        "Kh7",
+        "Rxa6"
+      ],
+      "hint": "Can your queen get out of danger and give check at the same time?",
+      "explain": "The check could not be ignored. It also took your queen to safety, so the rook on a6 was still there to be taken.",
+      "wrong": {
+        "Rxa6": "Your rook leaves the queen with no defender, and Black's queen takes it.",
+        "Qxb6": "Black's rook takes your queen back. Queens are swapped, but you could have won a whole rook."
+      },
+      "title": "Check first"
+    },
+    {
+      "type": "watch",
+      "part": "In-between checks",
+      "title": "A check jumps the queue",
+      "fen": "2r2k2/p5pb/1p1bBp1p/5P2/8/6B1/PP5P/6K1 w - - 0 32",
+      "text": "Black's rook has just taken a piece on c8, and your bishop on e6 can take it back. But your other bishop, on g3, is attacked. A check lets you deal with that first.",
+      "moves": [
+        "Bxd6+",
+        "Ke8",
+        "Bxc8"
+      ],
+      "notes": {
+        "0": "Check first. The bishop on g3 escapes by taking the bishop on d6. Playing Bxc8 at once would have let Black take on g3.",
+        "1": "Black has only one move. A check must be answered.",
+        "2": "The rook is still there, so now you take it. You have won a bishop and a rook."
+      },
+      "facts": [
+        {
+          "attackers": "g3",
+          "by": "b",
+          "count": 1
+        },
+        {
+          "attackers": "c8",
+          "by": "w",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Your queen was taken",
+      "fen": "2r3k1/5pp1/7p/p1Q1p3/P2r3P/1P4P1/R1P2P2/3R2K1 b - - 0 37",
+      "prompt": "Black to move. White's queen has just taken your queen on c5. Do better than taking back.",
+      "line": [
+        "Rxd1+",
+        "Kg2",
+        "Rxc5"
+      ],
+      "hint": "Is there a capture that gives check? The queen on c5 can wait one move.",
+      "explain": "Black took a rook with check, and then took the queen. White never had time to save it.",
+      "wrong": {
+        "Rxc5": "This takes the queen back, but then White swaps rooks on d4 and the game is about level. You missed a free rook."
+      },
+      "text": "This time it was your queen that got taken. Look at every check before you take back."
+    },
+    {
+      "type": "move",
+      "title": "Remove the guard first",
+      "fen": "rnbqk2r/pp3pp1/5b1p/2pB4/8/2NP2P1/PP2PP1P/R2QK1NR b KQkq - 0 9",
+      "prompt": "Black to move. White's bishop has just taken a pawn on d5. Win that bishop.",
+      "line": [
+        "Bxc3+",
+        "bxc3",
+        "Qxd5"
+      ],
+      "hint": "Which white piece defends d5? Can you take it with check?",
+      "explain": "The knight on c3 was guarding d5. Black took it with check. After White took back, nothing defended the bishop on d5.",
+      "wrong": {
+        "Qxd5": "The knight on c3 takes your queen."
+      },
+      "facts": [
+        {
+          "attackers": "d5",
+          "by": "w",
+          "count": 1
+        }
+      ],
+      "text": "Sometimes your check can take away a piece that is guarding something."
+    },
+    {
+      "type": "choice",
+      "title": "Queen or check?",
+      "fen": "r3kb1r/1p3ppp/p1n1pn2/8/3q4/P1N2B1P/1P3PP1/R1BQK2R w KQkq - 0 12",
+      "question": "Black's queen has just grabbed a pawn on d4. You can take it with your queen. What do you play?",
+      "options": [
+        {
+          "text": "Qxd4",
+          "move": "Qxd4",
+          "correct": false,
+          "why": "The knight on c6 takes back. You only swap queens, and you are still a pawn behind."
+        },
+        {
+          "text": "Bxc6+",
+          "move": "Bxc6+",
+          "correct": true,
+          "why": "Check first, and Black has to answer it. If the b7 pawn takes your bishop, the knight on c6 is gone and Qxd4 wins the queen. If the queen blocks on d7, you take her there."
+        },
+        {
+          "text": "Be3",
+          "move": "Be3",
+          "correct": false,
+          "why": "This attacks the queen, but it can move away. You had something much bigger."
+        }
+      ],
+      "facts": [
+        {
+          "attackers": "d4",
+          "by": "b",
+          "count": 1
+        }
+      ],
+      "text": "Think about what Black must do after each of your moves."
+    },
+    {
+      "type": "watch",
+      "part": "Threats and bigger pieces",
+      "title": "A threat works too",
+      "fen": "r1b1k2r/pp1p1ppp/1q2p3/8/1PPn4/P1N5/5PPP/R2QKB1R w KQkq - 0 12",
+      "text": "The in-between move does not have to be a check. A **threat** to something big, like the queen, is often enough. Black's knight has just taken a bishop on d4.",
+      "moves": [
+        "c5",
+        "Qd8",
+        "Qxd4"
+      ],
+      "notes": {
+        "0": "Before taking the knight, White attacks the queen with a pawn. If the knight just runs, you take the queen. If it runs with check, you take the knight.",
+        "1": "The queen has to deal with the threat, so she retreats.",
+        "2": "Only now does White take the knight. White is clearly winning."
+      },
+      "facts": [
+        {
+          "eval": "white-winning"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "fen": "3r1rk1/p1p2ppp/bp3q2/2p5/2P1P3/6P1/PnQNRPBP/3R2K1 w - - 0 18",
+      "prompt": "White to move. Black's knight has just taken a pawn on b2. Hit something bigger before you take it.",
+      "line": [
+        "e5",
+        "Qe6",
+        "Qxb2"
+      ],
+      "hint": "A pawn move can attack Black's most valuable piece.",
+      "explain": "The pawn attacked the queen, so Black had to move her. The knight on b2 was still there afterwards, and White took it. The pawn move also blocked the queen's line to b2.",
+      "title": "Attack the queen first",
+      "wrong": {
+        "Qxb2": "Black's queen on f6 guards b2 along the long diagonal. She takes your queen back."
+      }
+    },
+    {
+      "type": "move",
+      "title": "Take the bigger piece first",
+      "fen": "2r3k1/5ppp/8/p1N5/1p6/1q2Q2P/5PP1/5RK1 b - - 0 36",
+      "prompt": "Black to move. White has just taken a knight on c5. Find something better than taking back.",
+      "line": [
+        "Qxe3",
+        "fxe3",
+        "Rxc5"
+      ],
+      "hint": "Look at every capture, not only captures on c5. Check your own back rank too.",
+      "explain": "Black swapped queens first, then took the knight. With the white queen gone there was no danger on the back rank any more.",
+      "wrong": {
+        "Rxc5": "Your rook leaves the back rank, and Qe8 is checkmate."
+      },
+      "facts": [
+        {
+          "mate": "Qe8#",
+          "after": [
+            "Rxc5"
+          ]
+        }
+      ],
+      "text": "The in-between move can also be a capture of something bigger."
+    },
+    {
+      "type": "watch",
+      "part": "Before you swap",
+      "title": "Does Black have to take back?",
+      "fen": "2r3k1/3r1pp1/p3b2p/1pb5/8/P1N1BP1P/1P4P1/R2R2K1 w - - 0 25",
+      "text": "In-between moves can hurt you too. Here Rxd7 looks like a fair swap of rooks, because Black's bishop on e6 can take back. Before you play it, ask: does Black **have** to take back?",
+      "moves": [
+        "Rxd7",
+        "Bxe3+",
+        "Kf1",
+        "Bxd7"
+      ],
+      "notes": {
+        "0": "You expect Bxd7 next, and a level game.",
+        "1": "Black does not take back yet. First the other bishop takes yours, with check.",
+        "2": "You must get out of check.",
+        "3": "Now Black takes back. You are a whole bishop down. Playing Bxc5 before swapping rooks would have removed the danger."
+      },
+      "facts": [
+        {
+          "attackers": "d7",
+          "by": "b",
+          "count": 1
+        },
+        {
+          "attackers": "e3",
+          "by": "b",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Which piece takes?",
+      "fen": "3r1rk1/1q3pp1/p6p/8/2Ppn3/1P6/P1Q2PPP/3RR1K1 w - - 2 23",
+      "question": "You can take Black's knight on e4 with your rook or with your queen. Which do you choose?",
+      "options": [
+        {
+          "text": "Rxe4",
+          "move": "Rxe4",
+          "correct": false,
+          "why": "Black does not take your rook yet. First comes d3, attacking your queen. You cannot keep both your queen and your rook safe."
+        },
+        {
+          "text": "Qxe4",
+          "move": "Qxe4",
+          "correct": true,
+          "why": "With your queen on e4, the move d3 attacks nothing. You get the knight, and there is no nasty surprise."
+        }
+      ],
+      "text": "Before you capture, look for Black's checks and threats. Black might not take back at once.",
+      "facts": [
+        {
+          "attackers": "e4",
+          "by": "b",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "One move earlier",
+      "fen": "2r3k1/5pp1/7p/p1qQp3/P2r3P/1P4P1/R1P2P2/3R2K1 w - - 1 37",
+      "question": "The two queens can take each other. What do you play?",
+      "options": [
+        {
+          "text": "Qxc5",
+          "move": "Qxc5",
+          "correct": false,
+          "why": "Black does not take back yet. Rxd1+ comes first, and then a rook takes your queen. You lose a rook."
+        },
+        {
+          "text": "Rxd4",
+          "move": "Rxd4",
+          "correct": true,
+          "why": "You take the rook that attacks d1, so Black has no check to slip in. The pieces swap off fairly and the game stays about level."
+        },
+        {
+          "text": "c4",
+          "move": "c4",
+          "correct": false,
+          "why": "This attacks the rook on d4, but Black plays Qxd5. After cxd5, Rxd1+ comes with check and you lose a rook."
+        }
+      ],
+      "text": "This is the game from \"Your queen was taken\", one move earlier. Now you are White."
+    }
+  ],
+  "takeaways": [
+    "When something of yours is taken, stop before you take back.",
+    "Look for a check, a bigger capture or a bigger threat that must be answered.",
+    "Before you start a swap, ask whether your opponent has to take back.",
+    "An in-between move only works if the piece you want is still there afterwards."
+  ]
+}

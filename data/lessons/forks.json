@@ -3,63 +3,72 @@
   "track": "tactics",
   "title": "Forks",
   "blurb": "Attack two things at once. Your opponent can only save one.",
-  "practice": ["fork"],
+  "intro": "A fork is one piece attacking two things at once. Your opponent can only save one, so you win the other. Forks win more games at your level than any other trick, so it pays to see them fast.",
+  "practice": [
+    "fork"
+  ],
   "steps": [
     {
       "type": "show",
       "title": "One piece, two targets",
       "fen": "8/4N3/6k1/3r2P1/6K1/5P2/8/8 b - - 2 60",
-      "arrows": ["e7g6:red", "e7d5:red"],
-      "text": "A **fork** is one piece attacking two enemy pieces at the same time.\n\nHere the white knight gives check and attacks the rook. Black must move the king, so the rook is lost.",
+      "arrows": [
+        "e7g6:red",
+        "e7d5:red"
+      ],
+      "text": "A **fork** is one piece attacking two enemy pieces at the same time.\n\nHere the white knight gives check and attacks the rook. Black has to move the king out of check, so the rook is lost.",
       "facts": [
-        { "attackers": "d5", "by": "w", "count": 1 },
-        { "undefended": "e7" },
-        { "attackers": "e7", "by": "b", "count": 0 }
-      ]
+        {
+          "attackers": "d5",
+          "by": "w",
+          "count": 1
+        },
+        {
+          "undefended": "e7"
+        },
+        {
+          "attackers": "e7",
+          "by": "b",
+          "count": 0
+        }
+      ],
+      "part": "What a fork is"
     },
     {
       "type": "move",
       "fen": "4N3/5k2/8/4p2K/4q1P1/8/8/8 w - - 4 63",
       "prompt": "White to move. Fork the king and the queen.",
-      "line": ["Nd6+", "Ke6", "Nxe4"],
+      "line": [
+        "Nd6+",
+        "Ke6",
+        "Nxe4"
+      ],
       "hint": "Find the knight check that also attacks e4.",
-      "explain": "The knight checked the king and hit the queen together. Black had to deal with the check, and the queen fell.",
+      "explain": "From d6 the knight checked the king and attacked the queen together. Black had to move the king, and the knight took the queen.",
       "wrong": {
-        "Ng7": "No check, so Black simply takes your last pawn. A fork works best when one target is the king.",
-        "Nf6": "Nothing defends the knight on f6. The king or the queen will take it."
-      }
+        "Ng7": "No check, so Black is free to take your last pawn. A fork works best when one target is the king.",
+        "Nf6": "Nothing defends the knight on f6, so the king takes it. Find a square the king cannot reach."
+      },
+      "title": "A knight fork",
+      "text": "Knights are the best forkers. Look for a knight move that gives check and attacks a second piece."
     },
     {
       "type": "squares",
       "fen": "8/8/N7/3k4/8/5KP1/r7/8 w - - 0 37",
       "prompt": "Tap the square where the white knight forks the king and the rook.",
-      "targets": ["b4"],
+      "targets": [
+        "b4"
+      ],
       "explain": "From b4 the knight attacks d5 and a2 together. Knights are brilliant forkers because nothing can block them, and the pieces they attack usually cannot hit back.",
-      "facts": [{ "eval": "white-winning", "after": ["Nb4+"] }]
-    },
-    {
-      "type": "move",
-      "title": "Queens fork too",
-      "fen": "2r5/7k/6p1/p4p2/3Q4/2P2RK1/2q3PP/8 w - - 7 44",
-      "text": "Any piece can fork. The queen is good at it because she moves in eight directions. Her favourite targets are the king and pieces that **nothing defends**.",
-      "prompt": "White to move. One black piece has no defender. Fork it with a check.",
-      "line": ["Qd7+", "Kh6", "Qxc8"],
-      "hint": "The rook on c8 is undefended. Which check also attacks it?",
-      "explain": "The rook on c8 had no defender, so one queen move with check was enough to win it.",
-      "wrong": {
-        "Qh4+": "That is a check, but it attacks nothing else. Look for the check that also hits the loose rook."
-      },
-      "facts": [{ "undefended": "c8" }]
-    },
-    {
-      "type": "move",
-      "title": "Even a pawn can fork",
-      "fen": "8/2p2k1p/1p1b4/p3pp2/6rP/P2R1KP1/1P3P2/4R3 b - - 2 29",
-      "text": "The cheaper the forking piece, the better. A pawn that attacks two pieces nearly always wins one of them.",
-      "prompt": "Black to move. Fork the king and a rook with a pawn.",
-      "line": ["e4+", "Kg2", "exd3"],
-      "hint": "Push a pawn so that it attacks f3 and d3 together.",
-      "explain": "The pawn checked the king and attacked the rook on d3. A whole rook won by a pawn."
+      "facts": [
+        {
+          "eval": "white-winning",
+          "after": [
+            "Nb4+"
+          ]
+        }
+      ],
+      "title": "Find the fork square"
     },
     {
       "type": "choice",
@@ -68,10 +77,82 @@
       "orientation": "black",
       "question": "Black is in check from the knight. Which king move keeps the rook on a8 safe?",
       "options": [
-        { "text": "Kd7", "move": "Kd7", "correct": false, "why": "The knight jumps to b6 with check and attacks the rook as well. Fork." },
-        { "text": "Ke8", "move": "Ke8", "correct": false, "why": "The knight jumps to c7 with check and attacks the rook as well. Fork." },
-        { "text": "Kf7", "move": "Kf7", "correct": true, "why": "From f7 no knight check hits the rook. Before you move your king, check where the enemy knight can jump next." }
+        {
+          "text": "Kd7",
+          "move": "Kd7",
+          "correct": false,
+          "why": "The knight jumps to b6 with check and attacks the rook as well. Fork."
+        },
+        {
+          "text": "Ke8",
+          "move": "Ke8",
+          "correct": false,
+          "why": "The knight jumps to c7 with check and attacks the rook as well. Fork."
+        },
+        {
+          "text": "Kf7",
+          "move": "Kf7",
+          "correct": true,
+          "why": "From f7 no knight check hits the rook. Before you move your king, check where the enemy knight can jump next."
+        }
+      ],
+      "text": "Forks work against you too. When your king has to move, look where the enemy knight can jump next."
+    },
+    {
+      "type": "show",
+      "part": "Every piece can fork",
+      "title": "The queen",
+      "fen": "8/5pk1/2K3p1/pR4P1/8/P2R4/2q5/8 w - - 3 49",
+      "orientation": "black",
+      "arrows": [
+        "c2c6:red",
+        "c2d3:red"
+      ],
+      "text": "Any piece can fork. The queen is good at it because she attacks along files, ranks and diagonals all at once.\n\nHere the black queen checks the king up the c-file and attacks the rook on d3. Nothing defends that rook, so Black wins it.",
+      "facts": [
+        {
+          "hanging": "d3"
+        },
+        {
+          "eval": "black-winning"
+        }
       ]
+    },
+    {
+      "type": "move",
+      "title": "A queen fork",
+      "fen": "2r5/7k/6p1/p4p2/3Q4/2P2RK1/2q3PP/8 w - - 7 44",
+      "text": "Her favourite targets are the king and pieces that **nothing defends**.",
+      "prompt": "White to move. One black piece has no defender. Fork it with a check.",
+      "line": [
+        "Qd7+",
+        "Kh6",
+        "Qxc8"
+      ],
+      "hint": "The rook on c8 is undefended. Which check also attacks it?",
+      "explain": "The rook on c8 had no defender, so one queen move with check was enough to win it.",
+      "wrong": {
+        "Qh4+": "That is a check, but it attacks nothing else. Look for the check that also hits the loose rook."
+      },
+      "facts": [
+        {
+          "undefended": "c8"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Even a pawn can fork",
+      "fen": "8/2p2k1p/1p1b4/p3pp2/6rP/P2R1KP1/1P3P2/4R3 b - - 2 29",
+      "text": "The cheaper the forking piece, the better. A pawn that attacks two pieces nearly always wins one of them.",
+      "prompt": "Black to move. Fork the king and a rook with a pawn.",
+      "line": [
+        "e4+",
+        "Kg2",
+        "exd3"
+      ],
+      "hint": "Push a pawn so that it attacks f3 and d3 together.",
+      "explain": "The pawn checked the king and attacked the rook on d3. A whole rook won by a pawn."
     },
     {
       "type": "move",
@@ -79,17 +160,49 @@
       "fen": "r5k1/1p1nrpq1/2pN3p/p7/5P1p/2NQ4/PP4P1/3R1K2 w - - 1 24",
       "text": "A fork does not have to include the king. Attacking two pieces that are **worth more than the forker** works as well.",
       "prompt": "White to move. Fork the queen and a rook, then collect.",
-      "line": ["Nf5", "Qf6", "Nxe7+", "Qxe7", "Qxd7"],
+      "line": [
+        "Nf5",
+        "Qf6",
+        "Nxe7+",
+        "Qxe7",
+        "Qxd7"
+      ],
       "hint": "Which knight move attacks g7 and e7 together?",
       "explain": "The queen had to run, so the knight took the rook. When the black queen took back, she left the knight on d7 without enough defenders."
+    },
+    {
+      "type": "watch",
+      "part": "Setting up a fork",
+      "title": "Make the fork happen",
+      "fen": "1R2rk2/5pp1/2p4p/p4b2/P1NP4/2P3P1/5K2/8 w - - 1 33",
+      "text": "Sometimes the fork is not there yet. A trade or a check can pull an enemy piece onto the square you need. Watch how White does it.",
+      "moves": [
+        "Rxe8+",
+        "Kxe8",
+        "Nd6+",
+        "Kf8",
+        "Nxf5"
+      ],
+      "notes": {
+        "0": "White trades rooks with check. Only the king can take back.",
+        "1": "The king has been pulled to e8. Now there is a fork square.",
+        "2": "From d6 the knight checks the king and attacks the bishop on f5.",
+        "4": "The king moved, and the knight took the bishop. White set the fork up with a trade."
+      }
     },
     {
       "type": "move",
       "title": "Set it up",
       "fen": "5rk1/pp4pp/2p5/2r5/3Np3/P3P1PP/6PK/5R2 w - - 2 34",
-      "text": "Sometimes the fork is not there yet. A trade or a check can pull an enemy piece onto the square you need.",
+      "text": "Now you do the same. First find the square where your knight would fork. Then find the forcing move that puts the king in place.",
       "prompt": "White to move. Drag the king onto a fork square, then fork.",
-      "line": ["Rxf8+", "Kxf8", "Ne6+", "Ke7", "Nxc5"],
+      "line": [
+        "Rxf8+",
+        "Kxf8",
+        "Ne6+",
+        "Ke7",
+        "Nxc5"
+      ],
       "hint": "Trade rooks first. Where does the black king end up?",
       "explain": "The rook trade pulled the king to f8. From e6 the knight then forked the king and the rook on c5.",
       "wrong": {
@@ -101,21 +214,39 @@
       "title": "A fork in the opening",
       "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
       "text": "Forks happen in the first few moves too. Watch Black grab a pawn that looks free.",
-      "moves": ["e4", "c5", "Nf3", "d6", "c3", "Nf6", "Be2", "Nxe4", "Qa4+", "Nc6", "Qxe4"],
+      "moves": [
+        "e4",
+        "c5",
+        "Nf3",
+        "d6",
+        "c3",
+        "Nf6",
+        "Be2",
+        "Nxe4",
+        "Qa4+",
+        "Nc6",
+        "Qxe4"
+      ],
       "notes": {
         "6": "White leaves the e4 pawn undefended on purpose. It is bait.",
         "7": "Black takes it. Now the knight on e4 has no defender.",
         "8": "The queen checks the king and attacks the knight. A fork on move five.",
         "10": "Black blocked the check, and White took the knight."
-      }
+      },
+      "part": "Forks in the opening"
     },
     {
       "type": "move",
       "fen": "r3kb1r/ppp1pppp/3q1n2/3P4/2n5/4BB2/PP3PPP/RN1QK2R w KQkq - 0 10",
       "prompt": "White to move. Black has just taken a pawn on c4. Punish it.",
-      "line": ["Qa4+", "Nd7", "Qxc4"],
+      "line": [
+        "Qa4+",
+        "Nd7",
+        "Qxc4"
+      ],
       "hint": "The knight on c4 is loose. Which queen check attacks it?",
-      "explain": "The same trick as before. A loose piece and a check on the same line means a queen fork."
+      "explain": "The same trick as before. A loose piece and a check on the same line means a queen fork.",
+      "title": "Punish the loose knight"
     }
   ],
   "takeaways": [

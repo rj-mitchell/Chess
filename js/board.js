@@ -6,7 +6,7 @@ const FILES = 'abcdefgh';
 const SVG = 'http://www.w3.org/2000/svg';
 const ARROW_COLOURS = ['green', 'red', 'blue', 'yellow'];
 
-function ensureSprite() {
+export function ensureSprite() {
   if (document.getElementById('piece-sprite')) return;
   const holder = document.createElement('div');
   holder.id = 'piece-sprite';

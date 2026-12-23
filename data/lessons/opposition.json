@@ -1,0 +1,411 @@
+{
+  "id": "opposition",
+  "track": "endgames",
+  "title": "The opposition",
+  "blurb": "King and pawn against king. Who has to move decides the game.",
+  "intro": "King and pawn against king decides many games. Whether the pawn queens often depends on one thing: which king has to move. Learn the opposition and you can win these endings, or save them.",
+  "practice": [
+    "pawn-endgame",
+    "zugzwang"
+  ],
+  "steps": [
+    {
+      "type": "show",
+      "part": "Face to face",
+      "title": "Face to face",
+      "fen": "8/8/4k3/8/4K3/8/8/8 b - - 0 1",
+      "marks": [
+        "e5",
+        "d5:red",
+        "f5:red"
+      ],
+      "text": "The kings stand face to face with one square between them. Neither may step next to the other, so whoever moves must give way.\n\nThe side that does **not** have to move has the **opposition**. Here it is Black's turn, so White has it.",
+      "facts": [
+        {
+          "illegal": "Ke5"
+        },
+        {
+          "illegal": "Kd5"
+        },
+        {
+          "illegal": "Kf5"
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "fen": "8/3k4/8/3K4/3P4/8/8/8 w - - 0 1",
+      "question": "It is White's turn. Who has the opposition?",
+      "options": [
+        {
+          "text": "White",
+          "correct": false,
+          "why": "White has to move, so White must give way. That is the opposite of having the opposition."
+        },
+        {
+          "text": "Black",
+          "correct": true,
+          "why": "The kings face each other and White must move. The side that does not have to move has it."
+        }
+      ],
+      "title": "Who has it?",
+      "text": "Look at whose turn it is."
+    },
+    {
+      "type": "watch",
+      "part": "Defending",
+      "title": "A good defence",
+      "fen": "8/4k3/8/4PK2/8/8/8/8 b - - 0 1",
+      "text": "Defending against a lone pawn has two rules. Stay in front of the pawn. When the enemy king comes forward, take the opposition. Watch Black do both.",
+      "moves": [
+        "Kf7",
+        "e6+",
+        "Ke7",
+        "Ke5",
+        "Ke8",
+        "Kd6",
+        "Kd8",
+        "e7+",
+        "Ke8",
+        "Ke6"
+      ],
+      "notes": {
+        "0": "Black takes the opposition against the white king. It is the only drawing move.",
+        "4": "Black steps straight back, ready to take the opposition wherever White's king goes.",
+        "6": "White comes to d6 and Black meets it on d8. Opposition again.",
+        "9": "Black is not in check and has no legal move. **Stalemate**, so it is a draw."
+      },
+      "facts": [
+        {
+          "eval": "draw"
+        },
+        {
+          "eval": "draw",
+          "after": [
+            "Kf7",
+            "e6+",
+            "Ke7",
+            "Ke5",
+            "Ke8"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Take the opposition",
+      "fen": "8/4k3/8/8/4K3/4P3/8/8 b - - 0 1",
+      "prompt": "Black to move. Only one move draws. Find it.",
+      "line": [
+        "Ke6"
+      ],
+      "hint": "Which move puts your king face to face with the white king?",
+      "explain": "Now White must give way, and your king keeps blocking. Every other move lets the white king get in front and win.",
+      "wrong": {
+        "Kd6": "Not face to face. It is White's turn and the white king can push past. White wins."
+      },
+      "facts": [
+        {
+          "eval": "draw",
+          "after": [
+            "Ke6"
+          ]
+        },
+        {
+          "eval": "white-winning",
+          "after": [
+            "Kd6"
+          ]
+        }
+      ],
+      "text": "The white king has come forward. Answer it."
+    },
+    {
+      "type": "move",
+      "fen": "4k3/8/8/4K3/4P3/8/8/8 b - - 0 1",
+      "prompt": "Black to move. Hold the draw.",
+      "line": [
+        "Ke7"
+      ],
+      "hint": "Stay in front of the pawn and make the white king be the one that moves.",
+      "explain": "Ke7 takes the opposition. The white king cannot advance, and your king stays in the pawn's path.",
+      "wrong": {
+        "Kd7": "White answers Kf6 and gets ahead of you. Face the king head on."
+      },
+      "facts": [
+        {
+          "eval": "draw",
+          "after": [
+            "Ke7"
+          ]
+        },
+        {
+          "eval": "white-winning",
+          "after": [
+            "Kd7"
+          ]
+        }
+      ],
+      "title": "Hold on",
+      "text": "The white king is even further up the board now."
+    },
+    {
+      "type": "show",
+      "part": "Key squares",
+      "title": "Squares that win",
+      "fen": "7k/8/8/8/2P5/8/8/1K6 w - - 0 1",
+      "marks": [
+        "b6",
+        "c6",
+        "d6"
+      ],
+      "arrows": [
+        "b1c2:blue"
+      ],
+      "text": "When you attack, send your king first. Some squares win the game if your king reaches them and your pawn is safe. They are called **key squares**.\n\nTake a pawn on the second, third or fourth rank (not an a- or h-pawn). Its key squares are the three squares two ranks ahead of it. For c4: b6, c6, d6.",
+      "facts": [
+        {
+          "eval": "white-winning",
+          "fen": "7k/8/1K6/8/2P5/8/8/8 b - - 0 1"
+        },
+        {
+          "eval": "white-winning",
+          "fen": "7k/8/2K5/8/2P5/8/8/8 b - - 0 1"
+        },
+        {
+          "eval": "white-winning",
+          "fen": "7k/8/3K4/8/2P5/8/8/8 b - - 0 1"
+        }
+      ]
+    },
+    {
+      "type": "squares",
+      "title": "Find the key squares",
+      "fen": "6k1/8/8/8/8/4P3/8/4K3 w - - 0 1",
+      "prompt": "Tap the three key squares for White's e3 pawn.",
+      "targets": [
+        "d5",
+        "e5",
+        "f5"
+      ],
+      "explain": "If your king reaches d5, e5 or f5 and the pawn is safe, you win, whoever is to move. So when you attack, send the king first and keep the pawn back.",
+      "facts": [
+        {
+          "eval": "white-winning",
+          "fen": "6k1/8/8/3K4/8/4P3/8/8 b - - 0 1"
+        },
+        {
+          "eval": "white-winning",
+          "fen": "6k1/8/8/4K3/8/4P3/8/8 b - - 0 1"
+        },
+        {
+          "eval": "white-winning",
+          "fen": "6k1/8/8/5K2/8/4P3/8/8 b - - 0 1"
+        }
+      ],
+      "text": "Now find them for a different pawn."
+    },
+    {
+      "type": "choice",
+      "fen": "8/4k3/8/4K3/8/4P3/8/8 w - - 0 1",
+      "question": "Your king is on a key square, facing the black king. It is White's turn. What is the result?",
+      "options": [
+        {
+          "text": "A draw, because Black has the opposition",
+          "correct": false,
+          "why": "White can make a quiet pawn move, e4. Then it is Black who has to give way."
+        },
+        {
+          "text": "White wins",
+          "correct": true,
+          "why": "The pawn has a spare move, e4. After it the kings still face each other and Black must give way."
+        }
+      ],
+      "facts": [
+        {
+          "eval": "white-winning"
+        },
+        {
+          "eval": "white-winning",
+          "after": [
+            "e4"
+          ]
+        },
+        {
+          "eval": "white-winning",
+          "fen": "8/4k3/8/4K3/8/4P3/8/8 b - - 0 1"
+        }
+      ],
+      "title": "The spare move",
+      "text": "A pawn that has not moved too far can give you a useful waiting move."
+    },
+    {
+      "type": "move",
+      "title": "King first",
+      "fen": "8/8/4k3/8/8/3KP3/8/8 w - - 0 1",
+      "prompt": "White to move. Only one move wins. Get your king in front of the pawn.",
+      "line": [
+        "Ke4"
+      ],
+      "hint": "Lead with the king, and leave Black to move when the kings face each other.",
+      "explain": "Your king is in front of the pawn and you have the opposition. Black must step aside and your king goes forward.",
+      "wrong": {
+        "e4": "The pawn runs ahead of its king. Black keeps blocking and draws.",
+        "Kd4": "Black takes the opposition with Kd6 and holds the draw."
+      },
+      "facts": [
+        {
+          "eval": "white-winning"
+        },
+        {
+          "eval": "draw",
+          "after": [
+            "e4"
+          ]
+        },
+        {
+          "eval": "draw",
+          "after": [
+            "Kd4",
+            "Kd6"
+          ]
+        }
+      ],
+      "text": "Put the two ideas together: key squares and opposition."
+    },
+    {
+      "type": "watch",
+      "part": "The sixth rank",
+      "title": "King on the sixth",
+      "fen": "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1",
+      "text": "If your king is on the sixth rank in front of its pawn, and the pawn is safe, you win, whoever is to move. This works for every pawn except the a-pawn and h-pawn.",
+      "moves": [
+        "Kd6",
+        "Kd8",
+        "e6",
+        "Ke8",
+        "e7",
+        "Kf7",
+        "Kd7"
+      ],
+      "notes": {
+        "0": "The king steps aside to let the pawn come through.",
+        "4": "The pawn reaches the seventh rank without giving check. That is the sign that it will queen.",
+        "6": "The king guards e8. The pawn queens next move."
+      },
+      "facts": [
+        {
+          "eval": "white-winning"
+        },
+        {
+          "eval": "white-winning",
+          "fen": "4k3/8/4K3/4P3/8/8/8/8 b - - 0 1"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "fen": "3k4/8/2K5/3P4/8/8/8/8 w - - 0 1",
+      "prompt": "White to move. Only one move wins. Do not rush the pawn.",
+      "line": [
+        "Kd6"
+      ],
+      "hint": "Can your king face the black king?",
+      "explain": "You have the opposition with your king on the sixth rank. Black must step aside, and your pawn will come through.",
+      "wrong": {
+        "d6": "The pawn rushes forward too soon. Black can now hold a draw."
+      },
+      "facts": [
+        {
+          "eval": "white-winning"
+        },
+        {
+          "eval": "draw",
+          "after": [
+            "d6"
+          ]
+        }
+      ],
+      "title": "Do not rush",
+      "text": "Your king is already on the sixth rank."
+    },
+    {
+      "type": "show",
+      "part": "The rook pawn",
+      "title": "Stuck in the corner",
+      "fen": "k7/8/1K6/P7/8/8/8/8 w - - 0 1",
+      "marks": [
+        "a8",
+        "b8"
+      ],
+      "arrows": [
+        "a5a8:blue"
+      ],
+      "text": "The a-pawn and h-pawn are different. White's king can only go round one side of them.\n\nHere Black's king sits in the corner in front of the pawn. White cannot push it out. If the pawn comes forward, Black ends up with no legal move: stalemate, a draw.",
+      "facts": [
+        {
+          "eval": "draw"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Run to the corner",
+      "fen": "3k4/8/1K6/P7/8/8/8/8 b - - 0 1",
+      "prompt": "Black to move. Get to safety.",
+      "line": [
+        "Kc8"
+      ],
+      "hint": "Which move heads for the a8 corner?",
+      "explain": "Your king is by the corner and cannot be driven away. If White keeps pressing, the game ends in stalemate.",
+      "wrong": {
+        "Kd7": "White plays Kb7 and shuts you out of the corner. The pawn then runs through."
+      },
+      "facts": [
+        {
+          "eval": "draw",
+          "after": [
+            "Kc8"
+          ]
+        },
+        {
+          "eval": "white-winning",
+          "after": [
+            "Kd7"
+          ]
+        }
+      ],
+      "text": "This time Black's king is not there yet."
+    },
+    {
+      "type": "choice",
+      "fen": "7k/8/7K/7P/8/8/8/8 w - - 0 1",
+      "question": "White's king is on the sixth rank in front of its pawn. Can White win?",
+      "options": [
+        {
+          "text": "Yes",
+          "correct": false,
+          "why": "This is an h-pawn. Black's king sits in the corner and cannot be driven out."
+        },
+        {
+          "text": "No",
+          "correct": true,
+          "why": "The h-pawn is the exception. Black steps between g8 and h8, and if White pushes on, it is stalemate."
+        }
+      ],
+      "facts": [
+        {
+          "eval": "draw"
+        }
+      ],
+      "title": "The h-pawn",
+      "text": "Check which pawn you are dealing with before you answer."
+    }
+  ],
+  "takeaways": [
+    "Kings facing with one square between: the side not to move has the opposition.",
+    "Defending, stay in front of the pawn and take the opposition.",
+    "Attacking, send your king ahead of the pawn.",
+    "With an a-pawn or h-pawn, a defender in the corner draws."
+  ]
+}

@@ -1,0 +1,360 @@
+{
+  "id": "removing-the-defender",
+  "track": "tactics",
+  "title": "Remove the defender",
+  "blurb": "Find the one piece doing the guarding. Get rid of it, then take the prize.",
+  "intro": "Many pieces are guarded by only one other piece. Capture that guard, chase it away or give it too much to do, and the piece it protected is yours. You can win material even when nothing looks loose.",
+  "practice": [
+    "capture-the-defender",
+    "deflection"
+  ],
+  "steps": [
+    {
+      "type": "show",
+      "title": "One guard",
+      "fen": "6k1/5ppp/5n2/3b4/7B/8/5PPP/3R2K1 w - - 0 1",
+      "arrows": [
+        "d1d5:red",
+        "f6d5:blue",
+        "h4f6"
+      ],
+      "text": "A **defender** is a piece that guards another. Your rook attacks the bishop on d5, and the knight on f6 is its only guard.\n\nCount the guards first. When there is just one, ask how to get rid of it. Here your bishop can take the knight.",
+      "facts": [
+        {
+          "attackers": "d5",
+          "by": "b",
+          "count": 1
+        },
+        {
+          "undefended": "d5",
+          "after": [
+            "Bxf6",
+            "gxf6"
+          ]
+        },
+        {
+          "eval": "white-winning",
+          "after": [
+            "Bxf6"
+          ]
+        }
+      ],
+      "part": "Spot the only guard"
+    },
+    {
+      "type": "squares",
+      "title": "Who is guarding?",
+      "fen": "5rk1/pp3pp1/2n1b2p/4p3/1qP5/1Q2P2P/P2rBPP1/3R1RK1 w - - 0 19",
+      "prompt": "White wants the rook on d2. Tap the only black piece that defends it.",
+      "targets": [
+        "b4"
+      ],
+      "explain": "Only the queen on b4 guards the rook. If the queen goes, the rook can be taken.",
+      "facts": [
+        {
+          "attackers": "d2",
+          "by": "b",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Find the only defender",
+      "fen": "2k2r1r/2p5/pp6/4RP1p/3PN1nP/2P3R1/PP6/2K5 b - - 2 28",
+      "orientation": "black",
+      "question": "Which white piece is the only defender of the pawn on f5?",
+      "options": [
+        {
+          "text": "The rook on e5",
+          "correct": true,
+          "why": "Yes. It guards f5 along the fifth rank, and nothing else does."
+        },
+        {
+          "text": "The knight on e4",
+          "correct": false,
+          "why": "A knight on e4 jumps to squares such as f6 and g5, not to the square next to it diagonally."
+        },
+        {
+          "text": "The rook on g3",
+          "correct": false,
+          "why": "The rook on g3 looks along the g-file and the third rank. It cannot see f5."
+        }
+      ],
+      "facts": [
+        {
+          "attackers": "f5",
+          "by": "w",
+          "count": 1
+        }
+      ],
+      "text": "Now you are Black. Before you go after a pawn, count what is guarding it."
+    },
+    {
+      "type": "watch",
+      "title": "Take the guard first",
+      "fen": "2r3k1/5ppp/8/p1N5/1p6/1q2Q2P/5PP1/5RK1 b - - 0 36",
+      "text": "**Removing the defender** means capturing the guard, often by swapping it off. Black would like the knight on c5, but only the white queen guards it.",
+      "moves": [
+        "Qxe3",
+        "fxe3",
+        "Rxc5"
+      ],
+      "notes": {
+        "0": "Black swaps queens. The knight's only guard is leaving.",
+        "1": "White takes back with a pawn, which does not guard c5.",
+        "2": "The knight has no defender, so the rook takes it. In **deflection** you do not capture the guard. You force it to move away from its job."
+      },
+      "facts": [
+        {
+          "attackers": "c5",
+          "by": "w",
+          "count": 1
+        },
+        {
+          "undefended": "c5",
+          "after": [
+            "Qxe3",
+            "fxe3"
+          ]
+        }
+      ],
+      "part": "Capture the guard"
+    },
+    {
+      "type": "move",
+      "fen": "8/p4pk1/1p4p1/4p3/3qn3/5BP1/PQ3PK1/8 w - - 2 38",
+      "prompt": "White to move. Get rid of the defender and win the knight.",
+      "line": [
+        "Qxd4",
+        "exd4",
+        "Bxe4"
+      ],
+      "hint": "The knight on e4 has one defender. Can you take that defender?",
+      "explain": "You swapped queens, and the knight was left with nothing to protect it. A whole piece won.",
+      "wrong": {
+        "Bxe4": "The queen on d4 is still guarding the knight, so you would only swap a bishop for a knight. Deal with the guard first."
+      },
+      "title": "Swap off the guard"
+    },
+    {
+      "type": "move",
+      "title": "Look again after the swap",
+      "fen": "6k1/2p2pp1/1n1q3p/2Q5/2p1r3/5N1P/5PP1/1R4K1 w - - 0 31",
+      "prompt": "White to move. Make one capture that leaves the knight on b6 with no guard.",
+      "line": [
+        "Qxd6",
+        "cxd6",
+        "Rxb6"
+      ],
+      "hint": "Two black pieces guard b6. One capture can get rid of one and drag the other away.",
+      "explain": "You took the queen, and the c7 pawn had to step aside to take back. Both defenders of b6 were gone.",
+      "facts": [
+        {
+          "attackers": "b6",
+          "by": "b",
+          "count": 2
+        },
+        {
+          "undefended": "b6",
+          "after": [
+            "Qxd6",
+            "cxd6"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "show",
+      "title": "Kick the guard",
+      "fen": "6k1/p4p1p/5n2/3b4/6P1/8/P4P1P/3R2K1 w - - 0 1",
+      "arrows": [
+        "d1d5:red",
+        "f6d5:blue",
+        "g4g5"
+      ],
+      "text": "You do not have to capture a defender. You can attack it with something cheap.\n\nThe knight guards the bishop on d5. If you push your pawn to g5, the knight is attacked. Wherever it runs, it stops guarding d5.",
+      "facts": [
+        {
+          "attackers": "d5",
+          "by": "b",
+          "count": 1
+        },
+        {
+          "eval": "white-winning",
+          "after": [
+            "g5"
+          ]
+        }
+      ],
+      "part": "Chase it away"
+    },
+    {
+      "type": "move",
+      "title": "Chase the guard away",
+      "fen": "6k1/pp3ppp/2n5/8/1P1b4/8/P4PPP/3R3K w - - 0 1",
+      "prompt": "White to move. The bishop on d4 has one defender. Chase it away.",
+      "line": [
+        "b5"
+      ],
+      "hint": "A pawn can attack the knight on c6.",
+      "explain": "Black has two pieces to worry about. If the knight runs, the bishop falls to your rook. If the bishop moves instead, the pawn takes the knight.",
+      "wrong": {
+        "Rxd4": "The knight takes your rook back. A rook for a bishop is a bad swap."
+      },
+      "facts": [
+        {
+          "attackers": "d4",
+          "by": "b",
+          "count": 1
+        },
+        {
+          "eval": "white-winning",
+          "after": [
+            "b5"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "watch",
+      "title": "Too much to do",
+      "fen": "r4rk1/5ppp/5n2/3b4/8/8/2Q2PPP/1B1R2K1 w - - 0 1",
+      "arrows": [
+        "f6d5:blue",
+        "f6h7:blue",
+        "c2h7:red"
+      ],
+      "text": "A piece with two jobs is **overloaded**. The black knight guards the bishop on d5. It also guards h7, where your queen and bishop want to give mate.",
+      "moves": [
+        "Rxd5",
+        "Nxd5",
+        "Qxh7#"
+      ],
+      "notes": {
+        "0": "White takes the bishop. It looks as if the knight can take back.",
+        "1": "Taking back pulls the knight away from h7.",
+        "2": "Checkmate. So Black cannot afford to take the rook, and White has won a bishop."
+      },
+      "facts": [
+        {
+          "mate": "Qxh7#",
+          "after": [
+            "Rxd5",
+            "Nxd5"
+          ]
+        },
+        {
+          "eval": "white-winning",
+          "after": [
+            "Rxd5"
+          ]
+        }
+      ],
+      "part": "Too many jobs"
+    },
+    {
+      "type": "choice",
+      "title": "Two jobs, one piece",
+      "fen": "3r2k1/5ppp/8/3R4/8/8/5PPP/4R1K1 b - - 0 1",
+      "orientation": "white",
+      "arrows": [
+        "d8d5",
+        "d8e8:blue"
+      ],
+      "question": "White has just taken a knight on d5. Should the black rook take back?",
+      "options": [
+        {
+          "text": "No, it must stay on the back rank",
+          "correct": true,
+          "why": "Right. If the rook leaves, Re8 is checkmate. The rook is overloaded."
+        },
+        {
+          "text": "Yes, a rook for a rook is fair",
+          "correct": false,
+          "why": "After Rxd5, White plays Re8 and it is mate. The black king is shut in by its own pawns."
+        }
+      ],
+      "facts": [
+        {
+          "mate": "Re8#",
+          "after": [
+            "Rxd5"
+          ]
+        },
+        {
+          "eval": "white-winning",
+          "after": [
+            "h6"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "The overloaded queen",
+      "fen": "7k/1p1rq1p1/p6p/2n1p3/6Q1/5P1P/4N1PK/2R5 w - - 8 35",
+      "prompt": "White to move. The black queen guards two pieces. Use that to win one.",
+      "line": [
+        "Rxc5",
+        "Qxc5",
+        "Qxd7"
+      ],
+      "hint": "The queen guards c5 and d7. Take one and watch what happens to the other.",
+      "explain": "The knight you took was one guard of d7. The queen was the other, and taking back on c5 pulled her away.",
+      "facts": [
+        {
+          "defended": "c5"
+        },
+        {
+          "undefended": "d7",
+          "after": [
+            "Rxc5",
+            "Qxc5"
+          ]
+        }
+      ],
+      "text": "Find the piece with too many jobs. Make it do one, and it has to drop the other."
+    },
+    {
+      "type": "move",
+      "fen": "6k1/5pr1/p7/1p1qp3/P7/2Pp1NR1/3Q1P2/5K2 b - - 1 41",
+      "prompt": "Black to move. Remove the defender and win material.",
+      "line": [
+        "Rxg3",
+        "fxg3",
+        "Qxf3+"
+      ],
+      "hint": "Your rook on g7 has an open file in front of it.",
+      "explain": "You swapped your rook for the guard, then your queen took the knight with check.",
+      "title": "Find the guard",
+      "part": "Test yourself"
+    },
+    {
+      "type": "move",
+      "title": "Give up material for mate",
+      "fen": "2rnkb1r/pQ3ppp/5n2/2qNN2b/2P1P3/3B3P/P2P1PP1/R3K2R w KQk - 2 15",
+      "text": "You can give up something valuable to remove a defender, if what you get is bigger. Checkmate is the biggest prize of all.",
+      "prompt": "White to move. One black piece stops your queen from mating on d7. Remove it.",
+      "line": [
+        "Nxf6+",
+        "gxf6",
+        "Qd7#"
+      ],
+      "hint": "Which black piece can take on d7, apart from the king?",
+      "explain": "The knight on f6 was guarding d7. You gave up a knight for it, and the queen landed on d7 with mate.",
+      "facts": [
+        {
+          "attackers": "d7",
+          "by": "b",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "takeaways": [
+    "When a piece has one defender, ask how you can get rid of it.",
+    "You can capture the defender, chase it away or give it too much to do.",
+    "Giving up material is worth it if you win more back, or give mate."
+  ]
+}

@@ -1,0 +1,217 @@
+{
+  "id": "drawing-tricks",
+  "track": "endgames",
+  "title": "Saving a lost game",
+  "blurb": "Behind on the board? There are still ways to rescue half a point.",
+  "intro": "A lost position is not always lost. Stalemate, endless checks and a few special endings can turn a defeat into a draw. Learn these tricks and your opponents will have to work hard to beat you.",
+  "practice": ["defensive-move", "queen-endgame"],
+  "steps": [
+    {
+      "type": "watch",
+      "part": "Stalemate traps",
+      "title": "The crazy rook",
+      "fen": "8/5k2/8/8/8/6R1/5q2/7K w - - 0 1",
+      "text": "**Stalemate** is a draw: the player to move is not in check but has no legal move. White's king has no moves here. If the rook disappeared, it would be stalemate. So White gives it away with check.",
+      "moves": ["Rg7+", "Kf6", "Rg6+", "Kf5", "Rg5+", "Kf4", "Rg4+", "Kf3", "Rg3+", "Kxg3"],
+      "notes": {
+        "0": "If the king takes now, White has no move and it is stalemate. So Black steps away.",
+        "2": "The rook follows and checks again. This is called a **crazy rook**.",
+        "8": "The king can run, but the rook keeps chasing it with checks.",
+        "9": "In the end Black takes, and White is stalemated. A draw with only a rook against a queen."
+      },
+      "facts": [
+        { "eval": "draw" },
+        { "eval": "draw", "after": ["Rg7+", "Kf6", "Rg6+", "Kf5", "Rg5+", "Kf4", "Rg4+", "Kf3", "Rg3+", "Kxg3"] }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Your own crazy rook",
+      "fen": "k7/8/8/8/1R6/8/5q2/7K w - - 0 1",
+      "text": "First check that your king is stuck. Then look for checks with your last piece.",
+      "prompt": "White to move. Save the game. Two rook checks in a row.",
+      "line": ["Rb8+", "Ka7", "Ra8+"],
+      "hint": "Put your rook close to the black king, where he has to deal with it.",
+      "explain": "The rook stays right next to the king. Taking it is stalemate, and running only brings more checks.",
+      "wrong": {
+        "Ra4+": "The black king steps to b7 and then wins. Your check must be one the king cannot shrug off."
+      },
+      "facts": [
+        { "eval": "draw" },
+        { "eval": "draw", "after": ["Rb8+", "Ka7", "Ra8+"] }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Beware when you are winning",
+      "fen": "7k/8/5K2/8/8/8/8/6Q1 w - - 0 1",
+      "text": "Stalemate works for both sides. When you are winning, check that your opponent still has a move.",
+      "question": "White to move. Which move wins?",
+      "options": [
+        { "text": "Qg7", "move": "Qg7#", "correct": true, "why": "Checkmate. Your king guards the queen." },
+        { "text": "Qg6", "move": "Qg6", "correct": false, "why": "Black is not in check and has no move. Stalemate, only a draw." },
+        { "text": "Qg8+", "move": "Qg8+", "correct": false, "why": "The black king takes the queen, which nothing defends." }
+      ],
+      "facts": [
+        { "eval": "draw", "after": ["Qg6"] },
+        { "eval": "draw", "after": ["Qg8+"] }
+      ]
+    },
+    {
+      "type": "watch",
+      "part": "Perpetual check",
+      "title": "Checks that never stop",
+      "fen": "6k1/6p1/8/8/8/6PK/r2r4/4Q3 w - - 0 1",
+      "text": "**Perpetual check** means you check for ever and your opponent cannot escape. The game is a draw. White is facing two rooks, but the black king has little cover.",
+      "moves": ["Qe8+", "Kh7", "Qh5+", "Kg8", "Qe8+"],
+      "notes": {
+        "0": "The queen checks from the back.",
+        "2": "Then from h5, along the h-file.",
+        "4": "Back where we were. Black had no other moves, so White can go round again and again. It is a draw."
+      },
+      "facts": [
+        { "eval": "draw" },
+        { "eval": "draw", "after": ["Qe8+", "Kh7", "Qh5+", "Kg8", "Qe8+"] }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Start the checks",
+      "fen": "6k1/6p1/8/1Q6/8/7P/2rr4/7K w - - 0 1",
+      "text": "Black's two rooks are hunting your king. Check first, and keep checking.",
+      "prompt": "White to move. Only one move saves the game.",
+      "line": ["Qe8+"],
+      "hint": "Which check keeps the black king from hiding?",
+      "explain": "After Kh7 the queen checks on h5, then e8 again. Black never gets a free move to use the rooks.",
+      "wrong": {
+        "Qg5": "This is not check. Black gets a free move, and the two rooks are too much."
+      },
+      "facts": [
+        { "eval": "draw" },
+        { "eval": "draw", "after": ["Qe8+", "Kh7", "Qh5+", "Kg8", "Qe8+"] },
+        { "eval": "black-winning", "after": ["Qg5"] }
+      ]
+    },
+    {
+      "type": "show",
+      "part": "Too little to win",
+      "title": "The wrong rook pawn",
+      "fen": "8/8/4k3/7P/6K1/3B4/8/8 b - - 0 1",
+      "orientation": "black",
+      "arrows": ["h5h8:blue"],
+      "marks": ["h8"],
+      "text": "White has a bishop and a pawn, yet here cannot win. The pawn is a **rook pawn**, on the edge. It promotes on h8, a dark square, but the bishop only moves on light squares.\n\nIf your king reaches that corner, nothing can push you out.",
+      "facts": [{ "eval": "draw" }]
+    },
+    {
+      "type": "move",
+      "title": "Run to the corner",
+      "fen": "8/8/4k3/7P/6K1/3B4/8/8 b - - 0 1",
+      "prompt": "Black to move. Get your king to the safe corner.",
+      "line": ["Kf7", "h6", "Kg8", "Kg5", "Kh8"],
+      "hint": "Head for h8. Only one first step gets there in time.",
+      "explain": "Your king sits in the corner and the bishop can never chase it out. A whole bishop and pawn, and still a draw.",
+      "wrong": {
+        "Ke5": "The king walks away from the corner. White's pawn and bishop can now keep you out of it, and the pawn queens."
+      },
+      "facts": [
+        { "eval": "draw" },
+        { "eval": "draw", "after": ["Kf7", "h6", "Kg8", "Kg5", "Kh8"] },
+        { "eval": "white-winning", "after": ["Ke5"] }
+      ]
+    },
+    {
+      "type": "watch",
+      "part": "Give up your last piece",
+      "title": "No pawns, no win",
+      "fen": "7k/2K5/2P5/4n3/8/6B1/8/8 b - - 0 1",
+      "text": "A king with one bishop or one knight cannot force mate. So if you can take your opponent's **last pawn**, do it, even if it costs your own last piece.",
+      "moves": ["Nxc6", "Kxc6"],
+      "notes": {
+        "0": "The knight takes the pawn, although the white king will take it back.",
+        "1": "White has only a king and a bishop left. That cannot win, so it is a draw."
+      },
+      "facts": [
+        { "eval": "draw", "after": ["Nxc6", "Kxc6"] }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Spend your knight",
+      "fen": "4n3/k7/5PK1/8/8/2N5/8/8 b - - 0 1",
+      "orientation": "black",
+      "prompt": "Black to move. Find the draw.",
+      "line": ["Nxf6"],
+      "hint": "What is White's only way to win? Can you get rid of it?",
+      "explain": "After the king takes back, White has one knight and no pawns. One knight cannot mate.",
+      "wrong": {
+        "Nd6": "Keeping the knight lets the pawn live, and White wins."
+      },
+      "facts": [
+        { "eval": "draw" },
+        { "eval": "draw", "after": ["Nxf6", "Kxf6"] },
+        { "eval": "white-winning", "after": ["Nd6"] }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "The last pawn again",
+      "fen": "1k6/8/8/5KP1/4n3/8/8/B7 b - - 0 1",
+      "prompt": "Black to move. One move draws.",
+      "line": ["Nxg5"],
+      "hint": "Look at White's last pawn. It is defended. Does that matter?",
+      "explain": "A defended pawn is still worth taking here. A lone bishop cannot win.",
+      "wrong": {
+        "Nc5": "The knight keeps out of trouble, but the pawn runs on and White wins."
+      },
+      "facts": [
+        { "eval": "draw" },
+        { "eval": "draw", "after": ["Nxg5", "Kxg5"] },
+        { "eval": "white-winning", "after": ["Nc5"] },
+        { "defended": "g5" }
+      ]
+    },
+    {
+      "type": "watch",
+      "part": "Pawn against queen",
+      "title": "The bishop pawn trick",
+      "fen": "8/8/8/8/1Q6/8/1kp5/6K1 b - - 0 1",
+      "orientation": "black",
+      "text": "A queen usually beats a lone pawn, even one about to promote. But a pawn on your seventh rank on the c or f file, with your king beside it, can draw when the enemy king is far away.",
+      "moves": ["Ka1", "Qc3+", "Kb1", "Qb3+", "Ka1"],
+      "notes": {
+        "0": "The king goes to the corner. While your king is there, the queen taking on c2 would be stalemate.",
+        "2": "Back again, still protecting c2.",
+        "4": "Now Qxc2 would be stalemate. If White's king steps closer instead, you make a new queen. It is a draw."
+      },
+      "facts": [
+        { "eval": "draw" },
+        { "eval": "draw", "after": ["Ka1", "Qc3+", "Kb1", "Qb3+", "Ka1"] }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Stalemate is your friend",
+      "fen": "8/8/8/8/8/1Q6/p7/1k5K b - - 0 1",
+      "text": "A rook pawn can use stalemate too when the enemy king is far away. You are in check.",
+      "prompt": "Black to move. Get out of check and hold the draw.",
+      "line": ["Ka1"],
+      "hint": "Where can your king go so that White has to watch out for stalemate?",
+      "explain": "In the corner the king has no moves. If White's move leaves you stuck like that, it is stalemate. So White must keep letting you out, and cannot make progress.",
+      "wrong": {
+        "Kc1": "This leaves the pawn behind. The queen takes it, and White wins."
+      },
+      "facts": [
+        { "eval": "draw" },
+        { "eval": "draw", "after": ["Ka1"] },
+        { "eval": "white-winning", "after": ["Kc1"] }
+      ]
+    }
+  ],
+  "takeaways": [
+    "If your king cannot move, try to give away your other pieces with check.",
+    "When the enemy king has little cover, look for perpetual check.",
+    "Take the last pawn: one bishop or one knight cannot win.",
+    "When you are winning, make sure your opponent still has a move."
+  ]
+}

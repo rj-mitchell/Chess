@@ -1,0 +1,233 @@
+{
+  "id": "italian-game",
+  "track": "openings",
+  "title": "The Italian Game",
+  "blurb": "A first serious opening for White, with clear plans and sharp tricks.",
+  "intro": "The Italian Game is a sound way to start as White. Your bishop goes to c4 and aims at f7, Black's weakest square. Learn two plans and some sharp tricks, and you will know what to do next.",
+  "practice": ["opening-italian"],
+  "steps": [
+    {
+      "type": "watch",
+      "part": "The calm plan",
+      "title": "Three moves to start",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "text": "The **Italian Game** starts with three White moves. Every one has a job.",
+      "moves": ["e4", "e5", "Nf3", "Nc6", "Bc4"],
+      "notes": {
+        "0": "Takes the centre and opens lines for the queen and a bishop.",
+        "2": "Develops and attacks the pawn on e5.",
+        "3": "Black develops and defends e5.",
+        "4": "The bishop aims at f7, Black's weakest square. Black usually replies 3...Bc5 (the **Giuoco Piano**) or 3...Nf6 (the **Two Knights**)."
+      },
+      "facts": [{"attackers": "f7", "by": "w", "count": 1, "after": ["e4", "e5", "Nf3", "Nc6", "Bc4"]}]
+    },
+    {
+      "type": "watch",
+      "title": "The slow Italian",
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+      "text": "After those three moves, the calmest plan is c3, d3, castle and Re1. Watch a good set-up for both sides.",
+      "moves": ["Bc5", "c3", "Nf6", "d3", "d6", "O-O", "O-O", "Re1", "a6", "Bb3", "Ba7", "Nbd2"],
+      "notes": {
+        "1": "c3 takes b4 and d4 away from Black's pieces, and gets ready for d4 later.",
+        "3": "Guards e4. No rush.",
+        "5": "King safe first, before the centre opens.",
+        "7": "The rook backs up the e4 pawn. This does more for you than an early h3 or a3.",
+        "9": "The bishop steps back before ...b5 can chase it, and still looks at f7.",
+        "11": "The knight can go on to f1 and g3, towards Black's king."
+      }
+    },
+    {
+      "type": "choice",
+      "title": "The Two Knights",
+      "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+      "question": "Black plays 3...Nf6 and attacks e4. Which reply is sensible?",
+      "options": [
+        {
+          "text": "d3",
+          "move": "d3",
+          "correct": true,
+          "why": "Calm and strong. It guards e4 and opens the way for your other bishop."
+        },
+        {
+          "text": "Bxf7+",
+          "move": "Bxf7+",
+          "correct": false,
+          "why": "The king takes it and you have only a pawn for a bishop. You cannot follow up."
+        }
+      ],
+      "facts": [{"attackers": "e4", "by": "b", "count": 1}],
+      "text": "Black does not have to play ...Bc5. Here the knight comes out first."
+    },
+    {
+      "type": "choice",
+      "title": "Keep building",
+      "fen": "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQ1RK1 w - - 2 7",
+      "question": "Both sides have castled. Which move keeps to White's plan?",
+      "options": [
+        {
+          "text": "Re1",
+          "move": "Re1",
+          "correct": true,
+          "why": "It supports e4, so you can prepare d4 in your own time."
+        },
+        {
+          "text": "Bxf7+",
+          "move": "Bxf7+",
+          "correct": false,
+          "why": "Black takes the bishop. You get only one pawn for a whole piece."
+        },
+        {
+          "text": "Nxe5",
+          "move": "Nxe5",
+          "correct": false,
+          "why": "The pawn on e5 is defended twice. You lose a knight for a pawn."
+        }
+      ]
+    },
+    {
+      "type": "watch",
+      "part": "The big centre",
+      "title": "The big centre",
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+      "text": "The bolder plan: play c3 and then d4 at once, to get two pawns side by side.",
+      "moves": ["Bc5", "c3", "Nf6", "d4", "exd4", "cxd4", "Bb4+", "Bd2", "Bxd2+", "Nbxd2", "d5"],
+      "notes": {
+        "3": "The pawn attacks the bishop on c5. The centre opens while the kings are still at home, so this plan is sharper and needs care.",
+        "5": "White has pawns on d4 and e4: the big centre.",
+        "6": "Black must act. The bishop moves away with check, so White cannot roll forward yet.",
+        "10": "Black hits back in the centre. That is the right idea against a big centre."
+      }
+    },
+    {
+      "type": "choice",
+      "title": "Roll forward",
+      "fen": "r1bqk2r/pppp1ppp/1bn2n2/8/2BPP3/5N2/PP3PPP/RNBQK2R w KQkq - 1 7",
+      "text": "This time Black's bishop has dropped back to b6 instead of giving check.",
+      "question": "White to move. How do you make the most of the big centre?",
+      "options": [
+        {
+          "text": "d5",
+          "move": "d5",
+          "correct": true,
+          "why": "The pawn hits the knight on c6, which has to move, and you gain space. Next e5 can chase the other knight."
+        },
+        {
+          "text": "Castle",
+          "move": "O-O",
+          "correct": false,
+          "why": "Often a good idea, but here it gives Black time to play ...d6 and steady the position."
+        },
+        {
+          "text": "Nc3",
+          "move": "Nc3",
+          "correct": false,
+          "why": "A natural move, but Black gets time to play ...d6 and hold the centre back."
+        }
+      ],
+      "facts": [{"legal": "e5", "after": ["d5", "Ne7"]}]
+    },
+    {
+      "type": "watch",
+      "part": "Striking at f7 and h7",
+      "title": "Take on f7, then check",
+      "fen": "r1bq2k1/ppp2rpp/5n2/2n5/1bB1P3/2N5/PPP1QPPP/R1B1K2R w KQ - 0 10",
+      "text": "Black has a rook on f7, and nothing defends the bishop on b4. Watch how one trick uses both.",
+      "moves": ["Bxf7+", "Kxf7", "Qc4+", "Be6", "Qxb4"],
+      "notes": {
+        "0": "The bishop takes the rook with check.",
+        "1": "The king takes back, and now it can be checked again.",
+        "2": "The key move: one queen move gives check and attacks the bishop on b4.",
+        "4": "White has won a rook and a bishop for one bishop."
+      },
+      "facts": [
+        {"undefended": "b4"},
+        {"eval": "white-winning", "after": ["Bxf7+", "Kxf7", "Qc4+", "Be6", "Qxb4"]}
+      ]
+    },
+    {
+      "type": "move",
+      "title": "The fork trick",
+      "fen": "r1bq2k1/ppp2rpp/2n5/2b5/P1B2p2/3P3P/1PP2PP1/RN1QK2R w KQ - 0 11",
+      "text": "The same idea as the example, in a new position. Look for a piece with no defender.",
+      "prompt": "White to move. Win material, then use a queen check to get more.",
+      "line": ["Bxf7+", "Kxf7", "Qh5+", "Kg8", "Qxc5"],
+      "hint": "Start by taking on f7. Then find the check that also looks at c5.",
+      "explain": "The bishop took the rook, and the queen check hit the unguarded bishop on c5 along the fifth rank. If Black had left your bishop alone with ...Kh8, you would have won a rook for nothing.",
+      "facts": [{"undefended": "c5"}]
+    },
+    {
+      "type": "show",
+      "title": "Queen and knight aim at h7",
+      "fen": "r1bq1rk1/pppp1ppp/2n5/2b1p1NQ/2B1P3/3P4/PPP2PPP/RNB2RK1 w - - 0 8",
+      "arrows": ["h5h7:red", "g5h7:red"],
+      "marks": ["h7:red"],
+      "text": "Here your knight has jumped from f3 to g5 to join your queen against h7.\n\nBlack has no knight on f6, so only the king guards h7. White can play Qxh7 now. The king cannot take the queen because the knight guards her. That is mate.",
+      "facts": [{"attackers": "h7", "by": "b", "count": 1}, {"mate": "Qxh7#"}]
+    },
+    {
+      "type": "move",
+      "title": "Finish the attack",
+      "fen": "r1bq1r1k/ppp2ppp/2n4n/4p1N1/2BP4/2P5/P1Q2PPP/R1B2RK1 w - - 0 13",
+      "text": "The queen can attack h7 from further away too.",
+      "prompt": "White to move. Checkmate in one.",
+      "line": ["Qxh7#"],
+      "hint": "Follow your queen's diagonal all the way to the black king's pawns.",
+      "explain": "The knight on g5 guards h7, so the king cannot take the queen. Checkmate."
+    },
+    {
+      "type": "watch",
+      "part": "The Bg5 pin",
+      "title": "What the pin does",
+      "fen": "r1bqk2r/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 0 6",
+      "text": "Your other bishop has a favourite square too: g5.",
+      "moves": ["Bg5", "h6", "Bxf6", "Qxf6", "Nd5", "Qd8"],
+      "notes": {
+        "0": "A **pin**: if the knight on f6 moves, the bishop can take the queen behind it.",
+        "1": "Black asks the bishop what it wants to do.",
+        "2": "Here White trades the bishop for the knight.",
+        "4": "The knight jumps to d5. It hits the queen and also aims at c7.",
+        "5": "The queen goes back to guard c7. The chances are about equal, and White's knight stands well."
+      },
+      "facts": [{"eval": "equal", "after": ["Bg5", "h6", "Bxf6", "Qxf6", "Nd5", "Qd8"]}]
+    },
+    {
+      "type": "squares",
+      "title": "The pin",
+      "fen": "r1bq1rk1/pppp1ppp/2n2n2/2b1p1B1/2B1P3/3P1N2/PPP2PPP/RN1Q1RK1 b - - 4 6",
+      "prompt": "White's bishop on g5 has pinned a piece. Tap that piece and the piece hiding behind it.",
+      "targets": ["f6", "d8"],
+      "explain": "If the knight on f6 moves, the bishop takes the queen. This pin is very awkward once Black has castled, because the knight also guards the king.",
+      "facts": [{"piece": "n", "on": "f6"}, {"piece": "q", "on": "d8"}, {"piece": "B", "on": "g5"}]
+    },
+    {
+      "type": "move",
+      "title": "Pile onto the pin",
+      "fen": "r1bq1rk1/1pp2ppp/p1np1n2/2b1p1B1/2B1P3/2NP1N2/PPPQ1PPP/R3K2R w KQ - 0 8",
+      "text": "A pinned piece cannot easily run away. Attack it again.",
+      "prompt": "White to move. Attack the pinned knight a second time.",
+      "line": ["Nd5"],
+      "hint": "One of your knights can jump to a square that looks at f6.",
+      "explain": "Now the bishop and the knight both attack f6. Black may have to let the pawns in front of the king be broken.",
+      "facts": [{"attackers": "f6", "by": "w", "count": 2, "after": ["Nd5"]}]
+    },
+    {
+      "type": "move",
+      "title": "Break open the king",
+      "fen": "r1bq1rk1/ppp2pp1/2np1n1p/2bNp1B1/2B1P3/3P1N2/PPP2PPP/R2QK2R w KQ - 0 8",
+      "text": "Black pushed a pawn to h6 to chase your bishop. Do not retreat yet.",
+      "prompt": "White to move. Use the pin to wreck Black's king position.",
+      "line": ["Nxf6+", "gxf6", "Bxh6"],
+      "hint": "Capture the pinned knight with check first. Then see what your bishop can take.",
+      "explain": "Taking back with the queen would lose her to your bishop, so Black used the pawn. Then the h6 pawn fell, and your bishop attacks the rook on f8 too.",
+      "wrong": {
+        "Bh4": "Black plays ...g5, hits your bishop and starts to break free. Capture on f6 while you can."
+      }
+    }
+  ],
+  "takeaways": [
+    "1.e4, 2.Nf3, 3.Bc4: take the centre, attack e5, aim at f7.",
+    "Calm plan: c3, d3, castle, Re1. Bold plan: c3 and d4, then push the centre pawns.",
+    "Look for enemy pieces with no defender, and check whether a queen check can reach them.",
+    "Bg5 pins the f6 knight to the queen, so look for ways to attack it again."
+  ]
+}

@@ -1,0 +1,390 @@
+{
+  "id": "pins",
+  "track": "tactics",
+  "title": "Pins",
+  "blurb": "Freeze a piece in place, then make the most of it.",
+  "intro": "A pinned piece cannot move, or does not want to, because something more valuable stands behind it. While it is stuck, you can attack it again, or ignore what it seems to guard. Pins win material in almost every game you play.",
+  "practice": [
+    "pin"
+  ],
+  "steps": [
+    {
+      "type": "show",
+      "part": "What a pin is",
+      "title": "Stuck in place",
+      "fen": "r1bqkbnr/ppp2ppp/2np4/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
+      "arrows": [
+        "b5c6:red",
+        "c6e8:red"
+      ],
+      "text": "A **pin** is an attack on a piece that has something more valuable behind it. If the king is behind, it is an **absolute pin**: moving is against the rules. Anything else behind makes it a **relative pin**.\n\nHere the bishop pins the knight on c6 to the king. Only bishops, rooks and queens can pin.",
+      "facts": [
+        {
+          "pinned": "c6"
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Two kinds of pin",
+      "fen": "r2qkb1r/ppp2ppp/2np1n2/1B2p1B1/4P1b1/2NP1N2/PPP2PPP/R2QK2R b KQkq - 4 6",
+      "orientation": "white",
+      "text": "A white bishop pins each black knight. Look at what stands behind each one.",
+      "question": "Which black knight is not allowed to move at all?",
+      "options": [
+        {
+          "text": "The knight on c6",
+          "correct": true,
+          "why": "The king is behind it, so moving it would be illegal. This is an absolute pin."
+        },
+        {
+          "text": "The knight on f6",
+          "correct": false,
+          "why": "The queen is behind it. This knight is allowed to move, but then the bishop could take the queen. This is a relative pin."
+        },
+        {
+          "text": "Both knights",
+          "correct": false,
+          "why": "Only a pin to the king stops a piece completely. One of these knights has the queen behind it instead."
+        }
+      ],
+      "facts": [
+        {
+          "pinned": "c6"
+        },
+        {
+          "legal": "Nxe4"
+        }
+      ]
+    },
+    {
+      "type": "squares",
+      "title": "Find the pins",
+      "fen": "rnbqk2r/pppp1ppp/5n2/4p1B1/1b2P3/2NP4/PPP2PPP/R2QKBNR b KQkq - 2 4",
+      "orientation": "white",
+      "prompt": "Tap every knight that is pinned, whatever its colour.",
+      "targets": [
+        "c3",
+        "f6"
+      ],
+      "explain": "The white knight on c3 is in an absolute pin, to its king. The black knight on f6 is in a relative pin, to its queen, so it can move at a price.",
+      "facts": [
+        {
+          "pinned": "c3"
+        },
+        {
+          "piece": "n",
+          "on": "f6"
+        },
+        {
+          "piece": "q",
+          "on": "d8"
+        },
+        {
+          "piece": "B",
+          "on": "g5"
+        }
+      ]
+    },
+    {
+      "type": "watch",
+      "part": "Pin and win",
+      "title": "Pin the queen to her king",
+      "fen": "8/5p2/7p/3q3k/8/6rP/1R4P1/1Q5K w - - 8 44",
+      "text": "The black queen and king stand on the same rank. That is the signal to look for a pin.",
+      "moves": [
+        "Rb5",
+        "Qxb5",
+        "Qxb5+"
+      ],
+      "notes": {
+        "0": "The rook pins the queen to her king along the rank. The queen on b1 guards the rook.",
+        "1": "The queen may not leave the rank. Taking the rook is the best she can do.",
+        "2": "White takes back with check, and has won a queen for a rook."
+      },
+      "facts": [
+        {
+          "pinned": "d5",
+          "after": [
+            "Rb5"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Pin and win",
+      "fen": "6k1/7p/3p2p1/3qb3/8/7P/4B1P1/5Q1K w - - 0 41",
+      "prompt": "White to move. Pin the black queen to her king.",
+      "line": [
+        "Bc4",
+        "Qxc4",
+        "Qxc4+"
+      ],
+      "hint": "Find a line that runs through the queen to the king. Which piece can use it?",
+      "explain": "The queen could not leave the diagonal, and your own queen guarded the bishop. You won a queen for a bishop.",
+      "wrong": {
+        "Qf7+": "A check is worth a look, but the black king takes your queen.",
+        "Qf8+": "The black king takes your queen. Pin her with a cheaper piece instead."
+      },
+      "text": "Lines can be diagonal too."
+    },
+    {
+      "type": "move",
+      "title": "Pin along a file",
+      "fen": "8/7k/p5p1/6P1/1P5q/P5R1/6K1/8 w - - 0 61",
+      "prompt": "White to move. Use your rook to pin and win the queen.",
+      "line": [
+        "Rh3",
+        "Qxh3+",
+        "Kxh3"
+      ],
+      "hint": "The black queen and king share a file.",
+      "explain": "Your king defended the rook, so the pinned queen was lost. A pin is one of the best ways to trap a big piece.",
+      "facts": [
+        {
+          "pinned": "h4",
+          "after": [
+            "Rh3"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "watch",
+      "part": "Attack it again",
+      "title": "Attack it again",
+      "fen": "2rq1rk1/p2b1pb1/7p/4pP2/2ppP3/3B2Q1/PPP3PP/R4R1K w - - 0 20",
+      "text": "The white queen already pins the bishop on g7 to its king. A pinned piece cannot run away, so attack it again. That is called **piling on**.",
+      "moves": [
+        "f6",
+        "Qxf6",
+        "Rxf6"
+      ],
+      "notes": {
+        "0": "A pawn attacks the pinned bishop. White also threatens Qxg7, which would be checkmate.",
+        "1": "Black has to give up the queen to stop it.",
+        "2": "The bishop is still pinned, so it cannot take back on f6. Black's queen fell to a pawn. Black can still grab the d3 bishop, but White is far ahead."
+      },
+      "facts": [
+        {
+          "pinned": "g7"
+        },
+        {
+          "mate": "Qxg7#",
+          "after": [
+            "f6",
+            "a6"
+          ]
+        },
+        {
+          "illegal": "Bxf6",
+          "after": [
+            "f6",
+            "Qxf6",
+            "Rxf6"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Your turn to pile on",
+      "fen": "r4rk1/ppp3pp/2n5/2N3q1/3P1p2/2P5/PP3PB1/R2Q1RK1 b - - 0 17",
+      "text": "A pawn is the best tool for piling on, because it is worth so little.",
+      "prompt": "Black to move. The bishop on g2 is pinned. Pile on.",
+      "line": [
+        "f3",
+        "Qxf3",
+        "Rxf3"
+      ],
+      "hint": "Which pawn can step forward and attack g2?",
+      "explain": "The pawn attacked the stuck bishop and threatened mate on g2. White had to give up the queen, and the bishop still could not take on f3.",
+      "wrong": {
+        "Qxg2+": "The king takes your queen. The bishop is defended, so attack it with something cheap."
+      },
+      "facts": [
+        {
+          "pinned": "g2"
+        }
+      ]
+    },
+    {
+      "type": "show",
+      "part": "Pinned pieces defend badly",
+      "title": "A guard that cannot guard",
+      "fen": "4k3/ppp2ppp/2n5/1B6/3p4/8/PPP2PPP/3QK3 w - - 0 1",
+      "arrows": [
+        "b5e8:red",
+        "c6d4:yellow",
+        "d1d4"
+      ],
+      "text": "The black knight on c6 seems to guard the pawn on d4. It does not. The knight is pinned to its king, so it cannot take on d4.\n\nWhite's queen can take the pawn for free. A pinned piece is often a bad defender.",
+      "facts": [
+        {
+          "pinned": "c6"
+        },
+        {
+          "illegal": "Nxd4",
+          "after": [
+            "Qxd4"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Mate past a pinned pawn",
+      "fen": "r2q1b1r/4kp1p/p1Qpp3/6p1/8/2N5/PP3PPP/R3R1K1 w - - 1 17",
+      "text": "Here the pinned piece is a pawn. Your rook pins the e6 pawn to its king.",
+      "prompt": "White to move. Give checkmate with a move the e6 pawn appears to stop.",
+      "line": [
+        "Nd5#"
+      ],
+      "hint": "The e6 pawn attacks d5. Can it really capture there?",
+      "explain": "The knight landed on a square the pawn attacks. The pawn may not take, because that would leave its own king in check.",
+      "facts": [
+        {
+          "pinned": "e6"
+        },
+        {
+          "mate": "Nd5#"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "The square that looks guarded",
+      "fen": "3r1rk1/pp3pp1/2p4p/3qP3/4N3/6Q1/P5P1/1R5K w - - 3 29",
+      "prompt": "White to move. One black pawn is pinned. Use that to win the queen.",
+      "line": [
+        "Nf6+",
+        "Kh8",
+        "Nxd5"
+      ],
+      "hint": "Your queen pins the g7 pawn. Which square does that pawn only pretend to guard?",
+      "explain": "The g7 pawn could not take on f6, so the knight checked the king and attacked the queen at the same time.",
+      "facts": [
+        {
+          "pinned": "g7"
+        },
+        {
+          "illegal": "gxf6",
+          "after": [
+            "Nf6+"
+          ]
+        }
+      ],
+      "text": "First find the pin. Then look for a square that only seems to be guarded."
+    },
+    {
+      "type": "watch",
+      "part": "Getting out of a pin",
+      "title": "Block it, then chase it",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "orientation": "black",
+      "text": "Pins happen to you too. You can take the pinner, chase it, put a piece in between, or move the piece behind. Watch Black use two of these.",
+      "moves": [
+        "d4",
+        "d5",
+        "c4",
+        "e6",
+        "Nc3",
+        "Nf6",
+        "Bg5",
+        "Be7",
+        "e3",
+        "h6",
+        "Bh4"
+      ],
+      "notes": {
+        "6": "The bishop pins your knight to your queen.",
+        "7": "**Block** the pin. Your bishop steps between the knight and the queen, so the knight is free again.",
+        "9": "**Chase** the pinner with a pawn.",
+        "10": "The bishop backs away. It can stay on that line, because your bishop on e7 has already broken the pin."
+      }
+    },
+    {
+      "type": "choice",
+      "title": "Which way out?",
+      "fen": "r1bqkb1r/ppp2ppp/2np1n2/3Np1B1/4P3/5Q2/PPP2PPP/R3KBNR b KQkq - 0 6",
+      "orientation": "black",
+      "text": "Three white pieces attack your knight on f6, and it is pinned to your queen.",
+      "question": "Black to move. What do you play?",
+      "options": [
+        {
+          "text": "h6",
+          "move": "h6",
+          "correct": false,
+          "why": "Chasing is too slow here. White takes on f6, you take back with the g7 pawn, and then Nxf6+ wins that pawn and drags your king out."
+        },
+        {
+          "text": "Be7",
+          "move": "Be7",
+          "correct": true,
+          "why": "Your bishop steps between, so the pin is gone. It also guards f6, ready to take back."
+        },
+        {
+          "text": "Nxe4",
+          "move": "Nxe4",
+          "correct": false,
+          "why": "The pin bites. White plays Bxd8 and takes your queen."
+        }
+      ],
+      "facts": [
+        {
+          "attackers": "f6",
+          "by": "w",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "type": "watch",
+      "title": "Breaking a pin with a threat",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "text": "A relative pin is not a chain. Sometimes the pinned piece moves anyway, with a bigger threat.",
+      "moves": [
+        "e4",
+        "e5",
+        "Nf3",
+        "d6",
+        "Bc4",
+        "Bg4",
+        "Nc3",
+        "g6",
+        "Nxe5",
+        "Bxd1",
+        "Bxf7+",
+        "Ke7",
+        "Nd5#"
+      ],
+      "notes": {
+        "5": "Black pins the knight to the queen.",
+        "8": "The pinned knight moves anyway. If Black takes it with dxe5, White plays Qxg4 and has won a pawn.",
+        "9": "Black grabs the queen instead.",
+        "12": "Checkmate. Before you trust a pin to the queen, look at what the pinned piece can do."
+      }
+    },
+    {
+      "type": "move",
+      "title": "Break free",
+      "fen": "2kr1b1r/pppqpppp/1n6/4n3/3P2b1/2NBBN2/PP3PPP/R2Q1RK1 w - - 0 11",
+      "text": "Your knight on f3 is pinned to your queen. Look at what it could do if it moved anyway.",
+      "prompt": "White to move. Move the pinned knight and win material.",
+      "line": [
+        "Nxe5",
+        "Bxd1",
+        "Nxd7"
+      ],
+      "hint": "If Black takes your queen, what could your knight take next?",
+      "explain": "The knight took a knight and left your queen behind. When the bishop took her, the knight took the black queen. Once the captures finish, White is a knight ahead."
+    }
+  ],
+  "takeaways": [
+    "A pin to the king stops a piece moving. A pin to anything else only makes moving costly.",
+    "Attack a pinned piece again, with a pawn if you can.",
+    "Do not trust a pinned piece to defend anything.",
+    "To escape, take or chase the pinner, block the line, move the piece behind, or find a bigger threat."
+  ]
+}

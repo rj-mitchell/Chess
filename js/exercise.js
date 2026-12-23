@@ -148,21 +148,30 @@ export class Exercise {
     return this.hintLevel;
   }
 
-  /** Play out the rest of the line for the player. */
+  /** Play out the rest of the line for the player: an arrow first, then the move, with time to look. */
   async reveal() {
     if (this.solved || this.dead) return;
     this.helped = true;
+    this.revealed = true;
     this.busy = true;
     this.board.setMovable(null);
     this.board.clearAnnotations();
+    await sleep(400);
     while (this.ply < this.spec.line.length && !this.dead) {
       const el = this.spec.line[this.ply];
-      await sleep(this.ply % 2 === 0 ? 350 : 650);
+      const san = Array.isArray(el) ? el[0] : el;
+      const mine = this.ply % 2 === 0;
+      const peek = new Chess(this.chess.fen()).move(san);
+      this.board.setArrows([`${peek.from}${peek.to}:${mine ? 'green' : 'blue'}`]);
+      await sleep(mine ? 1100 : 800);
       if (this.dead) return;
-      this.last = this.chess.move(Array.isArray(el) ? el[0] : el);
+      this.board.setArrows([]);
+      this.last = this.chess.move(san);
       showPosition(this.board, this.chess, { lastMove: this.last });
       this.ply++;
+      await sleep(this.ply < this.spec.line.length ? 1000 : 300);
     }
+    if (this.dead) return;
     this.solved = true;
     this.busy = false;
     this.events.onSolved?.();

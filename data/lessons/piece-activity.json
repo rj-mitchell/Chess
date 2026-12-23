@@ -1,0 +1,345 @@
+{
+  "id": "piece-activity",
+  "track": "strategy",
+  "title": "Active pieces",
+  "blurb": "A piece is worth what it can do. Find your worst one and improve it.",
+  "intro": "An active piece reaches lots of squares and has a job to do. If your pieces are more active than your opponent's, you have more ways to attack and defend. You can learn to spot your laziest piece and put it to work.",
+  "practice": [],
+  "steps": [
+    {
+      "type": "show",
+      "part": "What makes a piece active",
+      "title": "How many squares?",
+      "fen": "4k3/8/8/3N4/8/8/8/N3K3 w - - 0 1",
+      "text": "A piece is worth what it can do. An **active** piece reaches many squares and does a useful job.\n\nThe knight in the centre reaches **eight** squares. The knight in the corner reaches only two. There is an old saying: a knight on the rim is dim.",
+      "arrows": [
+        "d5b6",
+        "d5c7",
+        "d5e7",
+        "d5f6",
+        "d5f4",
+        "d5e3",
+        "d5c3",
+        "d5b4",
+        "a1b3:red",
+        "a1c2:red"
+      ],
+      "facts": [
+        {
+          "piece": "N",
+          "on": "d5"
+        },
+        {
+          "piece": "N",
+          "on": "a1"
+        }
+      ]
+    },
+    {
+      "type": "squares",
+      "fen": "4k3/8/8/8/7N/8/8/4K3 w - - 0 1",
+      "prompt": "Tap every square the white knight on h4 can jump to.",
+      "targets": [
+        "f3",
+        "f5",
+        "g2",
+        "g6"
+      ],
+      "explain": "Only four squares, half of what it would have in the centre. The edge of the board cuts off the other half.",
+      "title": "On the rim",
+      "facts": [
+        {
+          "piece": "N",
+          "on": "h4"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "fen": "r4rk1/ppq1bppp/2ppbn2/n3p3/4P3/2PP1N2/PP1NBPPP/R1BQ1RK1 w - - 0 1",
+      "prompt": "White to move. A black knight is stuck on the edge. Trap it.",
+      "line": [
+        "b4",
+        "b5",
+        "bxa5"
+      ],
+      "hint": "Count the squares the knight on a5 could run to. Then find a move that attacks it.",
+      "explain": "The knight had no safe square: your pawns covered b3 and c4, and Black's own pawns filled b7 and c6.",
+      "title": "A knight with nowhere to go",
+      "wrong": {
+        "Nc4": "Black swaps knights with ...Nxc4 and then takes your e4 pawn. The trapped piece got away."
+      },
+      "facts": [
+        {
+          "attackers": "b3",
+          "by": "w",
+          "count": 3
+        },
+        {
+          "attackers": "c4",
+          "by": "w",
+          "count": 2
+        },
+        {
+          "piece": "p",
+          "on": "b7"
+        },
+        {
+          "piece": "p",
+          "on": "c6"
+        },
+        {
+          "eval": "white-winning"
+        }
+      ],
+      "text": "The rim can be a trap. A knight there has fewer ways out, so look for a chance to catch one."
+    },
+    {
+      "type": "show",
+      "part": "Lines for bishops",
+      "title": "Open lines",
+      "fen": "4k3/pp4pp/8/8/8/6P1/PP1P1PBP/2B1K3 w - - 0 1",
+      "text": "Bishops, rooks and queens move in lines, so pawns can block them. The bishop on g2 has an **open diagonal** all the way to b7. The bishop on c1 is shut in by its own pawns and cannot move at all. Rooks, in the same way, like files without pawns.",
+      "arrows": [
+        "g2b7",
+        "c1b2:red",
+        "c1d2:red"
+      ],
+      "facts": [
+        {
+          "piece": "B",
+          "on": "g2"
+        },
+        {
+          "piece": "B",
+          "on": "c1"
+        },
+        {
+          "piece": "P",
+          "on": "b2"
+        },
+        {
+          "piece": "P",
+          "on": "d2"
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "fen": "2rr2k1/pb1qbppp/1pnppn2/2p5/2P1P3/1P1P1PN1/PBQNB1PP/3RR1K1 w - - 0 1",
+      "question": "Which white bishop is more active?",
+      "options": [
+        {
+          "text": "The bishop on b2",
+          "correct": true,
+          "why": "Yes. Nothing is in its way from c3 to f6. Bishops love **open diagonals**."
+        },
+        {
+          "text": "The bishop on e2",
+          "correct": false,
+          "why": "Its own pawns on d3 and f3 shut it in. It can only go to f1."
+        }
+      ],
+      "title": "Bishops need open lines",
+      "facts": [
+        {
+          "piece": "B",
+          "on": "b2"
+        },
+        {
+          "piece": "B",
+          "on": "e2"
+        },
+        {
+          "piece": "P",
+          "on": "d3"
+        },
+        {
+          "piece": "P",
+          "on": "f3"
+        }
+      ],
+      "text": "Both white bishops stand on the second rank. Look along their diagonals."
+    },
+    {
+      "type": "move",
+      "fen": "r3r1k1/1p2bp2/p5pQ/3q4/1p6/8/P4PPP/R1B2RK1 w - - 0 21",
+      "prompt": "White to move. Your bishop is asleep on c1. Put it to work and threaten mate.",
+      "line": [
+        "Bb2",
+        "f6",
+        "Qxg6+"
+      ],
+      "hint": "Which diagonal leads towards the black king?",
+      "explain": "On b2 the bishop looked all the way to g7, so Qg7 mate was threatened. Black blocked with a pawn, which left g6 weak.",
+      "title": "One quiet bishop move",
+      "wrong": {
+        "Bf4": "Here the bishop threatens very little. Black plays ...Bf8 and chases your queen away."
+      },
+      "facts": [
+        {
+          "eval": "white-winning"
+        }
+      ],
+      "text": "A sleeping bishop can become your best piece with a single move."
+    },
+    {
+      "type": "show",
+      "part": "Find your worst piece",
+      "title": "Spot the passenger",
+      "fen": "3r2k1/p2nbppp/1p2p3/7n/3N4/1P4P1/P4PBP/N1R3K1 w - - 0 1",
+      "text": "Look at your pieces one by one. How many squares has each one got, and what is it doing?\n\nThe knight on d4, the rook on c1 and the bishop on g2 are busy. The knight on a1 has only one square, c2. It is White's **worst piece**.",
+      "arrows": [
+        "a1c2:red",
+        "g2b7",
+        "c1c8"
+      ],
+      "marks": [
+        "a1:red"
+      ],
+      "facts": [
+        {
+          "piece": "N",
+          "on": "a1"
+        },
+        {
+          "piece": "P",
+          "on": "b3"
+        },
+        {
+          "openFile": "c"
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "fen": "1r2r1k1/pp1q1pbp/2np2p1/2p1p3/2P1P3/NP1P2P1/PB1Q1P1P/3RR1K1 w - - 0 1",
+      "question": "There is no tactic here. Which white piece is doing the least?",
+      "options": [
+        {
+          "text": "The knight on a3",
+          "correct": true,
+          "why": "Right. It has only three squares (b1, b5 and c2) and it does nothing in the centre."
+        },
+        {
+          "text": "The bishop on b2",
+          "correct": false,
+          "why": "It looks along the long diagonal as far as e5. Another piece is worse off."
+        },
+        {
+          "text": "The queen on d2",
+          "correct": false,
+          "why": "The queen has many squares and can reach both sides of the board."
+        },
+        {
+          "text": "The rook on e1",
+          "correct": false,
+          "why": "It backs up the e4 pawn, so it has a job."
+        }
+      ],
+      "title": "Find your worst piece",
+      "text": "When there is nothing to attack, ask: **which is my worst piece, and where would it be happier?**",
+      "facts": [
+        {
+          "piece": "N",
+          "on": "a3"
+        },
+        {
+          "piece": "B",
+          "on": "b2"
+        },
+        {
+          "piece": "Q",
+          "on": "d2"
+        },
+        {
+          "piece": "R",
+          "on": "e1"
+        }
+      ]
+    },
+    {
+      "type": "squares",
+      "fen": "1r2r1k1/pp1q1pbp/2np2p1/2p1p3/2P1P3/NP1P2P1/PB1Q1P1P/3RR1K1 w - - 0 1",
+      "prompt": "Find the knight a dream home. Tap the central square that no black pawn can ever attack and a white pawn protects.",
+      "targets": [
+        "d5"
+      ],
+      "explain": "d5 is the spot. Black's c-pawn and e-pawn have gone past it, and your pawns on c4 and e4 both guard it.",
+      "title": "Where would it be happier?",
+      "arrows": [
+        "a3c2:blue"
+      ],
+      "facts": [
+        {
+          "outpost": "d5",
+          "for": "w"
+        }
+      ]
+    },
+    {
+      "type": "watch",
+      "part": "Give it a better job",
+      "fen": "1r2r1k1/pp1q1pbp/2np2p1/2p1p3/2P1P3/NP1P2P1/PB1Q1P1P/3RR1K1 w - - 0 1",
+      "text": "Once you have found your worst piece, choose a better square and plan the road there. The knight on a3 needs three moves to reach d5. Watch the journey.",
+      "moves": [
+        "Nc2",
+        "b5",
+        "Ne3",
+        "a6",
+        "Nd5"
+      ],
+      "notes": {
+        "0": "The first step heads back towards the middle. Going backwards is fine when it leads somewhere better.",
+        "2": "Now the knight can see d5.",
+        "4": "From three squares on the edge to eight in the centre. The same piece is far stronger."
+      },
+      "title": "Rerouting a knight",
+      "facts": [
+        {
+          "outpost": "d5",
+          "for": "w",
+          "after": [
+            "Nc2",
+            "b5",
+            "Ne3",
+            "a6"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "fen": "r1bq1rk1/ppppbppp/2n2n2/4p3/2B1P3/3P1N2/PPP2PPP/RNBQ1RK1 w - - 3 6",
+      "question": "White to move. Which knight move makes the most sense?",
+      "options": [
+        {
+          "text": "Nc3",
+          "correct": true,
+          "why": "A new piece joins the game and heads towards the centre.",
+          "move": "Nc3"
+        },
+        {
+          "text": "Ng5",
+          "correct": false,
+          "why": "The f3 knight was already well placed. Black can chase things with ...Na5 or ...h6, and you spend extra moves sorting it out.",
+          "move": "Ng5"
+        },
+        {
+          "text": "Nh4",
+          "correct": false,
+          "why": "The knight goes to the rim, where nothing guards it. Black can win a pawn with ...Nxe4.",
+          "move": "Nh4"
+        }
+      ],
+      "title": "Wake up a sleeper",
+      "text": "Improving a piece works from the first moves too. In the opening, a piece still at home is often your worst one."
+    }
+  ],
+  "takeaways": [
+    "Pieces in the centre control more squares than pieces on the edge.",
+    "Bishops need open diagonals and rooks need open files.",
+    "With nothing to attack, find your worst piece and move it somewhere better.",
+    "In the opening, bring out a new piece before moving a good one again."
+  ]
+}

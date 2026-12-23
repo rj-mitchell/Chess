@@ -1,0 +1,383 @@
+{
+  "id": "king-safety",
+  "track": "strategy",
+  "title": "Keep your king safe",
+  "blurb": "Castle early, keep your pawn walls, and spot danger before it arrives.",
+  "intro": "Most quick wins happen because a king was left unsafe. Learn how to protect yours, and how to spot when your opponent has forgotten theirs.",
+  "practice": [
+    "kingside-attack",
+    "mate-in-2"
+  ],
+  "steps": [
+    {
+      "type": "watch",
+      "part": "Castle early",
+      "title": "A king left in the middle",
+      "fen": "rn2kb1r/pp2qppp/2p2n2/4p1B1/2B1P3/1QN5/PPP2PPP/R3K2R b KQkq - 1 9",
+      "orientation": "white",
+      "text": "This is a famous game by Paul Morphy. A king in the middle is easy to attack, so it pays to **castle** early. Black's king is still on e8 and several pieces are at home. Watch White blow the centre open.",
+      "moves": [
+        "b5",
+        "Nxb5",
+        "cxb5",
+        "Bxb5+",
+        "Nbd7",
+        "O-O-O",
+        "Rd8",
+        "Rxd7",
+        "Rxd7",
+        "Rd1",
+        "Qe6",
+        "Bxd7+",
+        "Nxd7",
+        "Qb8+",
+        "Nxb8",
+        "Rd8#"
+      ],
+      "notes": {
+        "0": "Black attacks the bishop with a pawn instead of getting more pieces out. The king stays in the middle.",
+        "1": "White gives up a knight to open lines towards the king.",
+        "5": "White castles. The rook now points down the open d-file at Black.",
+        "9": "The second rook joins in. Black's pieces are stuck.",
+        "13": "A queen sacrifice to drag the knight away.",
+        "15": "Checkmate. The black king never left e8."
+      },
+      "facts": [
+        {
+          "piece": "k",
+          "on": "e8"
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Get out of the middle",
+      "fen": "r1bqk2r/ppp1nppp/3p4/3P2N1/2B1R3/8/PP3PPP/R2Q2K1 b kq - 0 13",
+      "orientation": "black",
+      "text": "White has a rook on the **open** e-file (no pawns on it), and your king is still on e8.",
+      "question": "What should Black do?",
+      "options": [
+        {
+          "text": "Castle (O-O)",
+          "move": "O-O",
+          "correct": true,
+          "why": "The king leaves the e-file, the knight on e7 is free to move again, and your rook joins the game."
+        },
+        {
+          "text": "Bf5, attacking the rook",
+          "move": "Bf5",
+          "correct": false,
+          "why": "It looks active, but Qf3 hits the bishop. After you castle, White gives a rook for the knight on e7, then takes the bishop as well: two pieces for one rook."
+        },
+        {
+          "text": "f6, chasing the knight",
+          "move": "f6",
+          "correct": false,
+          "why": "This opens the way for a queen check on h5. You can no longer castle, and your king is chased out into the open."
+        }
+      ],
+      "facts": [
+        {
+          "pinned": "e7"
+        },
+        {
+          "legal": "O-O"
+        },
+        {
+          "openFile": "e"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Punish the stuck king",
+      "fen": "r1q1kb1r/ppp3pp/2np1n2/4p1N1/4P3/1Q6/PB3PPP/RN2K2R w KQkq - 4 12",
+      "prompt": "White to move. Black's king has not castled. Attack it and win the queen.",
+      "line": [
+        "Qf7+",
+        "Kd8",
+        "Ne6+",
+        "Qxe6",
+        "Qxe6"
+      ],
+      "hint": "Start with a queen check close to the king. Then look for a knight check.",
+      "explain": "The queen check pushed the king to d8. After the knight check the king had nowhere to go, so the queen had to take the knight. You won a queen for a knight.",
+      "wrong": {
+        "Qxb7": "The black queen on c8 guards b7, so you would lose your queen for a pawn.",
+        "Qe6+": "Black swaps queens, and your attack is over. Look for the check that keeps your queen."
+      },
+      "facts": [
+        {
+          "piece": "k",
+          "on": "e8"
+        },
+        {
+          "defended": "b7"
+        }
+      ]
+    },
+    {
+      "type": "show",
+      "part": "The pawn shield",
+      "title": "The pawn shield",
+      "fen": "r1bq1rk1/1pp2ppp/p1np1n2/2b1p3/2B1P3/2PP1N2/PP1N1PPP/R1BQ1RK1 w - - 0 8",
+      "marks": [
+        "f2",
+        "g2",
+        "h2",
+        "f7",
+        "g7",
+        "h7"
+      ],
+      "text": "The three pawns in front of a castled king are its **pawn shield**. Think of them as walls.\n\nPawns cannot move backwards, so every push of f, g or h weakens your walls for ever. A square your pawns can never guard again is a **hole**. Only push when you have a good reason.",
+      "facts": [
+        {
+          "piece": "K",
+          "on": "g1"
+        },
+        {
+          "piece": "k",
+          "on": "g8"
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Which push is dangerous?",
+      "fen": "r1bq1rk1/1pp2ppp/p1np1n2/2b1p3/2B1P3/2PP1N2/PP1N1PPP/R1BQ1RK1 w - - 0 8",
+      "question": "Which of these moves would leave White's king in trouble?",
+      "concept": true,
+      "options": [
+        {
+          "text": "Re1",
+          "move": "Re1",
+          "correct": false,
+          "why": "A calm move. The pawn shield has not changed."
+        },
+        {
+          "text": "a4",
+          "move": "a4",
+          "correct": false,
+          "why": "This pawn is on the other side of the board, far from your king."
+        },
+        {
+          "text": "g4",
+          "move": "g4",
+          "correct": true,
+          "why": "Black can play Bxg4, taking the pawn and pinning the knight on f3 to your queen. Your wall is broken."
+        }
+      ],
+      "facts": [
+        {
+          "eval": "black-winning",
+          "after": [
+            "g4"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "squares",
+      "title": "Find the holes",
+      "fen": "r2q1rk1/pppb1ppp/2np1n2/2b1p3/2B1P3/2NP1NP1/PPP2P1P/R1BQ1RK1 b - - 0 9",
+      "orientation": "white",
+      "prompt": "White has pushed g2 to g3. Tap the two squares on the third rank, beside that pawn, that no white pawn can ever guard again.",
+      "targets": [
+        "f3",
+        "h3"
+      ],
+      "explain": "f3 and h3 are now holes. A knight is sitting on f3 for now. If it is traded or chased away, a black queen or knight may move in. Black's bishop already aims at h3.",
+      "facts": [
+        {
+          "piece": "P",
+          "on": "g3"
+        },
+        {
+          "piece": "P",
+          "on": "f2"
+        },
+        {
+          "piece": "P",
+          "on": "h2"
+        },
+        {
+          "piece": "P",
+          "on": "e4"
+        },
+        {
+          "piece": "N",
+          "on": "f3"
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Through the hole",
+      "fen": "r5k1/ppp3pp/5p2/2PPr3/5N1n/6Pq/PBQ2P1P/R4RK1 b - - 0 20",
+      "text": "Danger signs: a shield pawn has moved, and an enemy queen has arrived close to the king.",
+      "prompt": "Black to move. Use a hole in White's shield to force checkmate.",
+      "line": [
+        "Nf3+",
+        "Kh1",
+        "Qxh2#"
+      ],
+      "hint": "Which square near the white king can no pawn guard? Put a piece there with check.",
+      "explain": "The knight landed on f3, the hole left by g3. From there it protected the queen on h2.",
+      "wrong": {
+        "Qxh2+": "Nothing else protects h2 yet, so the white king takes your queen."
+      },
+      "facts": [
+        {
+          "piece": "P",
+          "on": "g3"
+        }
+      ]
+    },
+    {
+      "type": "watch",
+      "part": "Attacking a weak king",
+      "title": "Three attackers",
+      "fen": "5rk1/5ppp/1p1r3q/4p3/p7/P3b1P1/1PQ3PN/N3RR1K b - - 5 26",
+      "orientation": "black",
+      "text": "When the enemy king is weak, count your attackers. Black's queen, rook and bishop can all join in. Watch them work together.",
+      "moves": [
+        "Qxh2+",
+        "Kxh2",
+        "Rh6#"
+      ],
+      "notes": {
+        "0": "Black gives up the queen to drag the king out.",
+        "1": "The king has to take.",
+        "2": "Checkmate. The rook checks along the h-file and the bishop on e3 guards g1."
+      },
+      "facts": [
+        {
+          "mate": "Rh6#",
+          "after": [
+            "Qxh2+",
+            "Kxh2"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Count the guards",
+      "fen": "5rk1/p1pN1pp1/4pn2/3p2p1/3P4/3QP2R/q1rN1PP1/4K3 w - - 0 18",
+      "text": "Count the pieces attacking a square near the king, then count the defenders. Here your queen and rook both aim at h7. The black king and knight guard it. Take a guard away and your attack can break through.",
+      "prompt": "White to move. Get rid of a guard and checkmate.",
+      "line": [
+        "Nxf6+",
+        "gxf6",
+        "Qh7#"
+      ],
+      "hint": "Which black piece besides the king protects h7?",
+      "explain": "Once the knight was gone, only the king guarded h7. Your queen had the rook behind her, so the king could not take.",
+      "wrong": {
+        "Qh7+": "The knight on f6 takes your queen. Deal with that knight first."
+      },
+      "facts": [
+        {
+          "attackers": "h7",
+          "by": "w",
+          "count": 2
+        },
+        {
+          "attackers": "h7",
+          "by": "b",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Bring up more pieces",
+      "fen": "2r2rk1/1p2qp2/p3p1pQ/1b1p4/8/P1P1R3/2P2PPP/R5K1 w - - 5 24",
+      "text": "Black's h-pawn has gone and your queen is close. One attacker is rarely enough. Before you strike, bring more pieces.",
+      "question": "What should White play?",
+      "options": [
+        {
+          "text": "Rh3, bringing the rook",
+          "move": "Rh3",
+          "correct": true,
+          "why": "The rook lines up behind the queen and threatens checkmate on h7. Black has to give up a lot to stop it."
+        },
+        {
+          "text": "Qg7+",
+          "move": "Qg7+",
+          "correct": false,
+          "why": "The queen is all alone, so the king takes her."
+        },
+        {
+          "text": "Qxg6+",
+          "move": "Qxg6+",
+          "correct": false,
+          "why": "The f7 pawn takes your queen. Wait until your other pieces can help."
+        }
+      ]
+    },
+    {
+      "type": "watch",
+      "part": "When you are attacked",
+      "title": "Swapping ends the attack",
+      "fen": "6k1/pp3ppp/8/8/6n1/5QPq/PP3P1P/R1B2RK1 w - - 0 1",
+      "text": "Now your king is the target. Black's queen and knight are both aiming at h2. Swapping off an attacker, most of all the queen, often ends the danger. Watch White do it.",
+      "moves": [
+        "Qg2",
+        "Qxg2+",
+        "Kxg2"
+      ],
+      "notes": {
+        "0": "White offers to swap queens. The queen on g2 also guards h2.",
+        "2": "The queens are gone and the danger has gone with them. Now White's extra rooks and bishop will win."
+      },
+      "facts": [
+        {
+          "eval": "white-winning",
+          "after": [
+            "Qg2",
+            "Qxg2+",
+            "Kxg2"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Your king is in danger",
+      "fen": "3r2k1/pp3ppp/8/8/2Q5/5bPq/PP3P1P/RN2R1K1 w - - 0 1",
+      "text": "You have extra material here, so think about what you have just watched.",
+      "prompt": "White to move. Black threatens checkmate on g2. Find the safe way to stop it.",
+      "line": [
+        "Qf1",
+        "Qxf1+",
+        [
+          "Kxf1",
+          "Rxf1"
+        ]
+      ],
+      "hint": "Where can your queen guard g2 and face the black queen at the same time?",
+      "explain": "Your queen guards g2 and attacks the black queen. Black swapped queens, so now your king is safe and your extra material should win.",
+      "wrong": {
+        "Qxf7+": "A check, but after the king takes your queen, Black still mates on g2.",
+        "Re8+": "The rook takes on e8, and the mate threat on g2 is still there."
+      },
+      "facts": [
+        {
+          "eval": "white-winning",
+          "after": [
+            "Qf1",
+            "Qxf1+",
+            "Kxf1"
+          ]
+        }
+      ]
+    }
+  ],
+  "takeaways": [
+    "Castle early, before the centre opens.",
+    "Do not push the pawns in front of your king without a good reason.",
+    "Before you attack, bring more pieces and count the attackers and defenders.",
+    "When your king is under fire, trade queens if you can."
+  ]
+}

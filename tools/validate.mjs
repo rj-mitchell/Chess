@@ -390,16 +390,36 @@ async function checkStep(step, i, track) {
   out(`   fen: ${step.fen}`);
   if (step.arrows?.length) out(`   arrows: ${step.arrows.join(' ')}`);
   if (step.marks?.length) out(`   marks: ${step.marks.join(' ')}`);
-  const main = step.text || step.prompt || step.question;
-  if (main) out(`   “${main}”`);
+  if (step.text) out(`   “${step.text}”`);
+  if (step.prompt || step.question) out(`   TASK: ${step.prompt || step.question}`);
   if (step.type === 'show') checkText('text', step.text);
   else if (step.type === 'watch') await checkWatch(step);
   else if (step.type === 'move') await checkMove(step);
   else if (step.type === 'choice') await checkChoice(step, track === 'strategy' || track === 'openings' ? 4 : 6);
   else if (step.type === 'squares') await checkSquares(step);
   for (const f of step.facts || []) { out(`   fact: ${JSON.stringify(f)}`); await checkFact(f, step.fen); }
-  const known = new Set(['type', 'fen', 'title', 'text', 'arrows', 'marks', 'orientation', 'facts', 'moves', 'notes', 'prompt', 'line', 'hint', 'explain', 'wrong', 'alsoGood', 'allowWeak', 'engine', 'engineNote', 'question', 'options', 'concept', 'targets']);
+  const known = new Set(['type', 'part', 'fen', 'title', 'text', 'arrows', 'marks', 'orientation', 'facts', 'moves', 'notes', 'prompt', 'line', 'hint', 'explain', 'wrong', 'alsoGood', 'allowWeak', 'engine', 'engineNote', 'question', 'options', 'concept', 'targets']);
   for (const k of Object.keys(step)) if (!known.has(k)) error(`unknown field "${k}"`);
+}
+
+/** A lesson is split into named parts. Each part teaches first (show or watch), then asks. */
+function checkParts(steps) {
+  const teaches = (s) => s?.type === 'show' || s?.type === 'watch';
+  if (!steps[0]?.part) error('the first step must start a part: give it a "part" name');
+  const starts = steps.map((s, i) => (s.part ? i : -1)).filter((i) => i >= 0);
+  if (starts.length < 3 || starts.length > 5) error(`a lesson needs 3 to 5 parts (has ${starts.length})`);
+  const names = new Set();
+  starts.forEach((at, k) => {
+    const name = steps[at].part, end = starts[k + 1] ?? steps.length, last = k === starts.length - 1;
+    const where = `part "${name}"`;
+    if (typeof name !== 'string' || name.trim().split(/\s+/).length > 5) error(`${where}: a part name is 5 words at most`);
+    if (names.has(name)) error(`${where}: used twice`);
+    names.add(name);
+    if (end - at > 5) error(`${where}: has ${end - at} steps; 5 at most, so split it`);
+    if (!last && end - at < 2) error(`${where}: needs at least one exercise after the teaching step`);
+    if (!teaches(steps[at]) && !(last && k > 0)) error(`${where}: must open with a show or watch step that teaches the idea before any exercise (only the last part may be exercises alone)`);
+    if (!steps.slice(at, end).some((s) => !teaches(s))) error(`${where}: has no exercise`);
+  });
 }
 
 async function checkLesson(file) {
@@ -407,26 +427,30 @@ async function checkLesson(file) {
   current = id;
   let lesson;
   try { lesson = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { error(`not valid JSON: ${e.message}`); return; }
-  out(`\n════════════════════════════════════════\n${lesson.title}  (${lesson.track}/${id})\n${lesson.blurb}`);
+  out(`\n════════════════════════════════════════\n${lesson.title}  (${lesson.track}/${id})\n${lesson.blurb}\n\n   intro: ${lesson.intro ?? '(missing)'}`);
   if (lesson.id !== id) error(`"id" must match the file name (${id})`);
   if (!TRACKS.includes(lesson.track)) error(`track must be one of ${TRACKS.join(', ')}`);
   checkText('title', lesson.title, { max: 6 });
   checkText('blurb', lesson.blurb, { max: 18 });
+  checkText('intro', lesson.intro, { max: 50 });
   if (!Array.isArray(lesson.practice)) error('"practice" must be a list of practice theme keys (can be empty)');
   else for (const p of lesson.practice) if (!THEME_KEYS.has(p)) error(`unknown practice theme "${p}". Known: ${[...THEME_KEYS].join(', ')}`);
   if (!Array.isArray(lesson.takeaways) || lesson.takeaways.length < 2 || lesson.takeaways.length > 4) error('"takeaways" must have 2 to 4 short points');
   else lesson.takeaways.forEach((t, i) => checkText(`takeaways[${i}]`, t, { max: 22 }));
   if (!Array.isArray(lesson.steps)) { error('"steps" must be an array'); return; }
-  if (lesson.steps.length < 8 || lesson.steps.length > 14) error(`a lesson needs 8 to 14 steps (has ${lesson.steps.length})`);
+  if (lesson.steps.length < 10 || lesson.steps.length > 16) error(`a lesson needs 10 to 16 steps (has ${lesson.steps.length})`);
   const count = (t) => lesson.steps.filter((s) => s.type === t).length;
   const interactive = count('move') + count('choice') + count('squares');
   if (interactive < Math.ceil(lesson.steps.length / 2)) error(`at least half the steps must be interactive (move, choice or squares); ${interactive} of ${lesson.steps.length} are`);
   const minMoves = { tactics: 3, endgames: 3, openings: 2, strategy: 1 }[lesson.track] ?? 3;
   if (count('move') < minMoves) error(`a ${lesson.track} lesson needs at least ${minMoves} "move" exercise(s) (has ${count('move')})`);
-  if (lesson.steps[0]?.type !== 'show' && lesson.steps[0]?.type !== 'watch') warn('the first step should introduce the idea (show or watch)');
+  const teaching = count('show') + count('watch');
+  if (teaching < 3) error(`a lesson needs at least 3 teaching steps (show or watch); it has ${teaching}`);
+  checkParts(lesson.steps);
   const fens = new Set();
   for (const [i, step] of lesson.steps.entries()) {
     current = `${id} step ${i + 1} (${step.type})`;
+    if (step.part) out(`\n━━ PART: ${step.part} ━━`);
     await checkStep(step, i, lesson.track);
     if (['move', 'choice', 'squares'].includes(step.type)) {
       if (fens.has(step.fen)) warn('this exact position is already used by an earlier exercise in the lesson');
@@ -435,7 +459,7 @@ async function checkLesson(file) {
   }
   current = id;
   out(`\n   takeaways:\n${(lesson.takeaways || []).map((t) => '    • ' + t).join('\n')}`);
-  for (const k of Object.keys(lesson)) if (!['id', 'track', 'title', 'blurb', 'practice', 'steps', 'takeaways'].includes(k)) error(`unknown field "${k}"`);
+  for (const k of Object.keys(lesson)) if (!['id', 'track', 'title', 'blurb', 'intro', 'practice', 'steps', 'takeaways'].includes(k)) error(`unknown field "${k}"`);
 }
 
 // ---------------------------------------------------------------- main

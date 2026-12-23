@@ -1,0 +1,226 @@
+{
+  "id": "weak-f7",
+  "track": "openings",
+  "title": "The weak spot on f7",
+  "blurb": "One square is guarded only by the king. Attack it, and protect yours.",
+  "intro": "At the start, each side has one pawn that only its king guards: f7 for Black and f2 for White. Learn to attack that square and to protect your own, and you will win quick games instead of losing them.",
+  "practice": ["opening-italian", "mate-in-2"],
+  "steps": [
+    {
+      "type": "show",
+      "part": "Scholar's Mate",
+      "title": "Only the king guards it",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "marks": ["f7:red", "f2:blue"],
+      "arrows": ["e8f7:red", "e1f2:blue"],
+      "text": "At the start, the pawn on **f7** is guarded by the king and nothing else.\n\nWhite has the same weak spot on **f2**. Many quick attacks aim at these two squares, because a king is a poor defender: it cannot take a piece that is protected. Castling helps, because a rook then guards it as well.",
+      "facts": [{"attackers": "f7", "by": "b", "count": 1}, {"attackers": "f2", "by": "w", "count": 1}]
+    },
+    {
+      "type": "watch",
+      "title": "Scholar's Mate",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "text": "The most famous attack on f7. Watch what Black misses.",
+      "moves": ["e4", "e5", "Qh5", "Nc6", "Bc4", "Nf6", "Qxf7#"],
+      "notes": {
+        "2": "The queen attacks e5 and looks at f7.",
+        "4": "Now the queen and the bishop both aim at f7.",
+        "5": "A natural move to bring a piece out, but a **blunder**, which means a very bad mistake. It ignores the threat.",
+        "6": "Checkmate. The bishop guards the queen, so the king cannot take her."
+      }
+    },
+    {
+      "type": "choice",
+      "title": "Stop the mate",
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+      "orientation": "black",
+      "question": "Black to move. White threatens mate on f7. Which move stops it?",
+      "options": [
+        {
+          "text": "g6",
+          "move": "g6",
+          "correct": true,
+          "why": "The pawn blocks the queen's path and attacks her. Next comes ...Nf6. (...Qe7 would also guard f7.)"
+        },
+        {
+          "text": "Nf6",
+          "move": "Nf6",
+          "correct": false,
+          "why": "The knight attacks the queen, but she takes on f7 first and it is mate."
+        },
+        {
+          "text": "d6",
+          "move": "d6",
+          "correct": false,
+          "why": "This does nothing about f7. Qxf7 is mate."
+        }
+      ]
+    },
+    {
+      "type": "watch",
+      "title": "The early queen gets in the way",
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+      "text": "Once you have stopped the mate, the early queen becomes a problem for White.",
+      "moves": ["g6", "Qf3", "Nf6", "Ne2", "Bg7", "Nbc3", "d6"],
+      "notes": {
+        "1": "White threatens f7 again.",
+        "2": "Black blocks with a developing move.",
+        "3": "The queen is standing on the knight's best square, so the knight has to go to e2.",
+        "6": "Black's pieces are coming out easily. The big attack has gone, and Black is doing well."
+      }
+    },
+    {
+      "type": "watch",
+      "part": "The Ng5 attack",
+      "title": "A second attacker",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "text": "This time Black is careful about the queen. White finds another way to add an attacker to f7.",
+      "moves": ["e4", "e5", "Nf3", "Nc6", "Bc4", "Nf6", "Ng5"],
+      "notes": {
+        "4": "The bishop attacks f7. Only the king defends it, so one attacker is not enough yet.",
+        "5": "A good move. The knight comes out and attacks e4.",
+        "6": "White moves the same knight twice, which you normally avoid. The point is a second attack on f7. Black must answer it now."
+      },
+      "facts": [
+        {
+          "attackers": "f7",
+          "by": "w",
+          "count": 2,
+          "after": ["e4", "e5", "Nf3", "Nc6", "Bc4", "Nf6", "Ng5"]
+        }
+      ]
+    },
+    {
+      "type": "squares",
+      "title": "Knight and bishop attack",
+      "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4",
+      "prompt": "White has played Ng5. Tap every white piece that attacks f7.",
+      "targets": ["c4", "g5"],
+      "explain": "Two attackers, the bishop and the knight, against one defender, the king. When attackers outnumber defenders, something is about to fall.",
+      "facts": [{"attackers": "f7", "by": "w", "count": 2}, {"attackers": "f7", "by": "b", "count": 1}]
+    },
+    {
+      "type": "choice",
+      "title": "Block the bishop",
+      "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4",
+      "orientation": "black",
+      "question": "Black to move. How do you deal with the threat to f7?",
+      "options": [
+        {
+          "text": "d5",
+          "move": "d5",
+          "correct": true,
+          "why": "The pawn blocks the bishop's line to f7. It costs a pawn for now, but Black gets active pieces."
+        },
+        {
+          "text": "h6",
+          "move": "h6",
+          "correct": false,
+          "why": "Too slow. Nxf7 forks your queen and rook."
+        },
+        {
+          "text": "Be7",
+          "move": "Be7",
+          "correct": false,
+          "why": "This develops a piece but ignores the threat to f7. Nxf7 forks your queen and rook."
+        }
+      ]
+    },
+    {
+      "type": "watch",
+      "part": "Taking back on d5",
+      "title": "The Fried Liver Attack",
+      "fen": "r1bqkb1r/ppp2ppp/2n2n2/3Pp1N1/2B5/8/PPPP1PPP/RNBQK2R b KQkq - 0 5",
+      "text": "Black blocked with ...d5 and White took the pawn. Watch why taking back with the knight is risky.",
+      "moves": ["Nxd5", "Nxf7", "Kxf7", "Qf3+", "Ke6", "Nc3"],
+      "notes": {
+        "1": "A **sacrifice**: White gives up a knight on purpose to pull the king out.",
+        "3": "The queen checks the king and attacks the knight on d5.",
+        "4": "The king has to walk forward to keep the knight.",
+        "5": "A third piece piles onto d5. Black has a knight for a pawn but a very unsafe king, and this is hard to defend."
+      },
+      "facts": [
+        {
+          "attackers": "d5",
+          "by": "w",
+          "count": 3,
+          "after": ["Nxd5", "Nxf7", "Kxf7", "Qf3+", "Ke6", "Nc3"]
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Choose the calmer move",
+      "fen": "r1bqkb1r/ppp2ppp/2n2n2/3Pp1N1/2B5/8/PPPP1PPP/RNBQK2R b KQkq - 0 5",
+      "orientation": "black",
+      "question": "Black to move. White has taken on d5. What is best?",
+      "options": [
+        {
+          "text": "Na5",
+          "move": "Na5",
+          "correct": true,
+          "why": "The knight attacks the dangerous bishop. This is the safer move, and Black gets good play for the pawn."
+        },
+        {
+          "text": "Nxd5",
+          "move": "Nxd5",
+          "correct": false,
+          "why": "White can play Nxf7, a sacrifice that drags your king into the middle."
+        }
+      ],
+      "text": "Back to the moment before Black took the pawn."
+    },
+    {
+      "type": "watch",
+      "part": "Mates on f7 and f2",
+      "title": "Legal's Mate",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "text": "A trap named after a French player. White seems to give away the queen.",
+      "moves": ["e4", "e5", "Nf3", "d6", "Bc4", "Bg4", "Nc3", "g6", "Nxe5", "Bxd1", "Bxf7+", "Ke7", "Nd5#"],
+      "notes": {
+        "5": "The bishop pins the knight to the queen.",
+        "7": "A slow move. It gives White the chance.",
+        "8": "The knight leaves anyway. Black should take it with ...dxe5, although White then wins the bishop back.",
+        "9": "Black grabs the queen.",
+        "10": "f7 again.",
+        "12": "Checkmate by three small pieces. Only try this when the mate is really there."
+      }
+    },
+    {
+      "type": "move",
+      "title": "Your turn",
+      "fen": "r2qkbnr/1pp4p/p2p4/4N3/PPBnPp2/2NP4/2P2PP1/R1BbK2R w KQkq - 0 12",
+      "text": "Black has taken your queen on d1. It looks bad, but you have seen this pattern.",
+      "prompt": "White to move. Checkmate in two.",
+      "line": ["Bf7+", "Ke7", "Nd5#"],
+      "hint": "Begin with the weak square next to the king.",
+      "explain": "The bishop check forced the king to e7, and the other knight finished it. The queen did not matter."
+    },
+    {
+      "type": "move",
+      "title": "Now you are Black",
+      "fen": "r1b1k1nr/pppp1ppp/5q2/6B1/3bP3/8/PPP2PPP/RN1QKB1R b KQkq - 1 7",
+      "text": "The same weakness exists on **f2**. White's bishop is attacking your queen.",
+      "prompt": "Black to move. Look at f2 before you run away.",
+      "line": ["Qxf2#"],
+      "hint": "Your queen and your dark-squared bishop aim at the same pawn.",
+      "explain": "The bishop on d4 guards the queen, so White's king cannot take her. Always check the big move before you retreat."
+    },
+    {
+      "type": "move",
+      "fen": "r1b1kq1N/ppp4Q/2n3p1/2bPp3/8/8/PPPP1PPP/RNB1K2R b KQq - 0 10",
+      "text": "White has been grabbing material in your corner. Two of your pieces point at f2.",
+      "prompt": "Black to move. Checkmate in two.",
+      "line": ["Qxf2+", "Kd1", "Bg4#"],
+      "hint": "Start on f2 with the queen. Then use your other bishop.",
+      "explain": "The queen broke in on f2, guarded by the bishop on c5. Then the second bishop gave mate.",
+      "title": "Break in on f2"
+    }
+  ],
+  "takeaways": [
+    "f7 and f2 are guarded only by the king at the start.",
+    "Answer a threat to f7 before you develop anything else.",
+    "Against Ng5, block the bishop with ...d5, then think twice before taking back with the knight.",
+    "Castling gives f7 a second defender, the rook."
+  ]
+}

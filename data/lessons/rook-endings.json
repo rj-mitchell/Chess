@@ -1,0 +1,257 @@
+{
+  "id": "rook-endings",
+  "track": "endgames",
+  "title": "Rook endings",
+  "blurb": "The most common endgame of all. Make your rook work.",
+  "intro": "More games come down to rooks than to any other piece. A busy rook saves lost games and wins level ones. Learn where your rook belongs and you will pick up half points all the time.",
+  "practice": ["rook-endgame"],
+  "steps": [
+    {
+      "type": "show",
+      "part": "Rooks behind passed pawns",
+      "title": "Behind the runner",
+      "fen": "8/5k2/8/P7/8/8/8/R5K1 w - - 0 1",
+      "arrows": ["a5a6", "a1a4:blue"],
+      "text": "A **passed pawn** has no enemy pawn to stop it. Put your rook **behind** it.\n\nHere every step the pawn takes gives the white rook more room. A rook in front of its own pawn gets less room with each step.\n\nThe same goes for your opponent's passed pawn: get your rook behind it.",
+      "facts": [
+        { "passed": "a5" },
+        { "eval": "white-winning" }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Support from behind",
+      "fen": "4K3/1r6/1P3k2/8/8/8/8/4R3 w - - 0 1",
+      "text": "The black rook is attacking your pawn. Defend it from the best place.",
+      "prompt": "White to move. Find the only move that wins.",
+      "line": ["Rb1"],
+      "hint": "Where can your rook stand so that the pawn's moves never get in its way?",
+      "explain": "From b1 the rook guards b6 up the whole file. If Black takes the pawn, you take back. Your king can now help from the front.",
+      "wrong": {
+        "Re6+": "The black king is next to e6 and takes your rook."
+      },
+      "facts": [
+        { "eval": "white-winning" },
+        { "eval": "white-winning", "after": ["Rb1"] },
+        { "attackers": "b6", "by": "b", "count": 1 }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Behind it again",
+      "fen": "6r1/8/6P1/2R5/3k4/8/7K/8 w - - 0 1",
+      "text": "Your pawn is far up the board and the black rook is in front of it. The black king is attacking your rook.",
+      "prompt": "White to move. One rook move wins. Find it.",
+      "line": ["Rg5"],
+      "hint": "Get your rook on the same file as the pawn, on the far side from where the pawn is going.",
+      "explain": "The rook slid in behind the pawn. Now g6 is safe, and the black rook is stuck in front of it, watching.",
+      "wrong": {
+        "g7": "The black king is next to c5 and takes your rook. Black then wins."
+      },
+      "facts": [
+        { "eval": "white-winning" },
+        { "eval": "white-winning", "after": ["Rg5"] }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Stop their pawn",
+      "fen": "R7/5k2/P7/8/8/8/6K1/1r6 b - - 0 1",
+      "orientation": "black",
+      "text": "Now you are defending. White's pawn is on a6 and the white rook is stuck in front of it.",
+      "question": "Black to move. Which move holds the draw?",
+      "options": [
+        { "text": "Ra1", "move": "Ra1", "correct": true, "why": "Behind the pawn. The white rook must stay on guard, and your rook is free to move up and down the file." },
+        { "text": "Rb6", "move": "Rb6", "correct": false, "why": "Beside the pawn is too slow. White pushes to a7, and now you cannot stop White's rook finding a way off a8. White wins." },
+        { "text": "Ke7", "move": "Ke7", "correct": false, "why": "The king move wastes time and puts your king in the wrong place. White pushes to a7 and wins, even if your rook gets behind it next." }
+      ],
+      "facts": [
+        { "eval": "draw", "after": ["Ra1"] },
+        { "eval": "white-winning", "after": ["Rb6", "a7"] },
+        { "eval": "white-winning", "after": ["Ke7", "a7"] }
+      ]
+    },
+    {
+      "type": "show",
+      "part": "Keep your rook active",
+      "title": "Busy rook, bored rook",
+      "fen": "R7/5pk1/6p1/P7/8/6P1/r4PK1/8 w - - 0 1",
+      "arrows": ["a2a5:red", "a8a5:blue"],
+      "text": "An **active** rook attacks. A **passive** rook can only stand and guard.\n\nThe white rook is passive: if it leaves the a-file, the pawn on a5 falls. The black rook is active: it attacks the pawn and can still move around.\n\nAn active rook is often worth a whole pawn.",
+      "facts": [
+        { "attackers": "a5", "by": "b", "count": 1 },
+        { "attackers": "a5", "by": "w", "count": 1 }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Give one to get one",
+      "fen": "5r2/5pK1/6R1/1P6/8/8/k7/8 b - - 0 1",
+      "text": "Your rook on f8 and your pawn on f7 are under attack. Guarding them quietly will not save you.",
+      "prompt": "Black to move. Only one move draws. Make your rook active.",
+      "line": ["Rb8"],
+      "hint": "Which white pawn is dangerous, and where does your rook belong against it?",
+      "explain": "The rook went behind the b-pawn. If the white king takes f7, your rook takes b5 and the game is drawn. You gave up one pawn and won one back.",
+      "wrong": {
+        "Ka3": "This leaves your rook where it is. White's king takes it on f8, and White wins."
+      },
+      "facts": [
+        { "eval": "draw" },
+        { "eval": "draw", "after": ["Rb8", "Kxf7", "Rxb5"] },
+        { "eval": "white-winning", "after": ["Ka3", "Kxf8"] }
+      ]
+    },
+    {
+      "type": "watch",
+      "title": "Check from far away",
+      "fen": "3K4/4P3/6k1/8/r7/8/8/1R6 b - - 0 1",
+      "orientation": "black",
+      "text": "White's pawn is one step from queening. Black's only hope is to keep checking. A rook checks best from a long way off, so the king cannot quickly get to it. That gap is the **checking distance**.",
+      "moves": ["Ra8+", "Kc7", "Ra7+", "Kc6", "Ra6+", "Kc5", "Ra5+"],
+      "notes": {
+        "0": "The rook swings to the far side of the board and checks along the eighth rank.",
+        "2": "The king comes out and the rook checks again. If the king now goes to b6 to attack your rook, you can take the pawn on e7.",
+        "4": "The king steps down again, and again the rook checks from the a-file.",
+        "6": "Whatever White tries next, Black can check again or attack the pawn. It is a draw."
+      },
+      "facts": [
+        { "eval": "draw" },
+        { "eval": "draw", "after": ["Ra8+", "Kc7", "Ra7+", "Kc6", "Ra6+", "Kc5", "Ra5+"] }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Use the whole board",
+      "fen": "8/4K1k1/4P3/r7/8/8/8/7R b - - 0 1",
+      "prompt": "Black to move. White wants to push the pawn. One move draws.",
+      "line": ["Ra7+"],
+      "hint": "Your rook is far from the white king. Use that distance.",
+      "explain": "The check comes from a long way off, with three squares between rook and king, so the king cannot get at your rook at once. Waiting would have let White win.",
+      "wrong": {
+        "Ra6": "This attacks the pawn but gives no check. White gets in first with Rg1+ and wins."
+      },
+      "facts": [
+        { "eval": "draw" },
+        { "eval": "draw", "after": ["Ra7+"] },
+        { "eval": "white-winning", "after": ["Ra6", "Rg1+"] }
+      ]
+    },
+    {
+      "type": "show",
+      "part": "The seventh and last ranks",
+      "title": "A rook on the seventh",
+      "fen": "r5k1/1pR2ppp/p7/8/8/8/PP3PPP/6K1 b - - 0 1",
+      "arrows": ["c7b7:red", "c7f7:red"],
+      "text": "The **seventh rank** is the row where the enemy pawns started. A rook there attacks them from the side. It hits b7 and f7 at once.\n\nIt can also help to trap the enemy king on its back rank. A trapped king can be mated, so watch for checks along that last row.",
+      "facts": [
+        { "hanging": "b7" },
+        { "attackers": "f7", "by": "w", "count": 1 }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Drop to the back rank",
+      "fen": "7k/4R3/6Kp/7P/5rp1/8/8/8 w - - 0 60",
+      "text": "Your rook is on the seventh and your king is close to theirs.",
+      "prompt": "White to move. Force checkmate in two moves.",
+      "line": ["Re8+", "Rf8", "Rxf8#"],
+      "hint": "Check along the eighth rank. Where can the black king go?",
+      "explain": "Your king covered g7 and h7, so the black king had no way out. The rook could only block, and you took it with mate.",
+      "wrong": {
+        "Kxh6": "Taking a pawn lets Black off. It is only a draw now. Look for mate first."
+      },
+      "facts": [
+        { "eval": "white-winning" },
+        { "eval": "draw", "after": ["Kxh6"] }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Same idea, your turn as Black",
+      "fen": "1K6/P4R2/2k5/8/8/6r1/8/8 b - - 1 49",
+      "prompt": "Black to move. White is about to queen. Get in first.",
+      "line": ["Rg8+", "Rf8", "Rxf8#"],
+      "hint": "The white king is on its last rank and your king is near. Check along that rank.",
+      "explain": "Your king took away b7 and c7. White could only put the rook in the way, and that did not help.",
+      "facts": [{ "eval": "black-winning" }]
+    },
+    {
+      "type": "watch",
+      "part": "Cutting off the king",
+      "title": "Build a fence",
+      "fen": "7r/8/5k2/8/2P5/1K6/8/R7 w - - 0 1",
+      "text": "To **cut off** a king means to put your rook on a line the king cannot cross. Here White wants to stop the black king reaching the pawn.",
+      "moves": ["Re1", "Rc8", "Kb4", "Rb8+", "Ka5", "Rc8", "Kb5", "Rb8+", "Kc6"],
+      "notes": {
+        "0": "The rook takes the whole e-file. The black king cannot cross it, so it can only watch.",
+        "1": "Black attacks the pawn from in front.",
+        "2": "White's king comes to protect it.",
+        "8": "The king is now well ahead of its pawn. With Black's king shut out, White will push the pawn home."
+      },
+      "facts": [
+        { "eval": "white-winning" },
+        { "eval": "white-winning", "after": ["Re1", "Rc8", "Kb4", "Rb8+", "Ka5", "Rc8", "Kb5", "Rb8+", "Kc6"] }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Shut the king out",
+      "fen": "r7/5k2/8/8/2KP4/8/8/1R6 w - - 0 1",
+      "prompt": "White to move. Only one move wins. Cut off the black king.",
+      "line": ["Re1"],
+      "hint": "Which file should the black king not be allowed to cross?",
+      "explain": "On the e-file the rook stands between the black king and your pawn. Now your king and pawn can move up while the black king looks on.",
+      "wrong": {
+        "d5": "Too soon. The black king steps to e7 and gets in front of the pawn. It is a draw.",
+        "Rb7+": "The check lets the king step to e6, close to your pawn. It is only a draw."
+      },
+      "facts": [
+        { "eval": "white-winning" },
+        { "eval": "white-winning", "after": ["Re1"] },
+        { "eval": "draw", "after": ["d5", "Ke7"] },
+        { "eval": "draw", "after": ["Rb7+", "Ke6"] }
+      ]
+    },
+    {
+      "type": "watch",
+      "part": "The rook pawn trick",
+      "title": "One wrong step",
+      "fen": "R7/P5k1/8/8/4K3/8/8/r7 w - - 0 1",
+      "text": "A **rook pawn** is on the a or h file. Here White's rook is in front of its own pawn and for now cannot move without losing it. Black is safe while the rook stays behind the pawn and the king stays on g7 or h7. Watch the king wander.",
+      "moves": ["Kd4", "Kh7", "Kc4", "Kg7", "Kb4", "Kf7", "Rh8", "Rxa7", "Rh7+"],
+      "notes": {
+        "0": "White's king tries to help. It achieves nothing yet.",
+        "5": "A bad mistake. The king has left the safe squares.",
+        "6": "The rook leaves a8 and the pawn now threatens to queen. Black takes it, but watch what comes next.",
+        "8": "A **skewer**: the check hits the king, and when it moves, the rook on a7 behind it falls."
+      },
+      "facts": [
+        { "eval": "draw" },
+        { "eval": "white-winning", "after": ["Kd4", "Kh7", "Kc4", "Kg7", "Kb4", "Kf7"] }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Spring the trap",
+      "fen": "7R/2k4P/8/8/3K4/8/8/7r w - - 0 1",
+      "text": "The same trick, on the other side of the board. This time Black's king is in the wrong place.",
+      "prompt": "White to move. Win the black rook.",
+      "line": ["Ra8", "Rxh7", "Ra7+"],
+      "hint": "Move your rook out of the pawn's way. Then what can you do along the seventh rank?",
+      "explain": "Ra8 threatened to queen. When Black took on h7, the check along the seventh rank skewered king and rook.",
+      "wrong": {
+        "Rg8": "This leaves no skewer to follow. Black takes on h7 and it is a draw."
+      },
+      "facts": [
+        { "eval": "white-winning" },
+        { "eval": "draw", "after": ["Rg8", "Rxh7"] }
+      ]
+    }
+  ],
+  "takeaways": [
+    "Put your rook behind passed pawns, yours and your opponent's.",
+    "An active rook is worth more than one that only guards.",
+    "Check from far away, and use your rook to cut off the enemy king.",
+    "A rook stuck in front of its own pawn gives the other side chances."
+  ]
+}

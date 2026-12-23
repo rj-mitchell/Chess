@@ -1,0 +1,296 @@
+{
+  "id": "opening-traps",
+  "track": "openings",
+  "title": "Opening traps",
+  "blurb": "Five famous traps: how to spring them and how to stay out of them.",
+  "intro": "A trap offers you something tempting with a sting behind it. Traps work when someone grabs material or moves without looking. See five famous ones, so you can spring them and never fall in.",
+  "practice": [
+    "opening-italian",
+    "opening-ruy-lopez",
+    "opening-caro-kann"
+  ],
+  "steps": [
+    {
+      "part": "The Englund trap",
+      "type": "watch",
+      "title": "The Englund Gambit trap",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "text": "A **trap** is a move that offers something tempting with a sting behind it. This one is a **gambit**: Black gives up a pawn early and hopes White is careless.",
+      "moves": [
+        "d4",
+        "e5",
+        "dxe5",
+        "Nc6",
+        "Nf3",
+        "Qe7",
+        "Bf4",
+        "Qb4+",
+        "Bd2",
+        "Qxb2",
+        "Bc3",
+        "Bb4",
+        "Qd2",
+        "Bxc3",
+        "Qxc3",
+        "Qc1#"
+      ],
+      "notes": {
+        "1": "The Englund Gambit.",
+        "7": "Check, and b2 is attacked too.",
+        "10": "White attacks the queen. It looks natural, but it is a blunder. A calm developing move was needed.",
+        "11": "The bishop pins the piece on c3 to the king.",
+        "15": "Checkmate."
+      }
+    },
+    {
+      "type": "move",
+      "title": "Stay out of it",
+      "fen": "r1b1kbnr/pppp1ppp/2n5/4P3/8/5N2/PqPBPPPP/RN1QKB1R w KQkq - 0 6",
+      "prompt": "White to move. Your rook on a1 is attacked. Find the calm move that keeps you on top.",
+      "line": [
+        "Nc3"
+      ],
+      "hint": "Which developing move clears the way for your queen to defend the rook?",
+      "explain": "The knight left b1, so your queen now defends the rook on a1. Black's queen is far from home and White will gain time by attacking it.",
+      "wrong": {
+        "Bc3": "This walks into the trap: ...Bb4 pins your bishop, and you are in deep trouble."
+      },
+      "facts": [
+        {
+          "eval": "white-better",
+          "after": [
+            "Nc3"
+          ]
+        }
+      ]
+    },
+    {
+      "part": "The Shilling Gambit",
+      "type": "watch",
+      "title": "The Blackburne Shilling Gambit",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "text": "Black leaves the e5 pawn for the taking. It is bait.",
+      "moves": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Nd4",
+        "Nxe5",
+        "Qg5",
+        "Nxf7",
+        "Qxg2",
+        "Rf1",
+        "Qxe4+",
+        "Be2",
+        "Nf3#"
+      ],
+      "notes": {
+        "5": "A strange move. It is not very good, but it sets a trap.",
+        "6": "White grabs the free pawn without asking why. It was wiser to swap off the knight on d4.",
+        "7": "The queen attacks e5 and g2.",
+        "8": "Greedy again. White was already in trouble, and this loses at once.",
+        "13": "Checkmate by the knight. The bishop on e2 is pinned by Black's queen, so it cannot take."
+      }
+    },
+    {
+      "type": "choice",
+      "title": "The calm way out",
+      "fen": "r1bqkbnr/pppp1ppp/8/4p3/2BnP3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+      "question": "White to move. Black has just played the knight to d4. What should you do?",
+      "options": [
+        {
+          "text": "Nxd4",
+          "move": "Nxd4",
+          "correct": true,
+          "why": "Swap off the knight. White stays ahead in development and there is no trap left."
+        },
+        {
+          "text": "Nxe5",
+          "move": "Nxe5",
+          "correct": false,
+          "why": "That takes the bait. ...Qg5 hits your knight and g2 together."
+        }
+      ]
+    },
+    {
+      "type": "move",
+      "title": "Spring it",
+      "fen": "r1b1kbnr/pppp1Npp/8/6q1/2BnP3/8/PPPP1PPP/RNBQK2R b KQkq - 0 5",
+      "prompt": "Black to move. White has forked your queen and rook. Ignore that and start your own attack.",
+      "line": [
+        "Qxg2"
+      ],
+      "hint": "Which pawn can your queen take so that it attacks the h1 rook?",
+      "explain": "Now the queen hits the rook on h1. If White saves it with Rf1, then ...Qxe4+ follows, and blocking with Be2 allows ...Nf3 mate.",
+      "facts": [
+        {
+          "eval": "black-winning"
+        }
+      ]
+    },
+    {
+      "part": "The Fishing Pole",
+      "type": "watch",
+      "title": "The Fishing Pole",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "text": "This one comes from the Ruy Lopez. Black leaves a knight on g4 as bait, with a rook waiting behind it on the h-file.",
+      "moves": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "Nf6",
+        "O-O",
+        "Ng4",
+        "h3",
+        "h5",
+        "hxg4",
+        "hxg4",
+        "Ne1",
+        "Qh4",
+        "f3",
+        "g3"
+      ],
+      "notes": {
+        "7": "The bait goes in.",
+        "9": "Black does not move the knight.",
+        "10": "White takes it. This is the mistake.",
+        "11": "Now the h-file is open for the rook.",
+        "13": "The queen joins in and threatens mate.",
+        "15": "The pawn covers f2 and h2. White cannot stop mate."
+      }
+    },
+    {
+      "type": "move",
+      "title": "Open the fishing line",
+      "fen": "r1bqkb1r/pppp1pp1/2n5/1B2p2p/4P1P1/5N2/PPPP1PP1/RNBQ1RK1 b kq - 0 6",
+      "prompt": "Black to move. White has taken your knight. Make the capture that brings your rook into the attack.",
+      "line": [
+        "hxg4"
+      ],
+      "hint": "Which capture leaves the h-file empty in front of your rook?",
+      "explain": "Now the rook looks straight down the h-file, and the pawn on g4 attacks the knight on f3. Your queen wants to come to h4 next.",
+      "facts": [
+        {
+          "eval": "black-winning"
+        }
+      ]
+    },
+    {
+      "part": "The copycat trap",
+      "type": "watch",
+      "title": "Do not copy blindly",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "text": "In the Petrov Defence, Black copies White's knight moves. Copying at the wrong moment loses the queen.",
+      "moves": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nf6",
+        "Nxe5",
+        "Nxe4",
+        "Qe2",
+        "Nf6",
+        "Nc6+"
+      ],
+      "notes": {
+        "5": "Black copies. The safe way was 3...d6 first, chasing the knight away.",
+        "6": "The queen lines up on the e-file.",
+        "7": "The knight runs. Now only White's own knight stands between the queen and the black king.",
+        "8": "A **discovered check**: the knight moves out of the way and the queen behind it gives check. The knight also attacks the black queen."
+      }
+    },
+    {
+      "type": "move",
+      "title": "Spring the copycat trap",
+      "fen": "rnbqkb1r/pppp1ppp/5n2/4N3/8/8/PPPPQPPP/RNB1KB1R w KQkq - 2 5",
+      "prompt": "White to move. Open the e-file with a knight move that wins the queen.",
+      "line": [
+        "Nc6+",
+        "Qe7",
+        "Nxe7"
+      ],
+      "hint": "When the knight leaves e5, your queen gives check. Where can it go to attack d8?",
+      "explain": "Black had to answer the check from your queen, so your knight could take the black queen next move."
+    },
+    {
+      "part": "The sudden knight mate",
+      "type": "watch",
+      "title": "A mate in six moves",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "text": "The last one comes from the Caro-Kann. One natural knight move loses at once.",
+      "moves": [
+        "e4",
+        "c6",
+        "d4",
+        "d5",
+        "Nc3",
+        "dxe4",
+        "Nxe4",
+        "Nd7",
+        "Qe2",
+        "Ngf6",
+        "Nd6#"
+      ],
+      "notes": {
+        "8": "A sneaky queen move. Only White's knight and the e7 pawn stand between the queen and the black king.",
+        "9": "Black develops as usual and does not ask what the queen is doing.",
+        "10": "Checkmate. The knight left the e-file, so the pawn on e7 is now pinned by the queen and cannot take."
+      }
+    },
+    {
+      "type": "move",
+      "title": "Finish it",
+      "fen": "r1bqkb1r/pp1npppp/2p2n2/8/3PN3/8/PPP1QPPP/R1B1KBNR w KQkq - 3 6",
+      "prompt": "White to move. Checkmate in one.",
+      "line": [
+        "Nd6#"
+      ],
+      "hint": "Once your knight leaves e4, what can the pawn on e7 no longer do?",
+      "explain": "When the knight left e4, the queen pinned the e7 pawn to the king, so it could not take on d6.",
+      "facts": [
+        {
+          "pinned": "e7",
+          "after": [
+            "Nd6#"
+          ]
+        },
+        {
+          "mate": "Nd6#"
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "title": "Before you grab",
+      "fen": "rnbqkbnr/pppp1ppp/8/4p3/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2",
+      "question": "Your opponent has left a pawn or a piece for you to take. What should you do first?",
+      "options": [
+        {
+          "text": "Ask what my opponent is up to",
+          "correct": true,
+          "why": "Yes. Check their checks, captures and threats after you take. If it is safe, enjoy it."
+        },
+        {
+          "text": "Take it at once",
+          "correct": false,
+          "why": "That is what every trap in this lesson hopes for."
+        },
+        {
+          "text": "Never take anything early",
+          "correct": false,
+          "why": "Many free pieces really are free. Look first, then decide."
+        }
+      ]
+    }
+  ],
+  "takeaways": [
+    "Traps work when someone grabs material or moves without looking.",
+    "Before you take something free, look at every check your opponent will have.",
+    "A pinned piece or pawn may not be guarding anything.",
+    "Play good developing moves even if you hope your opponent falls for a trick."
+  ]
+}

@@ -67,19 +67,30 @@ try {
   // ---------------------------------------------------------------- home
   console.log('Home');
   await page.goto(BASE);
-  await page.waitForSelector('.warmup .board .piece');
+  await page.waitForSelector('.hero');
   ok(await page.locator('.track-card').count() === 4, 'four lesson tracks listed');
-  ok(await page.locator('.warmup .piece').count() > 3, 'warm-up puzzle is on the board');
+  ok((await page.locator('a.hero').getAttribute('href'))?.startsWith('#lesson-'), 'the next lesson is the first thing on the home page');
+  ok(await page.locator('.board').count() === 0, 'no puzzle on the home page');
+  await page.goto(`${BASE}#practice`);
+  await page.waitForSelector('.warmup .board .piece');
+  ok(await page.locator('.warmup .piece').count() > 3, "today's puzzle is on the Puzzles page");
 
   // ---------------------------------------------------------------- a whole lesson
   const lesson = json(`data/lessons/${lessonId}.json`);
   console.log(`Lesson: ${lesson.title}`);
   await page.goto(`${BASE}#lesson-${lessonId}`);
+  await page.waitForSelector('.intro-card');
+  const partNames = lesson.steps.filter((s) => s.part).map((s) => s.part);
+  ok((await page.locator('.parts-list li').allTextContents()).join('|') === partNames.join('|'), `opening page lists the ${partNames.length} parts`);
+  ok((await page.locator('.intro-card .prose').textContent()).includes(lesson.intro.slice(0, 30)), 'opening page shows the introduction');
+  await page.getByRole('button', { name: 'Start lesson' }).click();
   await page.waitForSelector(`${BOARD} .piece`);
+  const lastMoveStep = lesson.steps.map((s) => s.type).lastIndexOf('move');
   const next = page.locator('.panel-actions .btn.primary');
   let triedWrongMove = false, triedWrongChoice = false, triedWrongSquare = false;
   for (const [i, step] of lesson.steps.entries()) {
-    await page.waitForFunction((n) => document.querySelector('.step-count')?.textContent.startsWith(`Step ${n} `), i + 1);
+    await page.waitForFunction((n) => document.querySelector('.step-no')?.textContent.startsWith(`Step ${n} `), i + 1);
+    if (step.part) ok((await page.locator('.part-name').textContent()).includes(step.part), `step ${i + 1}: part heading "${step.part}"`);
     if (step.type === 'watch') {
       for (let k = 0; k < step.moves.length; k++) { await next.click(); await page.waitForTimeout(40); }
       ok(await next.textContent() !== 'Next move', `step ${i + 1} watch: all ${step.moves.length} moves played`);
@@ -94,9 +105,17 @@ try {
         ok((await page.locator('.feedback.bad').textContent()).includes(step.wrong[wrongSan].slice(0, 20)), `step ${i + 1} move: wrong move gets its own explanation`);
         await page.waitForTimeout(1000);
       }
-      await solveLine(step.fen, step.line);
-      await page.waitForSelector('.feedback.good .verdict');
-      ok(!(await next.isDisabled()), `step ${i + 1} move: solved`);
+      if (i === lastMoveStep) {
+        await page.getByRole('button', { name: 'Hint' }).click();
+        await page.getByRole('button', { name: 'Show answer' }).click();
+        await page.waitForSelector('.feedback.good .verdict', { timeout: 20000 });
+        ok((await page.locator('.verdict').textContent()) === 'Here is the answer.', `step ${i + 1} move: "Show answer" plays the line and says so`);
+        ok((await page.locator('.answer-line').textContent()).includes(Array.isArray(step.line[0]) ? step.line[0][0] : step.line[0]), `step ${i + 1} move: the answer is written out`);
+      } else {
+        await solveLine(step.fen, step.line);
+        await page.waitForSelector('.feedback.good .verdict');
+        ok(!(await next.isDisabled()), `step ${i + 1} move: solved`);
+      }
     } else if (step.type === 'choice') {
       const wrongIdx = step.options.findIndex((o) => !o.correct), rightIdx = step.options.findIndex((o) => o.correct);
       if (!triedWrongChoice) { triedWrongChoice = true; await page.locator('.option').nth(wrongIdx).click(); ok(await page.locator('.option.wrong').count() === 1, `step ${i + 1} choice: wrong answer marked`); }
@@ -190,7 +209,7 @@ try {
   await page.goto(`${BASE}#practice`);
   await page.waitForSelector('.theme-tile');
   ok(await page.locator('.theme-tile').count() > 40, 'practice menu lists the themes');
-  await page.goto(`${BASE}#track-tactics`);
+  await page.goto(`${BASE}#track-${lesson.track}`);
   await page.waitForSelector('.lesson-row');
   ok(await page.locator('.lesson-state.done').count() >= 1, 'finished lesson shows as done in its track');
   await page.goto(`${BASE}#progress`);
@@ -200,7 +219,7 @@ try {
   st = await store();
   ok(st.rating === 1000 && Object.keys(st.lessons).length === 0, 'reset clears everything');
   await page.goto(`${BASE}#nonsense`);
-  await page.waitForSelector('.warmup');
+  await page.waitForSelector('.hero');
   ok(page.url().endsWith('#home'), 'unknown address goes home');
   const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
   ok(!wide, 'no sideways scrolling');

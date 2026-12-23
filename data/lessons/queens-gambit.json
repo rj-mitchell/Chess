@@ -1,0 +1,308 @@
+{
+  "id": "queens-gambit",
+  "track": "openings",
+  "title": "The Queen's Gambit",
+  "blurb": "Offer a wing pawn to win the centre, and learn how Black stands firm.",
+  "intro": "The Queen's Gambit is one of White's best openings. White uses the c-pawn to pull Black's d-pawn out of the centre. Learn the idea, two solid ways to meet it, and one famous trap.",
+  "practice": [
+    "opening-queens-gambit"
+  ],
+  "steps": [
+    {
+      "part": "The big centre",
+      "type": "watch",
+      "title": "Pull the d-pawn away",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "text": "The **Queen's Gambit** starts 1.d4 d5 2.c4. White offers the c-pawn to get something bigger: control of the centre.",
+      "moves": [
+        "d4",
+        "d5",
+        "c4",
+        "Nf6",
+        "cxd5",
+        "Nxd5",
+        "e4",
+        "Nf6",
+        "Nc3"
+      ],
+      "notes": {
+        "2": "The c-pawn attacks d5. White wants that black pawn to leave the middle. Black usually plays ...e6 or ...c6, so a pawn can stay there.",
+        "3": "This natural move lets White do exactly that.",
+        "5": "Black takes back with a piece, so no black pawn is left on d5.",
+        "6": "White gets pawns on d4 and e4 side by side, and chases the knight at the same time.",
+        "8": "White has a big centre and more room. This is the dream."
+      }
+    },
+    {
+      "type": "choice",
+      "title": "Keep your foothold",
+      "fen": "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2",
+      "orientation": "black",
+      "question": "Black to move. White is attacking d5. Which reply keeps a firm pawn in the centre?",
+      "options": [
+        {
+          "text": "e6",
+          "move": "e6",
+          "correct": true,
+          "why": "If White takes on d5, you take back with the e-pawn and still have a pawn there."
+        },
+        {
+          "text": "Nf6",
+          "move": "Nf6",
+          "correct": false,
+          "why": "White takes on d5. If your knight takes back, White plays e4 and owns the centre."
+        },
+        {
+          "text": "Bf5",
+          "move": "Bf5",
+          "correct": false,
+          "why": "The bishop does nothing for d5. White takes on d5, and Black has to spend time or give something up to get the pawn back."
+        }
+      ]
+    },
+    {
+      "part": "Not a real gambit",
+      "type": "watch",
+      "title": "It is not a real gambit",
+      "fen": "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2",
+      "text": "A **gambit** gives material away to get something else. Here White does not even lose it: if Black takes the c-pawn, White gets it back. Watch Black try to hang on, and keep an eye on the long diagonal towards a8.",
+      "moves": [
+        "dxc4",
+        "e3",
+        "b5",
+        "a4",
+        "c6",
+        "axb5",
+        "cxb5"
+      ],
+      "notes": {
+        "0": "Taking is fine, as long as Black is ready to give the pawn back.",
+        "1": "The bishop on f1 now attacks c4.",
+        "2": "Trying to keep the pawn. This is the mistake.",
+        "3": "White hits the pawn that guards c4.",
+        "6": "Black has taken back, but the c6 pawn has gone. Now look at the long diagonal towards a8."
+      }
+    },
+    {
+      "type": "move",
+      "fen": "rnbqkbnr/p3pppp/8/1p6/2pP4/4P3/1P3PPP/RNBQKBNR w KQkq - 0 6",
+      "prompt": "White to move. Make Black pay for holding on to the pawn.",
+      "line": [
+        "Qf3",
+        "Nc6",
+        "Qxc6+"
+      ],
+      "hint": "The long diagonal towards a8 has opened. Which white piece can use it?",
+      "explain": "The queen attacked the rook on a8. Black blocked with the knight, but nothing defended it, so White won a whole piece. Do not cling to the c4 pawn.",
+      "wrong": {
+        "Nc3": "A sensible developing move, but it misses a much bigger chance on the long diagonal."
+      },
+      "facts": [
+        {
+          "attackers": "a8",
+          "by": "w",
+          "count": 1,
+          "after": [
+            "Qf3"
+          ]
+        },
+        {
+          "eval": "white-winning"
+        }
+      ],
+      "title": "The long diagonal",
+      "text": "Black held on to the pawn with other pawns. Now see what that left open."
+    },
+    {
+      "part": "Two solid defences",
+      "type": "watch",
+      "title": "The solid answer: 2...e6",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "text": "This is the **Queen's Gambit Declined**. Black refuses the pawn and builds a strong wall around d5.",
+      "moves": [
+        "d4",
+        "d5",
+        "c4",
+        "e6",
+        "Nc3",
+        "Nf6",
+        "Bg5",
+        "Be7",
+        "e3",
+        "O-O",
+        "Nf3",
+        "Nbd7"
+      ],
+      "notes": {
+        "3": "Solid. The price is that the bishop on c8 is now behind its own pawns.",
+        "6": "White pins the knight that helps to guard d5.",
+        "7": "Black breaks the pin and gets ready to castle.",
+        "9": "Black's king is safe early.",
+        "11": "White often plays on the **queenside** (the a to d files) or pushes e4. Black hits back with ...c5 or ...e5."
+      }
+    },
+    {
+      "type": "choice",
+      "title": "Black needs a plan",
+      "fen": "r1bq1rk1/pppnbppp/4pn2/3p2B1/2PP4/2N1PN2/PP3PPP/R2QKB1R w KQ - 3 7",
+      "orientation": "black",
+      "question": "In this set-up, how does Black fight for more room later on?",
+      "options": [
+        {
+          "text": "Push a pawn to c5 or e5 when ready",
+          "correct": true,
+          "why": "Yes. These pawn moves challenge d4 and open lines for Black's pieces. After ...e5, the shut-in bishop gets out too."
+        },
+        {
+          "text": "Push the g-pawn and h-pawn at White",
+          "correct": false,
+          "why": "That opens up your own king, and the fight is in the centre."
+        },
+        {
+          "text": "Keep every pawn still and wait",
+          "correct": false,
+          "why": "Then White slowly takes more space and your bishop on c8 stays stuck behind your pawns."
+        }
+      ]
+    },
+    {
+      "type": "watch",
+      "title": "The Slav: 2...c6",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "text": "The **Slav Defence** also supports d5, but with the c-pawn. Watch what the bishop on c8 gets to do.",
+      "moves": [
+        "d4",
+        "d5",
+        "c4",
+        "c6",
+        "Nf3",
+        "Nf6",
+        "Nc3",
+        "dxc4",
+        "a4",
+        "Bf5",
+        "e3",
+        "e6",
+        "Bxc4"
+      ],
+      "notes": {
+        "3": "d5 is supported and the road from c8 to f5 is still open.",
+        "7": "Now Black takes, and this time ...b5 is a real idea.",
+        "8": "So White stops ...b5 first.",
+        "9": "The bishop is out in front of the pawns. That is the point of the Slav.",
+        "12": "White has the pawn back. Both sides have a sound position."
+      }
+    },
+    {
+      "type": "choice",
+      "title": "Why choose the Slav?",
+      "fen": "rnbqkbnr/pp2pppp/2p5/3p4/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3",
+      "orientation": "black",
+      "question": "Both ...e6 and ...c6 support d5. What does ...c6 do better?",
+      "options": [
+        {
+          "text": "It leaves the c8 bishop a way out",
+          "correct": true,
+          "why": "Yes. The bishop can still go to f5 or g4."
+        },
+        {
+          "text": "It attacks the white king",
+          "correct": false,
+          "why": "The pawn on c6 is nowhere near the white king."
+        },
+        {
+          "text": "It lets Black keep the c4 pawn for ever",
+          "correct": false,
+          "why": "White can still win the pawn back, as you saw when the bishop took on c4."
+        }
+      ]
+    },
+    {
+      "part": "The Elephant Trap",
+      "type": "watch",
+      "title": "The Elephant Trap",
+      "fen": "rnbqkbnr/ppp2ppp/4p3/3p4/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3",
+      "text": "Here is a trap for Black to know and White to avoid. It comes from the Declined. Watch it all the way through.",
+      "moves": [
+        "Nc3",
+        "Nf6",
+        "Bg5",
+        "Nbd7",
+        "cxd5",
+        "exd5",
+        "Nxd5",
+        "Nxd5",
+        "Bxd8",
+        "Bb4+",
+        "Qd2",
+        "Bxd2+",
+        "Kxd2",
+        "Kxd8"
+      ],
+      "notes": {
+        "2": "The knight on f6 is pinned to the queen.",
+        "3": "Black develops and seems to leave d5 short of help.",
+        "6": "White grabs the pawn, thinking the f6 knight cannot move.",
+        "7": "The pinned knight takes back anyway, and Black lets the queen go.",
+        "9": "This is why. The check can only be blocked by the white queen.",
+        "13": "Count the pieces. Black has an extra knight, and White has only one extra pawn in return."
+      }
+    },
+    {
+      "type": "move",
+      "fen": "r1bqkb1r/pppn1ppp/5n2/3N2B1/3P4/8/PP2PPPP/R2QKBNR b KQkq - 0 6",
+      "prompt": "Black to move. Spring the trap and end up a piece ahead.",
+      "line": [
+        "Nxd5",
+        "Bxd8",
+        "Bb4+",
+        "Qd2",
+        [
+          "Bxd2+",
+          "Kxd8"
+        ]
+      ],
+      "allowWeak": [
+        "Bxd8"
+      ],
+      "hint": "A pin against the queen can be broken if you get the material back with a check.",
+      "explain": "Your bishop check left White only one way out: putting the queen on d2, where you can win it. You finish a whole piece ahead, for only a pawn. A pinned piece can still move when something stronger is waiting.",
+      "wrong": {
+        "c6": "This chases the knight, but it gives up the chance to win a piece."
+      },
+      "facts": [
+        {
+          "eval": "black-winning"
+        }
+      ],
+      "title": "Your turn to spring it"
+    },
+    {
+      "type": "choice",
+      "title": "Now be White",
+      "fen": "r1bqkb1r/pppn1ppp/5n2/3p2B1/3P4/2N5/PP2PPPP/R2QKBNR w KQkq - 0 6",
+      "question": "White to move. You know the trap. Which move should you play?",
+      "options": [
+        {
+          "text": "e3",
+          "move": "e3",
+          "correct": true,
+          "why": "Calm development. It lets the bishop out and leaves the d5 pawn for now."
+        },
+        {
+          "text": "Nxd5",
+          "move": "Nxd5",
+          "correct": false,
+          "why": "That is the trap: ...Nxd5, Bxd8, ...Bb4+ and Black comes out a piece ahead."
+        }
+      ],
+      "text": "You have seen the trap from Black's side. Now stay out of it."
+    }
+  ],
+  "takeaways": [
+    "2.c4 attacks d5 so that White can build a bigger centre.",
+    "If you take on c4, give the pawn back and develop instead of clinging to it.",
+    "...e6 and ...c6 both support d5, and ...c6 keeps the c8 bishop free.",
+    "A pinned piece can sometimes move after all, so check before you grab a pawn."
+  ]
+}
