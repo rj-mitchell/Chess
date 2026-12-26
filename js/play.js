@@ -6,11 +6,19 @@ import { legalDests, showPosition } from './exercise.js';
 import { Engine } from './engine.js';
 import {
   LEVELS, JUDGE_DEPTH, WIDE_DEPTH, winPercent, advantageWords, judgeMove, findChance, pickReply, slipDue, pickSlip,
-  slipLine, foundLine, chanceHint, retryNudge, playUci, seeded,
+  slipLine, foundLine, chanceHint, retryNudge, playUci, seeded, tellLine, imbalance, materialWords,
 } from './coach.js';
 import { masthead } from './views.js';
 import { store } from './store.js';
-import { h, append, sleep, plural } from './util.js';
+import { h, append, sleep, plural, loadJson } from './util.js';
+
+// Opening names: a general name is only announced once the game has left the book, so the coach does not
+// call out "King's Pawn Game" a move before it becomes the Italian Game.
+const GENERAL_OPENINGS = new Set(["King's Pawn Game", "Queen's Pawn Game", "King's Knight Opening", 'Zukertort Opening', 'Indian Defence']);
+const OPENING_LESSONS = [[/^Italian Game/, 'italian-game'], [/^Queen's Gambit/, 'queens-gambit']];
+const bookKey = (chess) => chess.fen().split(' ').slice(0, 2).join(' ');
+/** "the Italian Game", but "Petrov's Defence" with no "the". */
+const withArticle = (family) => (/^(?!King's|Queen's|Bishop's)\S+'s /.test(family) ? family : `the ${family}`);
 
 const OTHER = { w: 'b', b: 'w' };
 
@@ -82,6 +90,8 @@ function gameScreen(root, saved) {
   const barFill = h('div.evalbar-fill');
   const bar = h(`div.evalbar.me-${saved.colour}`, { role: 'img', 'aria-label': 'Level game' }, barFill, h('span.evalbar-mid', { 'aria-hidden': 'true' }));
   const advantage = h('p.advantage', 'Level game');
+  const materialEl = h('p.material', { role: 'img', 'aria-label': 'Material is level' });
+  const openingEl = h('p.opening', { hidden: true });
   const sayEl = h('div.coach-text');
   const bubble = h('div.coach-say', { role: 'status' }, h('span.coach-face', { html: pieceSvg('wn'), 'aria-hidden': 'true' }), sayEl);
   const moveList = h('ol.movelist.game-moves', { 'aria-label': 'Moves so far' });
@@ -92,18 +102,13 @@ function gameScreen(root, saved) {
       h('div.play-title', 'Play the coach'),
       h('div.chip', level.name)),
     h('div.play-board', h('div.board-row', bar, h('div.board-holder', boardEl))),
-    h('section.play-panel', h('div.panel-body', advantage, bubble, moveList), actions));
+    h('section.play-panel', h('div.panel-body', h('div.status', advantage, materialEl, openingEl), bubble, moveList), actions));
 
   const board = new Board(boardEl);
   board.setOrientation(saved.colour);
-  const game = new CoachGame({ root, board, saved, level, ui: { bar, barFill, advantage, sayEl, bubble, moveList, actions } });
+  const game = new CoachGame({ root, board, saved, level, ui: { bar, barFill, advantage, materialEl, openingEl, sayEl, bubble, moveList, actions } });
   game.start();
   return () => game.destroy();
-}
-
-/** Words for a better move that has just been played out on the board. */
-function betterLine(text, line) {
-  return line.length > 1 ? `A better move was ${text.split(' ')[0]}. It goes ${text}.` : `A better move was ${text}.`;
 }
 
 class CoachGame {
@@ -125,6 +130,8 @@ class CoachGame {
     this.better = null;            // { fen, line, ply, why, when } a better move to show for the player's last move
     this.hintLevel = 0;
     this.share = 50;
+    this.book = null;              // position -> opening name, once it has loaded
+    loadJson('data/openings.json').then((book) => { this.book = book; if (!this.dead) this.showOpening(); }).catch(() => {});
     board.onMove = (from, to, promotion) => this.guard(() => this.played(from + to + (promotion || '')));
   }
 
@@ -200,6 +207,60 @@ class CoachGame {
         i % 2 === 0 ? h('span.num', `${i / 2 + 1}.`) : null, san + (flag === 'blunder' ? '??' : flag === 'mistake' ? '?' : flag === 'slip' ? '?!' : '')));
     });
     moveList.scrollTop = moveList.scrollHeight;
+    this.showMaterial();
+    this.showOpening();
+  }
+
+  /** The extra pieces each side has, and the balance in points. */
+  showMaterial() {
+    const el = this.ui.materialEl;
+    const bal = imbalance(this.chess, this.me);
+    const coach = OTHER[this.me];
+    const icons = (colour, types) => types.map((t) => h('span.mat-piece', { html: pieceSvg(colour + t) }));
+    el.innerHTML = '';
+    el.setAttribute('aria-label', materialWords(bal));
+    el.dataset.side = bal.points > 0 ? 'me' : bal.points < 0 ? 'coach' : 'level';
+    append(el, h('span.mat-label', 'Material'));
+    if (!bal.mine.length && !bal.theirs.length) { append(el, h('span.mat-net', 'level')); return; }
+    if (bal.mine.length) append(el, h('span.mat-side', 'You', icons(this.me, bal.mine)));
+    if (bal.theirs.length) append(el, h('span.mat-side', 'Coach', icons(coach, bal.theirs)));
+    append(el, h('span.mat-net', bal.points > 0 ? `+${bal.points} to you` : bal.points < 0 ? `+${-bal.points} to me` : 'level'));
+  }
+
+  /** The name of the opening: the last named position the game has passed through. */
+  openingName() {
+    if (!this.book) return null;
+    if (this.openingAt?.ply === this.ply) return this.openingAt;
+    const c = new Chess();
+    let name = null, inBook = false;
+    for (const san of this.g.sans.slice(0, 40)) {
+      c.move(san);
+      const found = this.book[bookKey(c)];
+      inBook = !!found;
+      if (found) name = found;
+    }
+    this.openingAt = { ply: this.ply, name, inBook: inBook && this.ply <= 40 };
+    return this.openingAt;
+  }
+
+  showOpening() {
+    const el = this.ui.openingEl;
+    const name = this.openingName()?.name;
+    el.hidden = !name;
+    // the full name can run to four parts: the opening and its first variation are plenty
+    el.textContent = name ? `Opening: ${name.split(',')[0].replace(/: Normal Variation$/, '')}` : '';
+  }
+
+  /** A sentence naming the opening, the first time each name comes up. */
+  openingNote() {
+    const at = this.openingName();
+    if (!at?.name || this.ply < 4) return null;
+    const family = at.name.split(':')[0];
+    if (this.g.openingSaid === family || (GENERAL_OPENINGS.has(family) && at.inBook)) return null;
+    this.g.openingSaid = family;
+    this.save();
+    const lesson = OPENING_LESSONS.find(([re]) => re.test(at.name));
+    return h('p', `This opening is called ${withArticle(family)}.`, lesson ? [' ', h('a', { href: `#lesson-${lesson[1]}` }, 'There is a lesson on it.')] : null);
   }
 
   /** How the game ended, or null. */
@@ -276,7 +337,7 @@ class CoachGame {
     else if (verdict.grade === 'inaccuracy') {
       note = verdict.text;
       // the game goes on, but the better move can still be looked at once the coach has replied
-      this.better = { fen: fenBefore, line: verdict.better.length ? verdict.better : [verdict.bestUci], ply: this.ply - 1, why: verdict.betterWhy, when: this.ply + 1 };
+      this.better = { fen: fenBefore, line: verdict.better.length ? verdict.better : [verdict.bestUci], ply: this.ply - 1, why: verdict.betterWhy, end: verdict.betterEnd, when: this.ply + 1 };
     }
 
     // A warned move may be taken back, so a chance on the board stays open until the move stands.
@@ -295,22 +356,30 @@ class CoachGame {
     (this.g.notes ||= []).push({ move: label, text: verdict.text, back: false });
     this.save();
     this.draw();
-    const canShowWhy = (verdict.kind === 'hangs' || verdict.kind === 'mated') && verdict.refutation.length > 0;
+    const canShowWhy = ['hangs', 'mated', 'attack'].includes(verdict.kind) && verdict.refutation.length > 0;
     const canShowBetter = verdict.better.length > 0;
     const seen = { why: false, better: false };
     const watch = async (which) => {
       this.setActions([]);
-      this.speak(['Watch the board.']);
       const seq = this.seq;
-      const text = which === 'why'
-        ? await this.playLine(this.chess.fen(), verdict.refutation, this.ply)
-        : await this.playLine(fenBefore, verdict.better, this.ply - 1);
+      let said;
+      if (which === 'why') {
+        // each move of the line is put into words as it is played
+        const told = tellLine(this.chess.fen(), verdict.refutation, this.me);
+        await this.playLine(this.chess.fen(), verdict.refutation, this.ply, told);
+        said = [...told, verdict.refutationEnd, 'Do you want to take your move back?'];
+      } else if (verdict.better.length > 1) {
+        const told = tellLine(fenBefore, verdict.better, this.me);
+        await this.playLine(fenBefore, verdict.better, this.ply - 1, ['Here is what you could have played.', ...told]);
+        said = [...told, verdict.betterEnd, 'Do you want to take your move back and play it?'];
+      } else {
+        const text = await this.playLine(fenBefore, verdict.better, this.ply - 1, ['Watch the board.']);
+        said = [`A better move was ${text}.`, verdict.betterWhy, 'Do you want to take your move back and play it?'];
+      }
       if (seq !== this.seq || this.dead) return;
       seen[which] = true;
       this.draw();
-      this.speak(which === 'why'
-        ? [`That is what I would play: ${text}.`, 'Do you want to take your move back?']
-        : [betterLine(text, verdict.better), verdict.betterWhy, 'Do you want to take your move back and play it?'], 'warn');
+      this.speak(said, 'warn');
       offer();
     };
     const offer = () => {
@@ -329,7 +398,7 @@ class CoachGame {
       ]);
     };
     const head = verdict.grade === 'slip' ? 'Hold on.'
-      : verdict.kind === 'missed-win' || verdict.kind === 'missed-mate' || verdict.kind === 'draw' || verdict.kind === 'weaker' ? 'Wait.'
+      : ['missed-win', 'missed-mate', 'draw', 'weaker'].includes(verdict.kind) ? 'Wait.'
       : verdict.grade === 'blunder' ? 'Wait. That is a serious mistake.' : 'Wait. That is a mistake.';
     this.speak([h('p.coach-head', head), verdict.text, 'Do you want to take it back?'], 'warn');
     offer();
@@ -339,14 +408,21 @@ class CoachGame {
   async showBetter(better) {
     this.board.setMovable(null);
     this.setActions([]);
-    this.speak(['Watch the board.']);
     const seq = this.seq;
-    const text = await this.playLine(better.fen, better.line, better.ply);
+    let said;
+    if (better.line.length > 1) {
+      const told = tellLine(better.fen, better.line, this.me);
+      await this.playLine(better.fen, better.line, better.ply, ['Here is what you could have played.', ...told]);
+      said = [...told, better.end];
+    } else {
+      const text = await this.playLine(better.fen, better.line, better.ply, ['Watch the board.']);
+      said = [`A better move was ${text}.`, better.why];
+    }
     if (seq !== this.seq || this.dead) return;
     this.better = null;
     this.draw();
     const open = this.chance?.fen === this.chess.fen();
-    this.yourTurn([betterLine(text, better.line), better.why, 'Tap Take back if you want to try it. If not, it is your move.',
+    this.yourTurn([...said, 'Tap Take back if you want to try it. If not, it is your move.',
       open ? 'And do not forget: I have left you a chance here.' : null], open ? 'chance' : '');
   }
 
@@ -413,7 +489,7 @@ class CoachGame {
     this.draw();
     const mine = ++this.seq;
     if (this.ended()) { this.finish(); return; }
-    this.yourTurn(note ? [note, 'Your move.'] : ['Your move.']);
+    this.yourTurn([note, this.openingNote(), 'Your move.']);
 
     // Now look at the new position: update the bar, and say so if there is something to win.
     const shareBefore = 100 - winPercent(lines[0]);
@@ -425,7 +501,7 @@ class CoachGame {
     this.chance = { fen: this.chess.fen(), chance };
     this.g.counts.chances++;
     this.save();
-    this.speak([note, slipLine(this.g.counts.chances - 1)], 'chance');
+    this.speak([note, slipLine(this.g.counts.chances - 1, chance.kind)], 'chance');
   }
 
   async hint() {
@@ -449,8 +525,13 @@ class CoachGame {
     this.speak(['Follow the arrow. Can you see why it is the best move?']);
   }
 
-  /** Play a line on the board with arrows, then hand back its moves as text. Does not change the game. */
-  async playLine(fen, ucis, firstPly) {
+  /**
+   * Play a line on the board with arrows, then hand back its moves as text. Does not change the game.
+   * `words` are shown as it goes: any extra ones first, then one more with each move.
+   */
+  async playLine(fen, ucis, firstPly, words = []) {
+    const lead = Math.max(0, words.length - ucis.length);
+    this.speak(words.slice(0, lead).length ? words.slice(0, lead) : ['Watch the board.']);
     const seq = this.seq;
     const c = new Chess(fen);
     const parts = [];
@@ -461,6 +542,7 @@ class CoachGame {
     for (let i = 0; i < ucis.length; i++) {
       if (seq !== this.seq || this.dead) return '';
       const colour = c.turn();
+      if (words.length > lead + i) this.speak(words.slice(0, lead + i + 1));
       this.board.setArrows([`${ucis[i].slice(0, 4)}:${colour === this.me ? 'green' : 'red'}`]);
       await sleep(900);
       const mv = playUci(c, ucis[i]);

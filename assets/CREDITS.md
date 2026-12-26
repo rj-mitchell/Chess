@@ -13,3 +13,5 @@
   (`js/vendor/stockfish/`). Licensed under the GNU General Public License version 3; the licence text is in
   `js/vendor/stockfish/COPYING.txt` and the source code is at the links above. The app runs it as a separate
   background program and talks to it in the standard UCI text protocol. It is used unmodified.
+- **Opening names**: the [Lichess openings list](https://github.com/lichess-org/chess-openings), released
+  under CC0. `data/openings.json` is built from it by `tools/build-openings.mjs`, with British spelling.

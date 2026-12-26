@@ -25,7 +25,12 @@ to play full games against, built for learning rather than for winning.
     two, or a piece that could simply be taken, even when you are winning anyway.
   - A move that is only a little worse gets a remark and the game goes on. "Show a better move"
     is still there on your next turn.
-  - A bar beside the board shows who is ahead, with a few words under it.
+  - A bar beside the board shows who is ahead, with a few words under it. Below that is the
+    material count (the extra pieces each side has, and the balance in points) and the name of
+    the opening, which the coach also says out loud the first time it comes up.
+  - Explanations stay short and concrete. A move is only said to "lose" something when it is
+    lost within three moves, and the line shown stops once the point is made. Each move of the
+    line is put into words as it is played ("I take your bishop on a6 with my pawn").
   - It is strong but beatable: it plays good moves, then slips on purpose now and then, more
     often on the gentler levels and more often when it is well ahead. When it has slipped it
     says so ("I've just made a mistake. Can you see how to punish it?"). Hints go from what
@@ -68,6 +73,7 @@ Pages to deploy this branch from the repository root.
 | `data/lessons/*.json` | The lessons. `data/lessons/README.md` explains the format |
 | `data/curriculum.json` | Tracks and lesson order |
 | `data/puzzles/*.json` | The practice bank, one file per theme |
+| `data/openings.json` | Opening names by position, for the coach |
 
 ## Checking the chess
 
@@ -93,11 +99,15 @@ boards (`--dump`), by someone other than its author.
 
 After adding or changing lessons run `npm run index` to rebuild `data/lessons/index.json`.
 
+To rebuild the opening names, download `a.tsv` to `e.tsv` from
+<https://github.com/lichess-org/chess-openings> into a folder and run
+`node tools/build-openings.mjs path/to/folder`.
+
 To rebuild the puzzle bank, download and decompress `lichess_db_puzzle.csv.zst` from
 <https://database.lichess.org/#puzzles> and run `node tools/build-puzzles.mjs path/to/lichess_db_puzzle.csv`.
 
 ## Credits
 
 See `assets/CREDITS.md`. Chess pieces by Colin M.L. Burnett (CC BY-SA 3.0), rules by chess.js
-(BSD), puzzles from the Lichess puzzle database (CC0). The coach and the lesson checker use
+(BSD), puzzles from the Lichess puzzle database (CC0), opening names from the Lichess openings list (CC0). The coach and the lesson checker use
 Stockfish (GPLv3); the small build in `js/vendor/stockfish/` ships with the app, unmodified.

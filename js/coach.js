@@ -59,10 +59,13 @@ export function playUci(chess, uci) {
  * It is followed until the captures stop: once something has been taken, the first calm move (no capture,
  * no check, not a reply to a check) ends it. So a swap is counted once it has finished, and captures that
  * come later for other reasons are left out.
+ * With `startBy`, a line counts only if something is won in its first `startBy` moves; a capture that turns up
+ * later in an engine line is too far off to show a young player as "what happens next".
  * `side` is the colour whose gain we report. Returns
  * { gain, lost: {type: n} pieces `side` loses, won: {type: n} pieces the other side loses, queened, sans, plies, mate }.
  */
-export function lineOutcome(fen, pv, side, maxPlies = 8) {
+export function lineOutcome(fen, pv, side, opts = {}) {
+  const { maxPlies = 8, startBy = Infinity } = typeof opts === 'number' ? { maxPlies: opts } : opts;
   const chess = new Chess(fen);
   const other = side === 'w' ? 'b' : 'w';
   const before = material(chess);
@@ -71,6 +74,7 @@ export function lineOutcome(fen, pv, side, maxPlies = 8) {
   let mate = false;
   let lastCapture = null;
   for (let i = 0; i < pv.length && i < maxPlies + 4; i++) {
+    if (!plies && i >= startBy) break;                // nothing won early on: not a simple line
     const answeringCheck = chess.inCheck();
     const mv = playUci(chess, pv[i]);
     if (!mv) break;
@@ -94,6 +98,74 @@ export function lineOutcome(fen, pv, side, maxPlies = 8) {
   }
   const gain = (points(after[side]) - points(after[other])) - (points(before[side]) - points(before[other]));
   return { gain, lost, won, queened, sans: sans.slice(0, Math.max(plies, 1)), plies, mate };
+}
+
+/** The horizon for anything the coach explains: something must be won within three moves of the line. */
+export const SHORT = { maxPlies: 5, startBy: 3 };
+
+/** The start of a line up to the end of its first swap: the moves before the first capture, then captures on that one square. */
+function firstSwap(fen, pv) {
+  const chess = new Chess(fen);
+  let square = null, n = 0;
+  for (const uci of pv) {
+    const mv = playUci(chess, uci);
+    if (!mv) break;
+    if (square == null) {
+      n++;
+      if (mv.captured || mv.promotion) square = mv.to;
+      if (chess.isCheckmate()) break;
+    } else if (mv.captured && mv.to === square) n++;
+    else break;
+  }
+  return pv.slice(0, n);
+}
+
+/**
+ * The shortest honest version of an engine line for showing: what it wins within a few moves, cut back to
+ * the first swap when that already tells the whole story (engine lines like to tack unrelated trades on the end).
+ * Returns the outcome (see lineOutcome) with `line`, the moves to show, and `simple`, true when it is one swap.
+ */
+export function shownLine(fen, pv, side) {
+  const full = lineOutcome(fen, pv, side, SHORT);
+  const line = pv.slice(0, Math.max(full.plies, 1));
+  if (!full.plies || full.mate) return { ...full, line, simple: full.plies <= 1 };
+  const swap = firstSwap(fen, line);
+  if (swap.length === line.length) return { ...full, line, simple: true };
+  // Stop at the end of the swap when it already wins something for the side that started the line and what
+  // follows only adds to it: the rest is the engine's guess at the other side's best try, not part of the point.
+  const cut = lineOutcome(fen, swap, side, SHORT);
+  const sign = new Chess(fen).turn() === side ? 1 : -1;
+  const enough = sign * cut.gain >= 1 && sign * full.gain >= sign * cut.gain && !cut.queened === !full.queened;
+  return enough ? { ...cut, line: swap, simple: true } : { ...full, line, simple: false };
+}
+
+/** "So I win a knight." or, when both sides lost pieces on the way, "So I come out a knight ahead." */
+function endWords(who, given, taken) {
+  const what = describeSwing(given, taken);
+  const traded = Object.keys(taken).length > 0;
+  return traded && what !== 'material' && !what.includes(' for ') ? `So ${who} come out ${what} ahead.` : `So ${who} win ${what}.`;
+}
+
+/**
+ * Who has more pieces. Returns { mine: ['n', 'p'], theirs: ['b'], points } where `mine` are the pieces `side`
+ * has over and above the other side, `theirs` the other way round, and points is the balance for `side`.
+ */
+export function imbalance(chess, side) {
+  const count = material(chess);
+  const other = side === 'w' ? 'b' : 'w';
+  const mine = [], theirs = [];
+  for (const t of ['q', 'r', 'b', 'n', 'p']) {
+    const d = count[side][t] - count[other][t];
+    for (let i = 0; i < Math.abs(d); i++) (d > 0 ? mine : theirs).push(t);
+  }
+  return { mine, theirs, points: points(count[side]) - points(count[other]) };
+}
+
+/** Words for the material balance, for screen readers and tests. */
+export function materialWords({ mine, theirs, points: p }) {
+  if (!mine.length && !theirs.length) return 'Material is level';
+  if (p === 0) return 'Material is level, with different pieces';
+  return p > 0 ? `You are ${p} ${p === 1 ? 'point' : 'points'} ahead in material` : `I am ${-p} ${p === -1 ? 'point' : 'points'} ahead in material`;
 }
 
 function listPieces(bag) {
@@ -123,6 +195,61 @@ export function describeSwing(given, taken) {
   return `${a} for ${b}`;
 }
 
+// ------------------------------------------------------------ telling a line in words
+/**
+ * Say what happens in a line, one sentence for each move, in the coach's voice.
+ * `me` is the player's colour: the player's moves are "You ...", the coach's are "I ...".
+ * The side that starts the line is making something happen; the other side's moves are only the likely
+ * replies, so they are introduced with "Say ...".
+ */
+export function tellLine(fen, ucis, me) {
+  const chess = new Chess(fen);
+  const starter = chess.turn();
+  const out = [];
+  let lastTo = null;
+  for (let i = 0; i < ucis.length; i++) {
+    const mover = chess.turn();
+    const who = mover === me ? 'you' : 'I';
+    const own = mover === me ? 'your' : 'my';
+    const their = mover === me ? 'my' : 'your';
+    const wasInCheck = chess.inCheck();
+    const mv = playUci(chess, ucis[i]);
+    if (!mv) break;
+    const piece = PIECE_NAME[mv.piece];
+    const takesBack = mv.captured && mv.to === lastTo;
+    let what;
+    if (mv.promotion) what = `${who} push ${own} pawn to ${mv.to}${mv.captured ? `, taking ${their} ${PIECE_NAME[mv.captured]},` : ''} and make a new ${PIECE_NAME[mv.promotion]}`;
+    else if (takesBack) what = `${who} take back with ${own} ${piece}`;
+    else if (mv.captured) what = `${who} take ${their} ${PIECE_NAME[mv.captured]} on ${mv.to} with ${own} ${piece}`;
+    else if (mv.san.startsWith('O-O')) what = `${who} castle`;
+    else what = `${who} move ${own} ${piece} to ${mv.to}`;
+
+    // what the piece that has just moved is about to take, if the line shows it taking something next
+    let aims = '';
+    const next = ucis[i + 2];
+    if (mover === starter && next && next.slice(0, 2) === mv.to) {
+      const target = chess.get(next.slice(2, 4));
+      const attacked = target && target.color !== mover && chess.attackers(next.slice(2, 4), mover).includes(mv.to);
+      if (attacked) aims = PIECE_NAME[target.type];
+    }
+    let tail = '';
+    if (chess.isCheckmate()) tail = '. That is checkmate';
+    else if (chess.inCheck()) tail = aims ? `. It is check, and ${own} ${piece} attacks ${their} ${aims} as well` : ', with check';
+    else if (aims) tail = `. It attacks ${their} ${aims}`;
+
+    let lead;
+    if (i === 0) lead = '';
+    else if (mover === starter) lead = 'Then ';
+    else if (takesBack) lead = '';
+    else if (wasInCheck) lead = `${who === 'I' ? 'I' : 'You'} must get out of check. Say `;
+    else lead = 'Say ';
+    const sentence = `${lead}${what}${tail}.`;
+    out.push(sentence.replace(/^./, (c) => c.toUpperCase()));
+    lastTo = mv.captured ? mv.to : null;
+  }
+  return out;
+}
+
 // ------------------------------------------------------------ judging the player's move
 /**
  * Judge a move the player has made.
@@ -144,7 +271,7 @@ export function judgeMove(fen, uci, before, after, ended = null) {
   const me = chess.turn();
   const best = before[0];
   const bestSan = sanOf(fen, best.move);
-  const result = { grade: 'ok', drop: 0, kind: null, bestUci: best.move, bestSan, refutation: [], better: [], betterWhy: '', text: '', share: null };
+  const result = { grade: 'ok', drop: 0, kind: null, bestUci: best.move, bestSan, refutation: [], refutationEnd: '', better: [], betterEnd: '', betterWhy: '', text: '', share: null };
   const played = playUci(chess, uci);
   if (!played) return result;
   if (chess.isCheckmate()) { result.share = 100; return result; }
@@ -170,20 +297,28 @@ export function judgeMove(fen, uci, before, after, ended = null) {
   const drop = uci === best.move ? 0 : Math.max(0, wpBest - wpNow);
   result.drop = drop;
   const afterFen = chess.fen();
-  const punish = lineOutcome(afterFen, reply.pv, me);          // what the coach's best reply does to the player
-  const missed = lineOutcome(fen, best.pv, me);                // what the player's best move would have done
+  // What each line wins, looking only a few moves ahead: a capture deep in an engine line is not something
+  // to tell a young player their move "loses".
+  const punish = shownLine(afterFen, reply.pv, me);            // what the coach's best reply does to the player
+  const missed = shownLine(fen, best.pv, me);                  // what the player's best move would have done
+  const gap = scoreValue(best) + scoreValue(reply);            // how much better the engine thinks the best move is
+  const got = (played.captured ? PIECE_VALUE[played.captured] : 0)
+    + (played.promotion ? PIECE_VALUE[played.promotion] - 1 : 0) + punish.gain;
+  const spare = missed.gain - got;                             // material the best move wins and this one does not
+  // A loss or a win is only "real" when the engine's own judgement moves by about as much. If it does not,
+  // the material would have gone anyway, or comes straight back.
+  // And it has to be short enough to follow: one swap, or at most three moves.
+  const clear = (line) => line.simple || line.plies <= 3;
+  const loses = punish.gain <= -1 && gap >= 60 * -punish.gain && clear(punish);
+  const couldWin = missed.gain >= 1 && spare >= 1 && gap >= 60 * spare && clear(missed);
 
   // An obvious better move: a quick checkmate, or material that could simply be taken. These are worth
   // stopping for even when the move played does little harm, because spotting them is the habit to build.
   let obvious = false;
   if (uci !== best.move) {
     const stillMating = reply.mate != null && reply.mate < 0;   // the move played forces checkmate anyway
-    const got = (played.captured ? PIECE_VALUE[played.captured] : 0)
-      + (played.promotion ? PIECE_VALUE[played.promotion] - 1 : 0) + punish.gain;
-    const spare = missed.gain - got;                            // material the best move wins and this one does not
-    const gap = scoreValue(best) + scoreValue(reply);           // how much better the engine thinks the best move is
     if (best.mate === 1 || (best.mate === 2 && !(stillMating && -reply.mate <= 3))) obvious = true;
-    else if (!stillMating && missed.plies >= 1 && missed.plies <= 3) {
+    else if (!stillMating && missed.plies >= 1 && couldWin) {
       if (wpNow >= 90) obvious = spare >= 3 && gap >= 200;      // far ahead already: only for a whole piece
       else obvious = gap >= 100 && (spare >= 2 || (spare >= 1 && drop >= 5));
     }
@@ -193,35 +328,56 @@ export function judgeMove(fen, uci, before, after, ended = null) {
   const alreadyLost = wpBest <= 12;
   if (!obvious && (drop < 7 || stillWinning || alreadyLost)) return result;
   result.grade = drop >= 15 ? 'blunder' : drop >= 10 ? 'mistake' : obvious ? 'slip' : 'inaccuracy';
-  result.refutation = reply.pv.slice(0, Math.max(punish.plies, 1));
-  // Show the whole line only when it wins something by the end; otherwise the one move is the point.
-  const winsSomething = missed.mate || missed.gain >= 1 || missed.queened === me;
-  result.better = best.pv.slice(0, winsSomething ? Math.max(missed.plies, 1) : 1);
   const first = new Chess(afterFen);
   const r1 = playUci(first, reply.pv[0]);
+  // The better move: the whole line when it wins something soon, otherwise the one move is the point.
+  const winsSomething = couldWin || missed.mate || missed.queened === me;
+  result.better = winsSomething ? missed.line : best.pv.slice(0, 1);
+  if (missed.mate) result.betterEnd = '';
+  else if (couldWin) result.betterEnd = endWords('you', missed.won, missed.lost);
 
   if (reply.mate != null && reply.mate > 0) {
-    result.kind = 'mated';
-    result.text = reply.mate === 1 ? 'That lets me checkmate you on my next move.' : `That lets me force checkmate in ${reply.mate} moves.`;
+    if (reply.mate <= 3) {
+      result.kind = 'mated';
+      result.text = reply.mate === 1 ? 'That lets me checkmate you on my next move.' : `That lets me force checkmate in ${reply.mate} moves.`;
+      result.refutation = reply.pv.slice(0, reply.mate * 2 - 1);
+    } else {
+      result.kind = 'attack';
+      result.text = 'That gives me a winning attack on your king.';
+      result.refutation = reply.pv.slice(0, 3);
+      result.refutationEnd = 'From here I can force checkmate, whatever you do.';
+    }
   } else if (best.mate != null && best.mate > 0) {
     result.kind = 'missed-mate';
-    result.text = best.mate === 1 ? 'You missed a checkmate in one move.' : `You missed a forced checkmate in ${best.mate} moves.`;
-    result.betterWhy = best.mate === 1 ? 'It is checkmate.' : 'It forces checkmate.';
+    if (best.mate <= 3) {
+      result.text = best.mate === 1 ? 'You missed a checkmate in one move.' : `You missed a forced checkmate in ${best.mate} moves.`;
+      result.better = best.pv.slice(0, best.mate * 2 - 1);
+      result.betterWhy = best.mate === 1 ? 'It is checkmate.' : 'It forces checkmate.';
+    } else {
+      result.text = 'You missed a winning attack on my king.';
+      result.better = best.pv.slice(0, 1);
+      result.betterWhy = 'It starts an attack that ends in checkmate.';
+    }
+    result.betterEnd = '';
   } else if (punish.queened && punish.queened !== me) {
     result.kind = 'hangs';
     result.text = 'That lets me get a pawn through to make a new queen.';
-  } else if (punish.gain <= -1 && !(missed.gain >= 2 && missed.gain > -punish.gain)) {
+    result.refutation = punish.line;
+  } else if (loses && !(couldWin && missed.gain >= 2 && missed.gain > -punish.gain)) {
     result.kind = 'hangs';
+    result.refutation = punish.line;
+    result.refutationEnd = endWords('I', punish.lost, punish.won);
+    if (!couldWin && missed.gain >= 0) result.betterWhy = 'It keeps your pieces safe.';
     const taken = r1?.captured;
-    if (taken && Math.abs(-punish.gain - PIECE_VALUE[taken]) <= 1) {
-      // the simple case: the first capture is the whole story
+    if (taken && punish.simple && Math.abs(-punish.gain - PIECE_VALUE[taken]) <= 1) {
+      // the simple case: the first capture, and any taking back on that square, is the whole story
       result.text = `That move loses your ${PIECE_NAME[taken]}. I can take it on ${r1.to}.`;
     } else {
       const what = describeSwing(punish.lost, punish.won);
       const how = taken ? ` It starts with me taking your ${PIECE_NAME[taken]} on ${r1.to}.` : r1 && first.inCheck() ? ' It starts with a check.' : '';
       result.text = `That move loses ${what}.${how}`;
     }
-  } else if (missed.gain >= 1 || (missed.queened === me)) {
+  } else if (couldWin || missed.queened === me) {
     result.kind = 'missed-win';
     const what = missed.queened === me && missed.gain >= 8 ? 'a new queen' : describeSwing(missed.won, missed.lost);
     result.text = what === 'material' ? 'You missed a chance to win material.' : `You missed a chance to win ${what}.`;
@@ -267,10 +423,15 @@ export function findChance(fen, lines, shareBefore, needed = 10) {
   const rise = now - shareBefore;
   if (rise < needed || shareBefore >= 88) return null;
   const me = new Chess(fen).turn();
-  const out = lineOutcome(fen, best.pv, me);
-  if (best.mate != null && best.mate > 0) return { rise, kind: 'mate', mateIn: best.mate, what: 'checkmate', bestUci: best.move };
+  const out = lineOutcome(fen, best.pv, me, SHORT);   // only what can be won within a few moves counts as concrete
+  if (best.mate != null && best.mate > 0) {
+    return best.mate <= 3 ? { rise, kind: 'mate', mateIn: best.mate, what: 'checkmate', bestUci: best.move }
+      : { rise, kind: 'attack', what: 'a winning attack', bestUci: best.move };
+  }
   if (out.queened === me && out.gain >= 8) return { rise, kind: 'material', what: 'a new queen', bestUci: best.move };
   if (out.gain >= 1) return { rise, kind: 'material', what: describeSwing(out.won, out.lost), bestUci: best.move };
+  // Nothing to take: only worth a word when the move was a good deal worse than it should have been.
+  if (rise < needed + 6) return null;
   return { rise, kind: 'position', what: 'a much better position', bestUci: best.move };
 }
 
@@ -303,8 +464,9 @@ export function slipDue({ ply, sinceSlip, cp }, level, random = Math.random) {
 }
 
 /**
- * Choose a slip: a move that loses about the right amount, and that the player can punish
- * with a capture or a check (so it is findable). Returns a move, or null if there is no suitable one.
+ * Choose a slip: a move that loses about the right amount, and that the player can punish simply, by
+ * winning material within three moves or giving a quick checkmate (so it is findable, and so the coach can
+ * honestly say it has left something). Returns a move, or null if there is no suitable one.
  * @param wide  engine lines for many moves in the position, best first
  */
 export function pickSlip(fen, wide, level, random = Math.random) {
@@ -318,15 +480,19 @@ export function pickSlip(fen, wide, level, random = Math.random) {
     if (loss < lo || loss > hi || l.pv.length < 2) continue;
     const c = new Chess(fen);
     if (!playUci(c, l.pv[0])) continue;
-    const punish = playUci(c, l.pv[1]);
-    if (!punish) continue;
-    if (punish.captured || c.inCheck() || punish.promotion) pool.push(l);
+    const player = c.turn();
+    const out = lineOutcome(c.fen(), l.pv.slice(1), player, SHORT);
+    if (out.gain >= 1 || out.mate) pool.push(l);
   }
   if (!pool.length) return null;
   return pool[Math.floor(random() * pool.length)].move;
 }
 
 // ------------------------------------------------------------ things the coach says
+const QUIET_SLIP_LINES = [
+  'That was not my best move. There is a strong reply, if you can find it.',
+  'Hmm. I think I have let you get the better of this position.',
+];
 const SLIP_LINES = [
   "I've just made a mistake. Can you see how to punish it?",
   "Oops. That move of mine was not good. What can you do about it?",
@@ -335,18 +501,24 @@ const SLIP_LINES = [
 ];
 const FOUND_LINES = ['You found it. Well spotted.', 'Yes. That is the way to punish it.', 'Exactly right.'];
 
-export function slipLine(n) { return SLIP_LINES[n % SLIP_LINES.length]; }
+/** What the coach says when it has left a chance. A chance with nothing to take gets a quieter line. */
+export function slipLine(n, kind = 'material') {
+  const lines = kind === 'position' ? QUIET_SLIP_LINES : SLIP_LINES;
+  return lines[n % lines.length];
+}
 export function foundLine(n) { return FOUND_LINES[n % FOUND_LINES.length]; }
 
 /** What the first hint says about a chance, without giving the move away. */
 export function chanceHint(chance) {
   if (chance.kind === 'mate') return chance.mateIn === 1 ? 'There is a checkmate in one move.' : `There is a forced checkmate in ${chance.mateIn} moves.`;
+  if (chance.kind === 'attack') return 'You can start a winning attack on my king. Look at your checks.';
   if (chance.kind === 'material') return chance.what === 'material' ? 'You can win material.' : `You can win ${chance.what}.`;
   return 'There is a move that makes your position much better.';
 }
 
 /** A nudge after a move has been taken back. */
 export function retryNudge(kind) {
+  if (kind === 'attack') return 'Have another look. Before you move, ask how safe your king is.';
   if (kind === 'mated') return 'Have another look. Before you move, ask what checks I would have.';
   if (kind === 'hangs') return 'Have another look. Before you move, ask what I could take.';
   if (kind === 'missed-mate') return 'Have another look. There is a checkmate here. Start with your checks.';

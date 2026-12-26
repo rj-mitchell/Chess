@@ -474,3 +474,17 @@ button { font: inherit; color: inherit; }
 .recap-title { font-weight: 700; }
 .game-recap ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.25rem; }
 .recap-back { color: var(--good); font-weight: 700; }
+
+/* play the coach: material and opening name */
+.status { display: flex; flex-direction: column; gap: 0.3rem; }
+.material { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.7rem; font-size: 0.92rem; color: var(--ink-soft); min-height: 1.5rem; }
+.mat-label { font-weight: 700; font-size: var(--step--1); letter-spacing: 0.06em; text-transform: uppercase; }
+.mat-side { display: inline-flex; align-items: center; gap: 0.15rem; font-weight: 700; color: var(--ink); }
+.mat-piece { display: inline-flex; width: 1.35rem; height: 1.35rem; margin-left: -0.15rem; }
+.mat-piece:first-of-type { margin-left: 0.1rem; }
+.mat-piece svg { width: 100%; height: 100%; }
+.mat-net { font-weight: 700; }
+.material[data-side="me"] .mat-net { color: var(--good); }
+.material[data-side="coach"] .mat-net { color: var(--bad); }
+.opening { font-size: 0.92rem; color: var(--ink-soft); }
+.opening[hidden] { display: none; }

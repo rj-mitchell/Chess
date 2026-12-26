@@ -5,8 +5,9 @@ import { Chess } from 'chess.js';
 import { Engine } from '../engine.mjs';
 import {
   LEVELS, JUDGE_DEPTH, WIDE_DEPTH, winPercent, advantageWords, describeSwing, lineOutcome, judgeMove, findChance,
-  pickReply, slipDue, pickSlip, chanceHint, seeded, playUci,
+  pickReply, slipDue, pickSlip, chanceHint, seeded, playUci, tellLine, shownLine, imbalance, materialWords, slipLine,
 } from '../../js/coach.js';
+import { readFileSync } from 'node:fs';
 import { blank } from '../../js/store.js';
 
 const engine = new Engine({ flavor: 'lite-single', hashMb: 16 });
@@ -135,6 +136,74 @@ test('judging: an obvious better move is flagged even when the move played does 
   assert.notEqual((await judge(fenAfter('e4', 'd5', 'exd5'), 'Nf6')).grade, 'slip');
 });
 
+test('a line is put into words, one sentence a move', () => {
+  // the player is White and has just left a bishop on a6
+  const hung = fenAfter('e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'Ba6');
+  assert.deepEqual(tellLine(hung, ['b7a6'], 'w'), ['I take your bishop on a6 with my pawn.']);
+  // a swap: take, take back
+  const swap = fenAfter('e4', 'd5');
+  assert.deepEqual(tellLine(swap, ['e4d5', 'd8d5'], 'w'), ['You take my pawn on d5 with your pawn.', 'I take back with my queen.']);
+  // a knight fork: check, the king steps away, the rook goes
+  const fork = 'r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1';
+  assert.deepEqual(tellLine(fork, ['b5c7', 'e8d7', 'c7a8'], 'w'), [
+    'You move your knight to c7. It is check, and your knight attacks my rook as well.',
+    'I must get out of check. Say I move my king to d7.',
+    'Then you take my rook on a8 with your knight.',
+  ]);
+  // checkmate is named
+  assert.deepEqual(tellLine('6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1', ['a1a8'], 'w'), ['You move your rook to a8. That is checkmate.']);
+});
+
+test('a shown line stops when the point is made', () => {
+  // The coach takes a knight, and the engine line then drifts into a queen swap: only the capture is shown.
+  const fen = fenAfter('e4', 'c5', 'Nf3', 'd6', 'd4', 'cxd4', 'Nxd4', 'Nf6', 'Nc3', 'a6', 'Be2', 'e5', 'Nb3', 'Be7', 'O-O', 'O-O', 'Be3', 'Be6', 'Nc5');
+  const shown = shownLine(fen, ['d6c5', 'd1d8', 'f8d8', 'a2a3'], 'w');
+  assert.deepEqual(shown.line, ['d6c5']);
+  assert.equal(shown.gain, -3);
+  assert.equal(shown.simple, true);
+  // A capture that only turns up five moves into a line is not counted at all.
+  const late = shownLine(fenAfter('e4', 'e5'), ['g1f3', 'b8c6', 'f1c4', 'f8c5', 'c2c3', 'g8f6', 'd2d4', 'e5d4'], 'w');
+  assert.equal(late.gain, 0);
+  assert.equal(late.plies, 0);
+});
+
+test('judging: nothing is called a loss unless it is lost within a few moves', async () => {
+  // Retreating the knight to g1 is poor, but no piece falls: the coach must not claim that one does.
+  const fen = fenAfter('e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5');
+  const back = await judge(fen, 'Ng1');
+  assert.notEqual(back.kind, 'hangs', back.text);
+  assert.equal(back.better.length, 1, 'a quiet better move is shown as one move, not a long line');
+  // A real hang is still explained, with a line no longer than the capture itself
+  const hang = await judge(fen, 'Ba6');
+  assert.equal(hang.kind, 'hangs');
+  assert.equal(hang.refutation.length, 1);
+  assert.equal(hang.refutationEnd, 'So I win a bishop.');
+  assert.equal(hang.betterWhy, 'It keeps your pieces safe.');
+});
+
+test('material: who has the extra pieces', () => {
+  const start = new Chess();
+  assert.deepEqual(imbalance(start, 'w'), { mine: [], theirs: [], points: 0 });
+  assert.equal(materialWords(imbalance(start, 'w')), 'Material is level');
+  const c = new Chess(fenAfter('e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Nf6', 'Bxf7+', 'Kxf7'));
+  assert.deepEqual(imbalance(c, 'w'), { mine: ['p'], theirs: ['b'], points: -2 });
+  assert.equal(materialWords(imbalance(c, 'w')), 'I am 2 points ahead in material');
+  assert.equal(materialWords(imbalance(c, 'b')), 'You are 2 points ahead in material');
+  assert.equal(materialWords({ mine: ['b'], theirs: ['n'], points: 0 }), 'Material is level, with different pieces');
+});
+
+test('openings: positions are named, with British spelling', () => {
+  const book = JSON.parse(readFileSync(new URL('../../data/openings.json', import.meta.url), 'utf8'));
+  const key = (...sans) => fenAfter(...sans).split(' ').slice(0, 2).join(' ');
+  assert.equal(book[key('e4', 'e5', 'Nf3', 'Nc6', 'Bc4')], 'Italian Game');
+  assert.equal(book[key('e4', 'c5')], 'Sicilian Defence');
+  assert.equal(book[key('d4', 'd5', 'c4')], "Queen's Gambit");
+  // reached by another move order, it is still the same opening
+  assert.equal(book[key('Nf3', 'Nc6', 'e4', 'e5', 'Bc4')], 'Italian Game');
+  assert.ok(Object.keys(book).length > 3000);
+  assert.ok(!Object.values(book).some((n) => /Defense|Center\b/.test(n)), 'no American spellings left');
+});
+
 test('the coach notices when it has left something to win', async () => {
   const freeQueen = fenAfter('e4', 'e5', 'Nf3', 'Qh4');
   const lines = await look(freeQueen);
@@ -146,6 +215,8 @@ test('the coach notices when it has left something to win', async () => {
   assert.equal(findChance(freeQueen, lines, 95), null, 'not announced when the player was winning anyway');
   const quiet = fenAfter('e4', 'e5', 'Nf3', 'Nc6');
   assert.equal(findChance(quiet, await look(quiet), 52), null, 'nothing to announce in a normal position');
+  // a chance with nothing to take gets a quieter line than "I've just made a mistake"
+  assert.notEqual(slipLine(0, 'position'), slipLine(0, 'material'));
   assert.equal(chanceHint({ kind: 'mate', mateIn: 1 }), 'There is a checkmate in one move.');
 });
 

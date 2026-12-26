@@ -238,14 +238,17 @@ try {
 
   await putGame(italian);
   ok(await moveCount() === 6, 'a saved game comes back where it stopped');
+  await page.waitForFunction(() => document.querySelector('.opening')?.textContent.includes('Italian Game'), null, { timeout: 15000 });
+  ok((await page.locator('.opening').innerText()).startsWith('Opening: Italian Game'), 'the opening is named');
+  ok(await page.locator('.material').getAttribute('aria-label') === 'Material is level' && (await page.locator('.material').innerText()).toLowerCase().includes('level'), 'the material count starts level');
   await playMove({ from: 'c4', to: 'a6' }, PB);
   await page.waitForSelector('.coach-say.warn', { timeout: 40000 });
   ok((await coachText()).includes('That move loses your bishop. I can take it on a6.'), 'a blunder is caught before the coach replies, and explained');
   ok((await page.locator('.game-moves li').last().innerText()).includes('Ba6??') && await moveCount() === 7, 'the coach waits instead of taking the piece');
   ok((await page.locator('.advantage').innerText()).toLowerCase().includes('i am'), 'the bar swings to the coach');
   await page.getByRole('button', { name: 'Show me why' }).click();
-  await page.waitForFunction(() => document.querySelector('.coach-text')?.textContent.includes('That is what I would play'), null, { timeout: 30000 });
-  ok(/4\.\.\.[bN]xa6/.test(await coachText()), 'Show me why plays the punishing line and writes it out');
+  await page.waitForFunction(() => document.querySelector('.coach-text')?.textContent.includes('take your move back'), null, { timeout: 30000 });
+  ok(/I take your bishop on a6 with my (pawn|knight)\./.test(await coachText()) && (await coachText()).includes('So I win a bishop.'), 'Show me why plays the punishing line and says in words what happens');
   await page.getByRole('button', { name: 'Show a better move' }).click();
   await page.waitForFunction(() => document.querySelector('.coach-text')?.textContent.includes('A better move was'), null, { timeout: 30000 });
   ok(/A better move was 4\.[A-Za-z0-9+-]+\./.test(await coachText()) && await moveCount() === 7, 'Show a better move plays a stronger move and names it, without changing the game');
@@ -282,6 +285,7 @@ try {
   await page.getByRole('button', { name: 'Play on' }).click();
   await page.waitForFunction(() => document.querySelectorAll('.game-moves li').length === 8, null, { timeout: 40000 });
   ok(/[bN]xa6/.test(await page.locator('.game-moves li').last().innerText()), 'Play on lets the mistake stand, and the coach punishes it');
+  ok(await page.locator('.material').getAttribute('aria-label') === 'I am 3 points ahead in material' && await page.locator('.material .mat-piece').count() === 1, 'the material count shows the piece the coach has won');
 
   await putGame({ ...italian, debug: { slip: true } });
   await playMove({ from: 'e1', to: 'g1' }, PB);
