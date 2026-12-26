@@ -2,6 +2,7 @@
 import { homeView, trackView, practiceMenuView, progressView } from './views.js';
 import { lessonView } from './lesson.js';
 import { practiceView, reviewView } from './puzzle.js';
+import { playView } from './play.js';
 import { ensureSprite } from './board.js';
 import { h } from './util.js';
 
@@ -15,6 +16,7 @@ function route(hash) {
   if (name === 'practice') return (root) => practiceMenuView(root);
   if (name === 'review') return (root) => reviewView(root);
   if (name === 'progress') return (root) => progressView(root);
+  if (name === 'play') return (root) => playView(root);
   if (name.startsWith('track-')) return (root) => trackView(root, name.slice(6));
   if (name.startsWith('lesson-')) return (root) => lessonView(root, name.slice(7));
   if (name.startsWith('practice-')) return (root) => practiceView(root, name.slice(9));

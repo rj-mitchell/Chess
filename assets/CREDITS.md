@@ -8,3 +8,8 @@
   (`js/vendor/chess.js`).
 - **Practice puzzles**: the [Lichess puzzle database](https://database.lichess.org/#puzzles),
   released into the public domain (CC0). Every puzzle comes from a real game.
+- **Chess engine**: [Stockfish](https://stockfishchess.org/) 19, in the small single-threaded WebAssembly build
+  from [Stockfish.js](https://github.com/nmrugg/stockfish.js) by Nathan Rugg and Chess.com
+  (`js/vendor/stockfish/`). Licensed under the GNU General Public License version 3; the licence text is in
+  `js/vendor/stockfish/COPYING.txt` and the source code is at the links above. The app runs it as a separate
+  background program and talks to it in the standard UCI text protocol. It is used unmodified.

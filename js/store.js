@@ -34,7 +34,8 @@ export function nextReview(card, solved, now = today()) {
 }
 
 export function blank() {
-  return { v: 1, lessons: {}, rating: START_RATING, played: 0, themes: {}, review: [], days: {}, warmup: null };
+  return { v: 1, lessons: {}, rating: START_RATING, played: 0, themes: {}, review: [], days: {}, warmup: null,
+    game: null, coach: { played: 0, won: 0, drawn: 0, lost: 0, colour: 'w', level: 'steady' } };
 }
 
 // ------------------------------------------------------------ storage
@@ -128,6 +129,22 @@ export const store = {
 
   warmupDone() { return state.warmup?.date === today() && state.warmup.solved; },
   setWarmup(solved) { state.warmup = { date: today(), solved }; save(); },
+
+  // games against the coach
+  get game() { return state.game; },
+  saveGame(game) { state.game = game; save(); },
+  clearGame() { state.game = null; save(); },
+  coachPrefs(colour, level) { state.coach = { ...blank().coach, ...state.coach, colour, level }; save(); },
+  /** result: 'won', 'drawn' or 'lost' (from the player's side). */
+  finishGame(result) {
+    const c = { ...blank().coach, ...state.coach };
+    c.played++;
+    c[result]++;
+    state.coach = c;
+    state.game = null;
+    markDay();
+    save();
+  },
 
   streak() { return streakLength(state.days); },
   trainedToday() { return !!state.days[today()]; },

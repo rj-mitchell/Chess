@@ -8,7 +8,8 @@
     "serve": "node tools/serve.mjs",
     "index": "node tools/build-index.mjs",
     "validate": "node tools/validate.mjs",
-    "test": "node --test tools/test/*.test.mjs"
+    "test": "node --test tools/test/*.test.mjs",
+    "spar": "node tools/sparring.mjs"
   },
   "devDependencies": {
     "chess.js": "1.4.0",

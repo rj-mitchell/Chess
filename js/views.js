@@ -6,7 +6,7 @@ import { h, append, loadJson, plural } from './util.js';
 
 const TRACK_PIECE = { tactics: 'wn', endgames: 'wk', strategy: 'wb', openings: 'wp' };
 
-function masthead(current) {
+export function masthead(current) {
   const due = store.dueReviews().length;
   const link = (hash, label, extra) => h('a', { href: `#${hash}`, 'aria-current': current === hash ? 'page' : null }, label, extra);
   return h('header.masthead',
@@ -14,6 +14,7 @@ function masthead(current) {
     h('nav', { 'aria-label': 'Main' },
       link('home', 'Lessons'),
       link('practice', 'Puzzles', due ? h('span.badge', { 'aria-label': `${due} to review` }, String(due)) : null),
+      link('play', 'Play'),
       link('progress', 'Progress')));
 }
 
@@ -81,8 +82,9 @@ export async function homeView(root) {
       }))),
     h('section.extras', { 'aria-label': 'Extra practice' },
       h('h2.section-title', 'Extra practice'),
-      h('p.section-lede', 'Finished a lesson? Puzzles from real games help the idea stick.'),
+      h('p.section-lede', 'Finished a lesson? Puzzles from real games help the idea stick, and a game against the coach lets you try it out.'),
       h('div.extras-grid',
+        h('a.extra', { href: '#play' }, h('span.extra-title', store.game ? 'Carry on your game' : 'Play the coach'), h('span.extra-blurb', 'A full game. The coach warns you when you slip and lets you take the move back.')),
         h('a.extra', { href: '#practice' }, h('span.extra-title', 'Puzzles'), h('span.extra-blurb', "Today's puzzle, and thousands more sorted by idea.")),
         h('a.extra', { href: '#review' }, h('span.extra-title', due ? `Review: ${plural(due, 'puzzle')} due` : 'Review'), h('span.extra-blurb', due ? 'Puzzles you missed are back for another go.' : 'Puzzles you miss come back here a day later.')))),
     footer(),
@@ -91,7 +93,7 @@ export async function homeView(root) {
 
 function footer() {
   return h('footer.foot',
-    h('p', 'Puzzles come from the ', h('a', { href: 'https://database.lichess.org/#puzzles', target: '_blank', rel: 'noopener' }, 'Lichess puzzle database'), ' (public domain). Chess pieces by Colin M.L. Burnett, CC BY-SA 3.0. Your progress is saved in this browser only.'));
+    h('p', 'Puzzles come from the ', h('a', { href: 'https://database.lichess.org/#puzzles', target: '_blank', rel: 'noopener' }, 'Lichess puzzle database'), ' (public domain). Chess pieces by Colin M.L. Burnett, CC BY-SA 3.0. The coach uses the Stockfish engine (GPL). Your progress is saved in this browser only.'));
 }
 
 export async function trackView(root, key) {
@@ -174,7 +176,8 @@ export async function progressView(root) {
       h('div.stat', h('span.stat-num', `${tracks.reduce((n, t) => n + trackProgress(t).done, 0)}/${tracks.reduce((n, t) => n + t.lessons.length, 0)}`), h('span.stat-label', 'lessons done')),
       h('div.stat', h('span.stat-num', String(s.rating)), h('span.stat-label', s.played ? `puzzle rating (started at ${START_RATING})` : 'puzzle rating')),
       h('div.stat', h('span.stat-num', String(solved)), h('span.stat-label', `puzzles solved of ${tried} tried`))),
-    h('p.streak-line', `${plural(store.streak(), 'day')} in a row.`),
+    h('p.streak-line', `${plural(store.streak(), 'day')} in a row.`,
+      s.coach?.played ? ` Games against the coach: ${s.coach.played} played, ${s.coach.won} won, ${s.coach.drawn} drawn.` : ''),
     h('section',
       h('h2.section-title', 'Lessons'),
       h('div.track-rows', tracks.map((t) => {

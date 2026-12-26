@@ -1,0 +1,489 @@
+// Play the coach: a full game against the engine, set up for learning rather than winning.
+// The coach warns about weak moves and offers a take-back, shows who is ahead, and owns up to its own slips.
+import { Chess } from './vendor/chess.js';
+import { Board, pieceSvg } from './board.js';
+import { legalDests, showPosition } from './exercise.js';
+import { Engine } from './engine.js';
+import {
+  LEVELS, JUDGE_DEPTH, WIDE_DEPTH, winPercent, advantageWords, judgeMove, findChance, pickReply, slipDue, pickSlip,
+  slipLine, foundLine, chanceHint, retryNudge, playUci, seeded,
+} from './coach.js';
+import { masthead } from './views.js';
+import { store } from './store.js';
+import { h, append, sleep, plural } from './util.js';
+
+const OTHER = { w: 'b', b: 'w' };
+
+let leave = null;   // tidies up whichever screen is showing
+
+export async function playView(root) {
+  show(root);
+  return () => { leave?.(); leave = null; };
+}
+
+/** Show the game in progress, or the set-up screen if there is none. */
+function show(root) {
+  leave?.();
+  leave = store.game ? gameScreen(root, store.game) : setupScreen(root);
+}
+
+// ------------------------------------------------------------ choosing a game
+function setupScreen(root) {
+  const prefs = store.state.coach;
+  let colour = prefs.colour || 'w';
+  let level = LEVELS[prefs.level] ? prefs.level : 'steady';
+  root.innerHTML = '';
+  root.className = 'view play-setup';
+
+  const group = (legend, name, options, current, onPick) => h('fieldset.choices',
+    h('legend', legend),
+    h(`div.choice-row${options.some((o) => o.blurb) ? '.stack' : ''}`, options.map((o) => h('label.choice',
+      h('input', { type: 'radio', name, value: o.value, checked: o.value === current, onchange: () => onPick(o.value) }),
+      h('span.choice-body', h('span.choice-name', o.name), o.blurb ? h('span.choice-blurb', o.blurb) : null)))));
+
+  const c = store.state.coach;
+  append(root,
+    masthead('play'),
+    h('header.page-head',
+      h('h1', 'Play the coach'),
+      h('p.lede', 'A full game against a coach that wants you to learn. It warns you when you slip and lets you take the move back. It also owns up when it makes a mistake of its own.')),
+    h('form.setup', { onsubmit: (e) => { e.preventDefault(); begin(); } },
+      group('You play', 'colour', [
+        { value: 'w', name: 'White' }, { value: 'b', name: 'Black' }, { value: 'r', name: 'Surprise me' },
+      ], colour, (v) => { colour = v; }),
+      group('Coach strength', 'level', Object.values(LEVELS).map((l) => ({ value: l.key, name: l.name, blurb: l.blurb })), level, (v) => { level = v; }),
+      h('div.setup-go', h('button.btn.primary', { type: 'submit' }, 'Start game')),
+      c.played ? h('p.meta', `Games so far: ${c.played} played, ${c.won} won, ${c.drawn} drawn, ${c.lost} lost.`) : null),
+    h('footer.foot', h('p', 'The coach uses the ', h('a', { href: 'https://stockfishchess.org/', target: '_blank', rel: 'noopener' }, 'Stockfish'), ' chess engine, which runs on your device. It needs a short download the first time.')),
+  );
+
+  function begin() {
+    store.coachPrefs(colour, level);
+    const side = colour === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : colour;
+    store.saveGame(newGame(side, level));
+    show(root);
+  }
+  return null;
+}
+
+export function newGame(colour, level, seed = Math.floor(Math.random() * 2 ** 31)) {
+  return {
+    v: 1, colour, level, seed, sans: [], flags: {}, notes: [], sinceSlip: 99, slips: 0,
+    counts: { warned: 0, takenBack: 0, playedOn: 0, chances: 0, chancesTaken: 0, hints: 0 },
+  };
+}
+
+// ------------------------------------------------------------ the game
+function gameScreen(root, saved) {
+  root.innerHTML = '';
+  root.className = 'view play coach-game';
+  const level = LEVELS[saved.level] || LEVELS.steady;
+  const boardEl = h('div');
+  const barFill = h('div.evalbar-fill');
+  const bar = h(`div.evalbar.me-${saved.colour}`, { role: 'img', 'aria-label': 'Level game' }, barFill, h('span.evalbar-mid', { 'aria-hidden': 'true' }));
+  const advantage = h('p.advantage', 'Level game');
+  const sayEl = h('div.coach-text');
+  const bubble = h('div.coach-say', { role: 'status' }, h('span.coach-face', { html: pieceSvg('wn'), 'aria-hidden': 'true' }), sayEl);
+  const moveList = h('ol.movelist.game-moves', { 'aria-label': 'Moves so far' });
+  const actions = h('div.panel-actions');
+  append(root,
+    h('header.play-head',
+      h('a.back', { href: '#home' }, h('span.back-arrow', { 'aria-hidden': 'true' }, '←'), 'Home'),
+      h('div.play-title', 'Play the coach'),
+      h('div.chip', level.name)),
+    h('div.play-board', h('div.board-row', bar, h('div.board-holder', boardEl))),
+    h('section.play-panel', h('div.panel-body', advantage, bubble, moveList), actions));
+
+  const board = new Board(boardEl);
+  board.setOrientation(saved.colour);
+  const game = new CoachGame({ root, board, saved, level, ui: { bar, barFill, advantage, sayEl, bubble, moveList, actions } });
+  game.start();
+  return () => game.destroy();
+}
+
+class CoachGame {
+  constructor({ root, board, saved, level, ui }) {
+    this.root = root;
+    this.board = board;
+    this.g = saved;
+    this.level = level;
+    this.ui = ui;
+    this.me = saved.colour;
+    this.chess = new Chess();
+    for (const san of saved.sans) this.chess.move(san);
+    this.engine = null;
+    this.cache = new Map();        // fen -> promise of engine lines
+    this.seq = 0;                  // bumped whenever the position changes, to drop stale work
+    this.dead = false;
+    this.chance = null;            // { fen, chance, hint } while the coach has left something to win
+    this.retry = null;             // verdict of the move just taken back
+    this.hintLevel = 0;
+    this.share = 50;
+    board.onMove = (from, to, promotion) => this.guard(() => this.played(from + to + (promotion || '')));
+  }
+
+  destroy() {
+    this.dead = true;
+    this.seq++;
+    this.engine?.quit();
+  }
+
+  // ---------------------------------------------------------- helpers
+  get myTurn() { return this.chess.turn() === this.me; }
+  get ply() { return this.g.sans.length; }
+  rng(salt = 0) { return seeded(this.g.seed + this.ply * 7919 + salt * 104729); }
+  save() { store.saveGame(this.g); }
+
+  async guard(fn) {
+    try { await fn(); } catch (err) {
+      if (this.dead) return;
+      console.error(err);
+      this.board.setMovable(null);
+      this.speak(['The coach could not start on this device, so this game cannot go on. The lessons and puzzles still work.'], 'bad');
+      this.setActions([{ label: 'Back to the lessons', href: '#home', primary: true }]);
+    }
+  }
+
+  analyse(fen) {
+    if (!this.cache.has(fen)) {
+      this.engine ||= new Engine();
+      const p = this.engine.analyse(fen, { depth: JUDGE_DEPTH, multipv: 4, movetime: 3500 });
+      p.catch(() => this.cache.delete(fen));
+      this.cache.set(fen, p);
+    }
+    return this.cache.get(fen);
+  }
+
+  speak(paragraphs, tone = '') {
+    const { sayEl, bubble } = this.ui;
+    bubble.className = `coach-say ${tone}`.trim();
+    sayEl.innerHTML = '';
+    append(sayEl, paragraphs.filter(Boolean).map((t) => (typeof t === 'string' ? h('p', t) : t)));
+  }
+
+  thinking(text = 'Thinking') {
+    this.speak([h('p.thinking', text, h('span.dots', { 'aria-hidden': 'true' }, h('i'), h('i'), h('i')))]);
+  }
+
+  setActions(list) {
+    const { actions } = this.ui;
+    actions.innerHTML = '';
+    append(actions, list.filter(Boolean).map((a) => (a.href
+      ? h(`a.btn${a.primary ? '.primary' : ''}`, { href: a.href }, a.label)
+      : h(`button.btn${a.primary ? '.primary' : a.plain ? '' : '.quiet'}`, { type: 'button', disabled: !!a.disabled, onclick: () => this.guard(a.run) }, a.label))));
+  }
+
+  setShare(share) {
+    this.share = Math.max(0, Math.min(100, share));
+    const words = advantageWords(this.share);
+    this.ui.barFill.style.height = `${Math.max(3, Math.min(97, this.share))}%`;
+    this.ui.bar.setAttribute('aria-label', words);
+    this.ui.advantage.textContent = words;
+    this.ui.advantage.dataset.side = this.share >= 56 ? 'me' : this.share <= 44 ? 'coach' : 'level';
+  }
+
+  draw({ animate = true } = {}) {
+    const last = this.chess.history({ verbose: true }).at(-1);
+    showPosition(this.board, this.chess, { animate, lastMove: last });
+    this.board.clearAnnotations();
+    const { moveList } = this.ui;
+    moveList.innerHTML = '';
+    this.g.sans.forEach((san, i) => {
+      const flag = this.g.flags[i];
+      moveList.append(h(`li${i === this.g.sans.length - 1 ? '.on' : ''}`,
+        i % 2 === 0 ? h('span.num', `${i / 2 + 1}.`) : null, san + (flag === 'blunder' ? '??' : flag === 'mistake' ? '?' : '')));
+    });
+    moveList.scrollTop = moveList.scrollHeight;
+  }
+
+  /** How the game ended, or null. */
+  ended() {
+    const c = this.chess;
+    if (c.isCheckmate()) return { type: 'mate', winner: OTHER[c.turn()] };
+    if (c.isStalemate()) return { type: 'stalemate' };
+    if (c.isInsufficientMaterial()) return { type: 'material' };
+    if (c.isThreefoldRepetition()) return { type: 'repetition' };
+    if (c.isDraw()) return { type: 'fifty' };
+    return null;
+  }
+
+  // ---------------------------------------------------------- flow
+  start() {
+    this.draw({ animate: false });
+    this.setShare(50);
+    this.guard(async () => {
+      if (this.ended()) { this.finish(); return; }
+      if (this.myTurn) {
+        this.yourTurn([this.ply ? 'Here is your game. It is your move.' : 'You are White, so you start. I will tell you if you slip.']);
+        const seq = this.seq;
+        const lines = await this.analyse(this.chess.fen());
+        if (seq === this.seq && !this.dead) this.setShare(winPercent(lines[0]));
+      } else {
+        this.thinking(this.ply ? 'Thinking' : 'You are Black, so I start. Thinking');
+        this.setActions([]);
+        const lines = await this.analyse(this.chess.fen());
+        if (this.dead) return;
+        this.setShare(100 - winPercent(lines[0]));
+        await this.coachMove(lines, {});
+      }
+    });
+  }
+
+  yourTurn(text, tone = '') {
+    if (text) this.speak(text, tone);
+    this.hintLevel = 0;
+    this.board.setMovable(legalDests(this.chess));
+    const canUndo = this.ply >= 2;
+    this.setActions([
+      { label: 'Take back', run: () => this.undoLast(), disabled: !canUndo },
+      { label: 'Hint', run: () => this.hint() },
+      { label: 'New game', run: () => this.askNewGame() },
+    ]);
+  }
+
+  async played(uci) {
+    const fenBefore = this.chess.fen();
+    const mv = playUci(this.chess, uci);
+    if (!mv) { this.draw(); return; }
+    const seq = ++this.seq;
+    this.board.setMovable(null);
+    this.g.sans.push(mv.san);
+    this.draw();
+    this.save();
+    this.setActions([]);
+    const over = this.ended();
+    if (over?.type === 'mate') { this.finish(); return; }
+    this.thinking();
+    const before = await this.analyse(fenBefore);
+    const after = over ? [] : await this.analyse(this.chess.fen());
+    if (seq !== this.seq || this.dead) return;
+    const verdict = judgeMove(fenBefore, uci, before, after, over?.type || null);
+    if (verdict.share != null) this.setShare(verdict.share);
+
+    const chance = this.chance?.fen === fenBefore ? this.chance.chance : null;
+    let note = null;
+    if (chance && verdict.drop < 7) { this.g.counts.chancesTaken++; note = foundLine(this.g.counts.chancesTaken); }
+    else if (verdict.grade === 'inaccuracy') note = verdict.text;
+
+    // A warned move may be taken back, so a chance on the board stays open until the move stands.
+    if (verdict.grade === 'mistake' || verdict.grade === 'blunder') { this.warn(verdict, fenBefore, after, over); return; }
+    this.chance = null;
+    this.retry = null;
+    if (over) { this.finish(); return; }
+    await this.coachMove(after, { note });
+  }
+
+  warn(verdict, fenBefore, after, over) {
+    const i = this.ply - 1;
+    this.g.flags[i] = verdict.grade;
+    this.g.counts.warned++;
+    const label = `${Math.floor(i / 2) + 1}${i % 2 ? '...' : '.'}${this.g.sans[i]}`;
+    (this.g.notes ||= []).push({ move: label, text: verdict.text, back: false });
+    this.save();
+    this.draw();
+    const showsRefutation = verdict.kind === 'hangs' || verdict.kind === 'mated';
+    const canShow = verdict.kind !== 'draw' && (showsRefutation ? verdict.refutation.length : verdict.better.length) > 0;
+    const offer = (shown) => {
+      this.setActions([
+        { label: 'Take it back', primary: true, run: () => this.takeBack(verdict, fenBefore) },
+        canShow && !shown ? { label: showsRefutation ? 'Show me why' : 'Show me', plain: true, run: async () => {
+          this.setActions([]);
+          this.speak(['Watch the board.']);
+          const seq = this.seq;
+          const text = showsRefutation
+            ? await this.playLine(this.chess.fen(), verdict.refutation, this.ply)
+            : await this.playLine(fenBefore, verdict.better, this.ply - 1);
+          if (seq !== this.seq || this.dead) return;
+          this.draw();
+          this.speak([showsRefutation ? `That is what I would play: ${text}.` : `This was the move: ${text}.`, 'Do you want to take your move back?'], 'warn');
+          offer(true);
+        } } : null,
+        { label: over ? 'Accept the draw' : 'Play on', plain: true, run: async () => {
+          this.g.counts.playedOn++;
+          this.chance = null;
+          this.retry = null;
+          this.save();
+          if (over) { this.finish(); return; }
+          await this.coachMove(after, { strict: true });
+        } },
+      ]);
+    };
+    const head = verdict.kind === 'missed-win' || verdict.kind === 'missed-mate' || verdict.kind === 'draw' ? 'Wait.'
+      : verdict.grade === 'blunder' ? 'Wait. That is a serious mistake.' : 'Wait. That is a mistake.';
+    this.speak([h('p.coach-head', head), verdict.text, 'Do you want to take it back?'], 'warn');
+    offer(false);
+  }
+
+  takeBack(verdict, fenBefore) {
+    this.seq++;
+    delete this.g.flags[this.ply - 1];
+    this.chess.undo();
+    this.g.sans.pop();
+    this.g.counts.takenBack++;
+    if (this.g.notes?.length) this.g.notes.at(-1).back = true;
+    this.retry = verdict;
+    this.save();
+    this.draw();
+    this.guard(async () => {
+      const lines = await this.analyse(fenBefore);
+      if (this.chess.fen() === fenBefore && !this.dead) this.setShare(winPercent(lines[0]));
+    });
+    this.yourTurn([retryNudge(verdict.kind)]);
+  }
+
+  /** Undo the player's last move and the coach's reply to it. */
+  undoLast() {
+    if (!this.myTurn || this.ply < 2) return;
+    this.seq++;
+    for (let i = 0; i < 2; i++) { delete this.g.flags[this.ply - 1]; this.chess.undo(); this.g.sans.pop(); }
+    this.chance = null;
+    this.retry = null;
+    this.save();
+    this.draw();
+    const fen = this.chess.fen();
+    this.guard(async () => {
+      const lines = await this.analyse(fen);
+      if (this.chess.fen() === fen && !this.dead) this.setShare(winPercent(lines[0]));
+    });
+    this.yourTurn(['Back one move. Try something else.']);
+  }
+
+  async coachMove(lines, { strict = false, note = null }) {
+    const seq = this.seq;
+    const fen = this.chess.fen();
+    const started = Date.now();
+    this.thinking();
+    this.setActions([]);
+    this.board.setMovable(null);
+    let move = null, slipped = false;
+    const forced = this.g.debug?.slip;
+    if (!strict && (forced || slipDue({ ply: this.ply, sinceSlip: this.g.sinceSlip, cp: lines[0].cp }, this.level, this.rng(1)))) {
+      this.engine ||= new Engine();
+      const wide = await this.engine.analyse(fen, { depth: WIDE_DEPTH, multipv: 30, movetime: 3500 });
+      if (seq !== this.seq || this.dead) return;
+      move = pickSlip(fen, wide, forced ? { loss: [150, 900] } : this.level, this.rng(2));
+      slipped = !!move;
+      if (forced && slipped) delete this.g.debug;
+    }
+    move ||= pickReply(lines, this.level, { ply: this.ply, random: this.rng(3), strict });
+    await sleep(Math.max(0, 600 - (Date.now() - started)));
+    if (seq !== this.seq || this.dead) return;
+    const mv = playUci(this.chess, move) || playUci(this.chess, lines[0].move);
+    this.g.sans.push(mv.san);
+    this.g.sinceSlip = slipped ? 0 : this.g.sinceSlip + 1;
+    if (slipped) this.g.slips++;
+    this.save();
+    this.draw();
+    const mine = ++this.seq;
+    if (this.ended()) { this.finish(); return; }
+    this.yourTurn(note ? [note, 'Your move.'] : ['Your move.']);
+
+    // Now look at the new position: update the bar, and say so if there is something to win.
+    const shareBefore = 100 - winPercent(lines[0]);
+    const now = await this.analyse(this.chess.fen());
+    if (mine !== this.seq || this.dead) return;
+    this.setShare(winPercent(now[0]));
+    const chance = findChance(this.chess.fen(), now, shareBefore, move === lines[0].move ? 18 : 10);
+    if (!chance) return;
+    this.chance = { fen: this.chess.fen(), chance };
+    this.g.counts.chances++;
+    this.save();
+    this.speak([note, slipLine(this.g.counts.chances - 1)], 'chance');
+  }
+
+  async hint() {
+    if (!this.myTurn) return;
+    const fen = this.chess.fen();
+    const lines = await this.analyse(fen);
+    if (this.chess.fen() !== fen || this.dead) return;
+    const best = lines[0].move;
+    const chance = this.chance?.fen === fen ? this.chance.chance : null;
+    this.hintLevel++;
+    if (this.hintLevel === 1) { this.g.counts.hints++; this.save(); }
+    const step = chance ? this.hintLevel : this.hintLevel + 1;
+    if (step === 1) { this.speak([chanceHint(chance), 'Tap Hint again if you want more help.'], 'chance'); return; }
+    if (step === 2) {
+      this.board.setMarks([`${best.slice(0, 2)}:green`]);
+      this.speak(['This piece makes the best move.']);
+      return;
+    }
+    this.board.setMarks([]);
+    this.board.setArrows([`${best.slice(0, 4)}:green`]);
+    this.speak(['Follow the arrow. Can you see why it is the best move?']);
+  }
+
+  /** Play a line on the board with arrows, then hand back its moves as text. Does not change the game. */
+  async playLine(fen, ucis, firstPly) {
+    const seq = this.seq;
+    const c = new Chess(fen);
+    const parts = [];
+    this.board.setPosition(fen);
+    this.board.setLastMove(null);
+    this.board.clearAnnotations();
+    await sleep(500);
+    for (let i = 0; i < ucis.length; i++) {
+      if (seq !== this.seq || this.dead) return '';
+      const colour = c.turn();
+      this.board.setArrows([`${ucis[i].slice(0, 4)}:${colour === this.me ? 'green' : 'red'}`]);
+      await sleep(900);
+      const mv = playUci(c, ucis[i]);
+      if (!mv) break;
+      const ply = firstPly + i;
+      parts.push(`${ply % 2 === 0 ? `${ply / 2 + 1}.` : i === 0 ? `${(ply - 1) / 2 + 1}...` : ''}${mv.san}`);
+      this.board.setArrows([]);
+      showPosition(this.board, c, { lastMove: mv });
+      await sleep(800);
+    }
+    await sleep(700);
+    return parts.join(' ');
+  }
+
+  askNewGame() {
+    const keepText = this.ui.sayEl.innerHTML, keepTone = this.ui.bubble.className;
+    this.board.setMovable(null);
+    this.speak(['Give up this game and start a new one?']);
+    this.setActions([
+      { label: 'Yes, new game', primary: true, run: () => { store.clearGame(); show(this.root); } },
+      { label: 'Keep playing', plain: true, run: () => { this.ui.sayEl.innerHTML = keepText; this.ui.bubble.className = keepTone; this.yourTurn(null); } },
+    ]);
+  }
+
+  finish() {
+    const end = this.ended();
+    this.board.setMovable(null);
+    this.draw();
+    const moves = Math.ceil(this.ply / 2);
+    let result, head, text;
+    if (end.type === 'mate') {
+      const won = end.winner === this.me;
+      result = won ? 'won' : 'lost';
+      head = won ? 'Checkmate. You beat me!' : 'Checkmate. I win this one.';
+      text = won ? `Well played. That took ${plural(moves, 'move')}.` : 'Have another go. Every game teaches you something.';
+      this.setShare(won ? 100 : 0);
+    } else {
+      result = 'drawn';
+      head = 'It is a draw.';
+      text = { stalemate: 'Stalemate: the side to move is not in check but has no legal move.', material: 'Neither side has enough pieces left to give checkmate.', repetition: 'The same position came up three times.', fifty: 'Fifty moves went by with no capture and no pawn move.' }[end.type];
+      this.setShare(50);
+    }
+    const n = this.g.counts;
+    const summary = h('ul.game-summary',
+      h('li', n.warned ? `I warned you about ${plural(n.warned, 'mistake')}. You took ${n.takenBack} back.` : 'I did not have to warn you about a single mistake.'),
+      n.chances ? h('li', `I left you ${plural(n.chances, 'chance')}. You took ${n.chancesTaken}.`) : null,
+      n.hints ? h('li', `You asked for a hint on ${plural(n.hints, 'move')}.`) : null);
+    const notes = (this.g.notes || []).slice(-6);
+    const recap = notes.length ? h('div.game-recap',
+      h('p.recap-title', 'Moves to remember'),
+      h('ul', notes.map((x) => h('li', h('strong', x.move), ` ${x.text}`, x.back ? h('span.recap-back', ' You took it back.') : null))),
+      h('p', 'Most slips come from not looking at what the other side can do. ', h('a', { href: '#lesson-checks-captures-threats' }, 'Look before you move'), ' is the lesson for that.')) : null;
+    const verdictWords = result === 'won' ? 'You won' : result === 'lost' ? 'I won' : 'Draw';
+    this.ui.advantage.textContent = verdictWords;
+    this.ui.bar.setAttribute('aria-label', verdictWords);
+    store.finishGame(result);
+    this.speak([h('p.coach-head', head), text, summary, recap], result === 'won' ? 'good' : '');
+    this.setActions([
+      { label: 'Play again', primary: true, run: () => show(this.root) },
+      { label: 'Back to the lessons', href: '#home' },
+    ]);
+  }
+}

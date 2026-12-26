@@ -58,6 +58,34 @@ export class Engine {
     return p;
   }
 
+  /** Set engine options, for example { UCI_LimitStrength: true, UCI_Elo: 1320 }. */
+  setOptions(options) {
+    const run = async () => {
+      await this.ready;
+      const text = Object.entries(options).map(([k, v]) => `setoption name ${k} value ${v}`).join('\n');
+      await this._cmdUntil(`${text}\nisready`, (l) => l === 'readyok');
+    };
+    const p = this.queue.then(run, run);
+    this.queue = p.catch(() => {});
+    return p;
+  }
+
+  /** The engine's own choice of move, as it would play with its current options. */
+  bestMove(fen, { movetime = 150, searchmoves = null } = {}) {
+    const run = async () => {
+      await this.ready;
+      let best = null;
+      const go = `position fen ${fen}\ngo movetime ${movetime}` + (searchmoves ? ` searchmoves ${searchmoves.join(' ')}` : '');
+      await this._cmdUntil(go, (l) => l.startsWith('bestmove'), (l) => {
+        if (l.startsWith('bestmove')) best = l.split(' ')[1];
+      });
+      return best;
+    };
+    const p = this.queue.then(run, run);
+    this.queue = p.catch(() => {});
+    return p;
+  }
+
   quit() { try { this._send('quit'); } catch {} this.proc.kill(); }
 }
 

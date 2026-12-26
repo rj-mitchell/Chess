@@ -4,8 +4,8 @@ Interactive chess lessons for improving players who already know the rules. Writ
 keen 11-year-old rated about 1000 to 1400.
 
 The course is the point of the app: each lesson explains one idea on the board and then gets
-you to use it. A bank of puzzles from real games is there as extra practice. There are no full
-games against a computer.
+you to use it. A bank of puzzles from real games is there as extra practice, and so is a coach
+to play full games against, built for learning rather than for winning.
 
 ## What is in it
 
@@ -17,6 +17,16 @@ games against a computer.
 - **About 10,000 practice puzzles** in 42 themes (forks, pins, back-rank mates, rook endings,
   opening traps by opening, and more), taken from the Lichess puzzle database. Puzzles are
   matched to the player's puzzle rating, which moves up and down as they solve.
+- **Play the coach**: a full game against the Stockfish engine, set up as a teacher.
+  - It checks every move you make. If one loses material, allows a checkmate or misses a win, it
+    stops before replying, says what is wrong, and offers to let you take it back. "Show me why"
+    plays the punishing line on the board.
+  - A bar beside the board shows who is ahead, with a few words under it.
+  - It is strong but beatable: it plays good moves, then slips on purpose now and then, more
+    often on the gentler levels and more often when it is well ahead. When it has slipped it
+    says so ("I've just made a mistake. Can you see how to punish it?"). Hints go from what
+    there is to win, to the piece, to the move.
+  - Three strengths: Gentle, Steady and Tough. The game is saved as it goes.
 - **Review pile**: a missed puzzle comes back after 1 day, then 3, 7 and 14 days, until it is learned.
 - **Today's puzzle**: one easier puzzle a day on the Puzzles page.
 - **Progress**: lessons finished, puzzle rating, days-in-a-row streak and results by theme,
@@ -39,12 +49,16 @@ Pages to deploy this branch from the repository root.
 | Path | What it is |
 | --- | --- |
 | `index.html`, `css/app.css` | The page and its styles (light and dark themes) |
-| `js/app.js` | Routes the address hash to a screen (`#home`, `#track-tactics`, `#lesson-forks`, `#practice`, `#practice-fork`, `#review`, `#progress`) |
+| `js/app.js` | Routes the address hash to a screen (`#home`, `#track-tactics`, `#lesson-forks`, `#practice`, `#practice-fork`, `#review`, `#play`, `#progress`) |
 | `js/board.js` | The chessboard: drawing, animation, tap and drag input, arrows, promotion chooser |
 | `js/exercise.js` | One find-the-move exercise: checks moves, plays replies, hints, shows the answer |
 | `js/lesson.js` | Lesson player: opening page, parts, the five step types, summary |
 | `js/puzzle.js` | Puzzle trainer, review session, today's puzzle |
-| `js/store.js` | Saved progress, rating and review schedule |
+| `js/play.js` | Play the coach: set-up, the game screen, warnings, take-backs, hints |
+| `js/coach.js` | The coach's judgement: grading a move, what a line wins, which move it plays, when it slips |
+| `js/engine.js` | Runs Stockfish in a background worker and talks to it |
+| `js/vendor/stockfish/` | [Stockfish.js](https://github.com/nmrugg/stockfish.js) 19, small single-threaded build (GPLv3) |
+| `js/store.js` | Saved progress, rating, review schedule and the game in progress |
 | `js/views.js` | Home (the course), lesson lists, puzzle menu, progress page |
 | `js/vendor/chess.js` | [chess.js](https://github.com/jhlywa/chess.js) for the rules of chess |
 | `data/lessons/*.json` | The lessons. `data/lessons/README.md` explains the format |
@@ -59,8 +73,9 @@ Every lesson is machine-checked, because a chess lesson with a wrong answer is w
 npm run validate              # every lesson, with Stockfish (slow the first time, then cached)
 node tools/validate.mjs pins  # one lesson
 node tools/validate.mjs pins --dump   # print each step with its board, for proof-reading
-npm test                      # unit tests and data checks
-node tools/e2e.mjs            # browser test: plays a lesson and puzzles (needs Playwright)
+npm test                      # unit tests and data checks, including the coach's judgement
+node tools/e2e.mjs            # browser test: plays a lesson, puzzles and a game (needs Playwright)
+npm run spar -- --level=steady --coached   # how strong is the coach? plays it against a 1320-rated engine
 ```
 
 The validator checks that every position and move is legal, that the answer to each exercise is
@@ -80,5 +95,5 @@ To rebuild the puzzle bank, download and decompress `lichess_db_puzzle.csv.zst` 
 ## Credits
 
 See `assets/CREDITS.md`. Chess pieces by Colin M.L. Burnett (CC BY-SA 3.0), rules by chess.js
-(BSD), puzzles from the Lichess puzzle database (CC0). Stockfish is used only as a development
-tool to check lessons and is not part of the app.
+(BSD), puzzles from the Lichess puzzle database (CC0). The coach and the lesson checker use
+Stockfish (GPLv3); the small build in `js/vendor/stockfish/` ships with the app, unmodified.

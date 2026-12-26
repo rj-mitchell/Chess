@@ -204,7 +204,101 @@ try {
   st = await store();
   ok(st.review.length === 2 && st.review.every((r) => r.box === 1), 'solved review puzzles move to a longer gap');
 
-  // ---------------------------------------------------------------- menus
+  // ---------------------------------------------------------------- a game against the coach
+  console.log('Play the coach');
+  const PB = '.coach-game .board';
+  const coachText = () => page.locator('.coach-text').innerText();
+  const moveCount = () => page.locator('.game-moves li').count();
+  const putGame = async (game) => {
+    await page.evaluate((g) => {
+      const s = JSON.parse(localStorage.getItem('knight-school.v1') || '{"v":1}');
+      s.game = g;
+      localStorage.setItem('knight-school.v1', JSON.stringify(s));
+    }, game);
+    await page.goto(`${BASE}#play`);
+    await page.reload();   // progress is read once, when the page loads
+    await page.waitForSelector(`${PB}.interactive`, { timeout: 30000 });
+  };
+  const counts = { warned: 0, takenBack: 0, playedOn: 0, chances: 0, chancesTaken: 0, hints: 0 };
+  const italian = { v: 1, colour: 'w', level: 'steady', seed: 7, sans: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5'], flags: {}, sinceSlip: 99, slips: 0, counts };
+
+  await page.goto(`${BASE}#home`);
+  await page.waitForSelector('.hero');
+  ok(await page.locator('.masthead nav a[href="#play"]').count() === 1 && await page.locator('.extras a[href="#play"]').count() === 1, 'the coach is in the menu and under Extra practice');
+  await page.goto(`${BASE}#play`);
+  await page.waitForSelector('.setup');
+  ok(await page.locator('.setup input[name="colour"]').count() === 3 && await page.locator('.setup input[name="level"]').count() === 3, 'set-up offers a colour and three strengths');
+  await page.locator('.choice', { hasText: 'Black' }).click();
+  await page.getByRole('button', { name: 'Start game' }).click();
+  await page.waitForSelector(`${PB}.interactive`, { timeout: 40000 });
+  ok(await page.locator(PB).getAttribute('data-orientation') === 'b' && await moveCount() === 1, 'playing Black: the board is turned round and the coach moves first');
+  ok(await page.locator('.evalbar-fill').count() === 1 && /level|better|winning/i.test(await page.locator('.advantage').innerText()), 'the advantage bar and its words are showing');
+  st = await store();
+  ok(st.game?.sans.length === 1 && st.coach.colour === 'b', 'the game is saved as it goes');
+
+  await putGame(italian);
+  ok(await moveCount() === 6, 'a saved game comes back where it stopped');
+  await playMove({ from: 'c4', to: 'a6' }, PB);
+  await page.waitForSelector('.coach-say.warn', { timeout: 40000 });
+  ok((await coachText()).includes('That move loses your bishop. I can take it on a6.'), 'a blunder is caught before the coach replies, and explained');
+  ok((await page.locator('.game-moves li').last().innerText()).includes('Ba6??') && await moveCount() === 7, 'the coach waits instead of taking the piece');
+  ok((await page.locator('.advantage').innerText()).toLowerCase().includes('i am'), 'the bar swings to the coach');
+  await page.getByRole('button', { name: 'Show me why' }).click();
+  await page.waitForFunction(() => document.querySelector('.coach-text')?.textContent.includes('That is what I would play'), null, { timeout: 30000 });
+  ok(/4\.\.\.[bN]xa6/.test(await coachText()), 'Show me why plays the punishing line and writes it out');
+  await page.getByRole('button', { name: 'Take it back' }).click();
+  await page.waitForSelector(`${PB}.interactive`);
+  st = await store();
+  ok(await moveCount() === 6 && st.game.sans.length === 6 && st.game.counts.takenBack === 1, 'Take it back puts the move back');
+  ok((await coachText()).includes('ask what I could take'), 'the coach gives a nudge for the second try');
+  await page.getByRole('button', { name: 'Hint' }).click();
+  await page.waitForSelector(`${PB} .ov.mark`);
+  ok(true, 'Hint marks the piece to move');
+  await playMove({ from: 'e1', to: 'g1' }, PB);
+  await page.waitForFunction(() => document.querySelectorAll('.game-moves li').length === 8, null, { timeout: 40000 });
+  await page.waitForSelector(`${PB}.interactive`);
+  ok(!(await page.locator('.coach-say').getAttribute('class')).includes('warn'), 'a sound move is answered without a warning');
+  await page.getByRole('button', { name: 'Take back' }).click();
+  ok(await moveCount() === 6, 'Take back undoes your move and the reply');
+
+  await playMove({ from: 'c4', to: 'a6' }, PB);
+  await page.waitForSelector('.coach-say.warn', { timeout: 40000 });
+  await page.getByRole('button', { name: 'Play on' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.game-moves li').length === 8, null, { timeout: 40000 });
+  ok(/[bN]xa6/.test(await page.locator('.game-moves li').last().innerText()), 'Play on lets the mistake stand, and the coach punishes it');
+
+  await putGame({ ...italian, debug: { slip: true } });
+  await playMove({ from: 'e1', to: 'g1' }, PB);
+  await page.waitForSelector('.coach-say.chance', { timeout: 60000 });
+  st = await store();
+  ok(st.game.counts.chances === 1 && st.game.slips === 1, 'the coach says so when it has made a mistake');
+  await page.getByRole('button', { name: 'Hint' }).click();
+  await page.waitForFunction(() => /You can win|There is a/.test(document.querySelector('.coach-text')?.textContent || ''));
+  ok(true, 'the first hint says what there is to win, without giving the move');
+  await page.getByRole('button', { name: 'Hint' }).click();
+  await page.getByRole('button', { name: 'Hint' }).click();
+  await page.waitForSelector(`${PB} ~ * , ${PB} .board-arrows line`);
+  const arrow = await page.locator(`${PB} .board-arrows line`).count();
+  ok(arrow === 1, 'further hints lead to an arrow');
+  const scrollPlay = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+  ok(!scrollPlay, 'no sideways scrolling on the game screen');
+  await page.getByRole('button', { name: 'New game' }).click();
+  await page.getByRole('button', { name: 'Yes, new game' }).click();
+  await page.waitForSelector('.setup');
+  st = await store();
+  ok(st.game === null, 'New game clears the saved game');
+
+  await putGame({ ...italian, colour: 'b', level: 'gentle', sans: ['f3', 'e5', 'g4'], notes: [{ move: '1...e5', text: 'An example note.', back: true }] });
+  await playMove({ from: 'd8', to: 'h4' }, PB);
+  await page.waitForSelector('.game-summary', { timeout: 30000 });
+  st = await store();
+  ok((await coachText()).includes('Checkmate. You beat me!') && st.coach.played === 1 && st.coach.won === 1 && st.game === null, 'checkmate ends the game and the win is counted');
+  ok(await page.locator('.game-recap li').count() === 1 && await page.locator('.game-recap a[href="#lesson-checks-captures-threats"]').count() === 1, 'the end of the game recaps the warned moves and points to a lesson');
+  await page.getByRole('button', { name: 'Play again' }).click();
+  await page.waitForSelector('.setup');
+  ok((await page.locator('.setup').innerText()).includes('1 played, 1 won'), 'the set-up screen shows the games so far');
+
+    // ---------------------------------------------------------------- menus
   console.log('Menus');
   await page.goto(`${BASE}#practice`);
   await page.waitForSelector('.theme-tile');
