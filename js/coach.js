@@ -132,16 +132,19 @@ export function describeSwing(given, taken) {
  * @param after   engine lines for the position after the move (coach to move), best first.
  *                Pass [] if the move ended the game.
  * @param ended   how the move ended the game in a draw, if it did: 'stalemate', 'repetition', 'material' or 'fifty'
- * Returns { grade: 'ok' | 'inaccuracy' | 'mistake' | 'blunder', drop, kind, bestUci, bestSan, text, share,
+ * Returns { grade: 'ok' | 'inaccuracy' | 'slip' | 'mistake' | 'blunder', drop, kind, bestUci, bestSan, text, share,
  *           refutation: the coach's punishing line (from the position after the move),
- *           better: the line the player should have played (from the position before it) }
+ *           better: the line the player should have played (from the position before it),
+ *           betterWhy: a few words on what that line does, when there is something simple to say }
+ * 'slip' is a move that does little harm by itself but passes up an obvious better one: a checkmate in one or
+ * two, or material that could simply be taken. The coach stops for slips, mistakes and blunders.
  */
 export function judgeMove(fen, uci, before, after, ended = null) {
   const chess = new Chess(fen);
   const me = chess.turn();
   const best = before[0];
   const bestSan = sanOf(fen, best.move);
-  const result = { grade: 'ok', drop: 0, kind: null, bestUci: best.move, bestSan, refutation: [], better: [], text: '', share: null };
+  const result = { grade: 'ok', drop: 0, kind: null, bestUci: best.move, bestSan, refutation: [], better: [], betterWhy: '', text: '', share: null };
   const played = playUci(chess, uci);
   if (!played) return result;
   if (chess.isCheckmate()) { result.share = 100; return result; }
@@ -153,6 +156,7 @@ export function judgeMove(fen, uci, before, after, ended = null) {
     result.grade = 'blunder';
     result.kind = 'draw';
     result.better = best.pv.slice(0, 1);
+    result.betterWhy = 'It keeps the game going, and you were winning.';
     result.text = ended === 'stalemate'
       ? 'That is stalemate. I am not in check and I have no legal move, so the game is a draw. You were winning.'
       : ended === 'repetition' ? 'That repeats the position for the third time, so the game is a draw. You were winning.'
@@ -165,17 +169,34 @@ export function judgeMove(fen, uci, before, after, ended = null) {
   result.share = wpNow;
   const drop = uci === best.move ? 0 : Math.max(0, wpBest - wpNow);
   result.drop = drop;
-  // Do not nag when the game is still clearly won, or was already lost.
-  const stillWinning = wpNow >= 80;
-  const alreadyLost = wpBest <= 12;
-  if (drop < 7 || stillWinning || alreadyLost) return result;
-  result.grade = drop >= 15 ? 'blunder' : drop >= 10 ? 'mistake' : 'inaccuracy';
-
   const afterFen = chess.fen();
   const punish = lineOutcome(afterFen, reply.pv, me);          // what the coach's best reply does to the player
   const missed = lineOutcome(fen, best.pv, me);                // what the player's best move would have done
+
+  // An obvious better move: a quick checkmate, or material that could simply be taken. These are worth
+  // stopping for even when the move played does little harm, because spotting them is the habit to build.
+  let obvious = false;
+  if (uci !== best.move) {
+    const stillMating = reply.mate != null && reply.mate < 0;   // the move played forces checkmate anyway
+    const got = (played.captured ? PIECE_VALUE[played.captured] : 0)
+      + (played.promotion ? PIECE_VALUE[played.promotion] - 1 : 0) + punish.gain;
+    const spare = missed.gain - got;                            // material the best move wins and this one does not
+    const gap = scoreValue(best) + scoreValue(reply);           // how much better the engine thinks the best move is
+    if (best.mate === 1 || (best.mate === 2 && !(stillMating && -reply.mate <= 3))) obvious = true;
+    else if (!stillMating && missed.plies >= 1 && missed.plies <= 3) {
+      if (wpNow >= 90) obvious = spare >= 3 && gap >= 200;      // far ahead already: only for a whole piece
+      else obvious = gap >= 100 && (spare >= 2 || (spare >= 1 && drop >= 5));
+    }
+  }
+  // Otherwise do not nag when the game is still clearly won, or was already lost.
+  const stillWinning = wpNow >= 80;
+  const alreadyLost = wpBest <= 12;
+  if (!obvious && (drop < 7 || stillWinning || alreadyLost)) return result;
+  result.grade = drop >= 15 ? 'blunder' : drop >= 10 ? 'mistake' : obvious ? 'slip' : 'inaccuracy';
   result.refutation = reply.pv.slice(0, Math.max(punish.plies, 1));
-  result.better = best.pv.slice(0, Math.max(missed.plies, 1));
+  // Show the whole line only when it wins something by the end; otherwise the one move is the point.
+  const winsSomething = missed.mate || missed.gain >= 1 || missed.queened === me;
+  result.better = best.pv.slice(0, winsSomething ? Math.max(missed.plies, 1) : 1);
   const first = new Chess(afterFen);
   const r1 = playUci(first, reply.pv[0]);
 
@@ -185,6 +206,7 @@ export function judgeMove(fen, uci, before, after, ended = null) {
   } else if (best.mate != null && best.mate > 0) {
     result.kind = 'missed-mate';
     result.text = best.mate === 1 ? 'You missed a checkmate in one move.' : `You missed a forced checkmate in ${best.mate} moves.`;
+    result.betterWhy = best.mate === 1 ? 'It is checkmate.' : 'It forces checkmate.';
   } else if (punish.queened && punish.queened !== me) {
     result.kind = 'hangs';
     result.text = 'That lets me get a pawn through to make a new queen.';
@@ -203,10 +225,16 @@ export function judgeMove(fen, uci, before, after, ended = null) {
     result.kind = 'missed-win';
     const what = missed.queened === me && missed.gain >= 8 ? 'a new queen' : describeSwing(missed.won, missed.lost);
     result.text = what === 'material' ? 'You missed a chance to win material.' : `You missed a chance to win ${what}.`;
+    result.betterWhy = `It wins ${what}.`;
   } else {
     result.kind = 'weaker';
-    // Nothing concrete to point at. Only stop the game for this when it is serious; otherwise mention it and move on.
-    if (result.grade === 'mistake') {
+    // Nothing concrete to point at. Stop the game for a serious one, or for a mistake when one move stood out
+    // from all the others; otherwise mention it and move on.
+    const second = before[1];
+    const standsOut = !second || wpBest - winPercent(second) >= 6;
+    if (result.grade === 'mistake' && standsOut) {
+      result.text = 'There was one move here that was clearly better than the rest.';
+    } else if (result.grade === 'mistake') {
       result.grade = 'inaccuracy';
       result.text = `That is playable, but ${bestSan} was stronger.`;
     } else {

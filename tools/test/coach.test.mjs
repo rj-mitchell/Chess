@@ -111,6 +111,30 @@ test('judging: no nagging once the game is decided either way', async () => {
   assert.equal(lost.grade, 'ok');
 });
 
+test('judging: an obvious better move is flagged even when the move played does little harm', async () => {
+  // A rook up, with the queen free to take. A quiet pawn move keeps the win, but the queen was there for nothing.
+  const queen = await judge('6k1/5ppp/8/3q4/8/8/5PPP/R2Q2K1 w - - 0 1', 'h3');
+  assert.ok(['slip', 'mistake', 'blunder'].includes(queen.grade), `grade was ${queen.grade}`);
+  assert.equal(queen.kind, 'missed-win');
+  assert.equal(queen.text, 'You missed a chance to win a queen.');
+  assert.equal(queen.better[0], 'd1d5');
+  assert.equal(queen.betterWhy, 'It wins a queen.');
+  // Winning easily, with checkmate in one on the board
+  const mate = await judge('6k1/5ppp/8/8/8/8/5PPP/R2Q2K1 w - - 0 1', 'h3');
+  assert.equal(mate.grade, 'slip');
+  assert.equal(mate.kind, 'missed-mate');
+  assert.equal(mate.betterWhy, 'It is checkmate.');
+  const mated = new Chess('6k1/5ppp/8/8/8/8/5PPP/R2Q2K1 w - - 0 1');
+  playUci(mated, mate.better[0]);
+  assert.ok(mated.isCheckmate(), 'the better move shown is the checkmate');
+  // Taking the queen is right, so nothing is said
+  assert.equal((await judge('6k1/5ppp/8/3q4/8/8/5PPP/R2Q2K1 w - - 0 1', 'Qxd5')).grade, 'ok');
+  // A queen up already: a spare pawn is not worth stopping the game for
+  assert.equal((await judge('6k1/5ppp/8/3p4/8/8/5PPP/3Q2K1 w - - 0 1', 'h3')).grade, 'ok');
+  // A sound gambit move that leaves a pawn to be won back later is not a slip
+  assert.notEqual((await judge(fenAfter('e4', 'd5', 'exd5'), 'Nf6')).grade, 'slip');
+});
+
 test('the coach notices when it has left something to win', async () => {
   const freeQueen = fenAfter('e4', 'e5', 'Nf3', 'Qh4');
   const lines = await look(freeQueen);

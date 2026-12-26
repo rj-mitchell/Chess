@@ -246,6 +246,10 @@ try {
   await page.getByRole('button', { name: 'Show me why' }).click();
   await page.waitForFunction(() => document.querySelector('.coach-text')?.textContent.includes('That is what I would play'), null, { timeout: 30000 });
   ok(/4\.\.\.[bN]xa6/.test(await coachText()), 'Show me why plays the punishing line and writes it out');
+  await page.getByRole('button', { name: 'Show a better move' }).click();
+  await page.waitForFunction(() => document.querySelector('.coach-text')?.textContent.includes('A better move was'), null, { timeout: 30000 });
+  ok(/A better move was 4\.[A-Za-z0-9+-]+\./.test(await coachText()) && await moveCount() === 7, 'Show a better move plays a stronger move and names it, without changing the game');
+  ok(await page.getByRole('button', { name: 'Show a better move' }).count() === 0 && await page.getByRole('button', { name: 'Take it back' }).count() === 1, 'after watching, the choice is still to take back or play on');
   await page.getByRole('button', { name: 'Take it back' }).click();
   await page.waitForSelector(`${PB}.interactive`);
   st = await store();
@@ -260,6 +264,18 @@ try {
   ok(!(await page.locator('.coach-say').getAttribute('class')).includes('warn'), 'a sound move is answered without a warning');
   await page.getByRole('button', { name: 'Take back' }).click();
   ok(await moveCount() === 6, 'Take back undoes your move and the reply');
+
+  // a move that is only a little worse: the game goes on, with the better move on offer
+  await playMove({ from: 'c4', to: 'd3' }, PB);
+  await page.waitForFunction(() => document.querySelectorAll('.game-moves li').length === 8, null, { timeout: 40000 });
+  await page.waitForSelector(`${PB}.interactive`);
+  ok(/was (a little better|stronger)/.test(await coachText()) && !(await page.locator('.coach-say').getAttribute('class')).includes('warn'), 'a slightly weaker move gets a remark, not a stop');
+  await page.getByRole('button', { name: 'Show a better move' }).click();
+  await page.waitForFunction(() => document.querySelector('.coach-text')?.textContent.includes('A better move was'), null, { timeout: 30000 });
+  await page.waitForSelector(`${PB}.interactive`);
+  ok(await moveCount() === 8 && await page.getByRole('button', { name: 'Show a better move' }).count() === 0, 'the better move can be watched afterwards, and the game carries on');
+  await page.getByRole('button', { name: 'Take back' }).click();
+  ok(await moveCount() === 6, 'and Take back lets you try it');
 
   await playMove({ from: 'c4', to: 'a6' }, PB);
   await page.waitForSelector('.coach-say.warn', { timeout: 40000 });

@@ -57,7 +57,7 @@ for (let n = 0; n < games; n++) {
         playUci(trial, move);
         const after = trial.isGameOver() ? [] : await look(trial.fen());
         const verdict = judgeMove(fen, move, before, after, trial.isGameOver() && !trial.isCheckmate() ? 'stalemate' : null);
-        const warned = verdict.grade === 'mistake' || verdict.grade === 'blunder';
+        const warned = verdict.grade === 'slip' || verdict.grade === 'mistake' || verdict.grade === 'blunder';
         if (warned) warnings++;
         if (warned && attempt < 2 && legal.length > 1) { takeBacks++; rejected.push(move); continue; }
         playUci(chess, move);

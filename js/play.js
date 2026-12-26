@@ -101,6 +101,11 @@ function gameScreen(root, saved) {
   return () => game.destroy();
 }
 
+/** Words for a better move that has just been played out on the board. */
+function betterLine(text, line) {
+  return line.length > 1 ? `A better move was ${text.split(' ')[0]}. It goes ${text}.` : `A better move was ${text}.`;
+}
+
 class CoachGame {
   constructor({ root, board, saved, level, ui }) {
     this.root = root;
@@ -117,6 +122,7 @@ class CoachGame {
     this.dead = false;
     this.chance = null;            // { fen, chance, hint } while the coach has left something to win
     this.retry = null;             // verdict of the move just taken back
+    this.better = null;            // { fen, line, ply, why, when } a better move to show for the player's last move
     this.hintLevel = 0;
     this.share = 50;
     board.onMove = (from, to, promotion) => this.guard(() => this.played(from + to + (promotion || '')));
@@ -191,7 +197,7 @@ class CoachGame {
     this.g.sans.forEach((san, i) => {
       const flag = this.g.flags[i];
       moveList.append(h(`li${i === this.g.sans.length - 1 ? '.on' : ''}`,
-        i % 2 === 0 ? h('span.num', `${i / 2 + 1}.`) : null, san + (flag === 'blunder' ? '??' : flag === 'mistake' ? '?' : '')));
+        i % 2 === 0 ? h('span.num', `${i / 2 + 1}.`) : null, san + (flag === 'blunder' ? '??' : flag === 'mistake' ? '?' : flag === 'slip' ? '?!' : '')));
     });
     moveList.scrollTop = moveList.scrollHeight;
   }
@@ -234,9 +240,11 @@ class CoachGame {
     this.hintLevel = 0;
     this.board.setMovable(legalDests(this.chess));
     const canUndo = this.ply >= 2;
+    const better = this.better?.when === this.ply ? this.better : null;
     this.setActions([
       { label: 'Take back', run: () => this.undoLast(), disabled: !canUndo },
       { label: 'Hint', run: () => this.hint() },
+      better ? { label: 'Show a better move', run: () => this.showBetter(better) } : null,
       { label: 'New game', run: () => this.askNewGame() },
     ]);
   }
@@ -262,11 +270,17 @@ class CoachGame {
 
     const chance = this.chance?.fen === fenBefore ? this.chance.chance : null;
     let note = null;
-    if (chance && verdict.drop < 7) { this.g.counts.chancesTaken++; note = foundLine(this.g.counts.chancesTaken); }
-    else if (verdict.grade === 'inaccuracy') note = verdict.text;
+    const stop = verdict.grade === 'slip' || verdict.grade === 'mistake' || verdict.grade === 'blunder';
+    this.better = null;
+    if (chance && verdict.drop < 7 && !stop) { this.g.counts.chancesTaken++; note = foundLine(this.g.counts.chancesTaken); }
+    else if (verdict.grade === 'inaccuracy') {
+      note = verdict.text;
+      // the game goes on, but the better move can still be looked at once the coach has replied
+      this.better = { fen: fenBefore, line: verdict.better.length ? verdict.better : [verdict.bestUci], ply: this.ply - 1, why: verdict.betterWhy, when: this.ply + 1 };
+    }
 
     // A warned move may be taken back, so a chance on the board stays open until the move stands.
-    if (verdict.grade === 'mistake' || verdict.grade === 'blunder') { this.warn(verdict, fenBefore, after, over); return; }
+    if (stop) { this.warn(verdict, fenBefore, after, over); return; }
     this.chance = null;
     this.retry = null;
     if (over) { this.finish(); return; }
@@ -281,23 +295,29 @@ class CoachGame {
     (this.g.notes ||= []).push({ move: label, text: verdict.text, back: false });
     this.save();
     this.draw();
-    const showsRefutation = verdict.kind === 'hangs' || verdict.kind === 'mated';
-    const canShow = verdict.kind !== 'draw' && (showsRefutation ? verdict.refutation.length : verdict.better.length) > 0;
-    const offer = (shown) => {
+    const canShowWhy = (verdict.kind === 'hangs' || verdict.kind === 'mated') && verdict.refutation.length > 0;
+    const canShowBetter = verdict.better.length > 0;
+    const seen = { why: false, better: false };
+    const watch = async (which) => {
+      this.setActions([]);
+      this.speak(['Watch the board.']);
+      const seq = this.seq;
+      const text = which === 'why'
+        ? await this.playLine(this.chess.fen(), verdict.refutation, this.ply)
+        : await this.playLine(fenBefore, verdict.better, this.ply - 1);
+      if (seq !== this.seq || this.dead) return;
+      seen[which] = true;
+      this.draw();
+      this.speak(which === 'why'
+        ? [`That is what I would play: ${text}.`, 'Do you want to take your move back?']
+        : [betterLine(text, verdict.better), verdict.betterWhy, 'Do you want to take your move back and play it?'], 'warn');
+      offer();
+    };
+    const offer = () => {
       this.setActions([
         { label: 'Take it back', primary: true, run: () => this.takeBack(verdict, fenBefore) },
-        canShow && !shown ? { label: showsRefutation ? 'Show me why' : 'Show me', plain: true, run: async () => {
-          this.setActions([]);
-          this.speak(['Watch the board.']);
-          const seq = this.seq;
-          const text = showsRefutation
-            ? await this.playLine(this.chess.fen(), verdict.refutation, this.ply)
-            : await this.playLine(fenBefore, verdict.better, this.ply - 1);
-          if (seq !== this.seq || this.dead) return;
-          this.draw();
-          this.speak([showsRefutation ? `That is what I would play: ${text}.` : `This was the move: ${text}.`, 'Do you want to take your move back?'], 'warn');
-          offer(true);
-        } } : null,
+        canShowWhy && !seen.why ? { label: 'Show me why', plain: true, run: () => watch('why') } : null,
+        canShowBetter && !seen.better ? { label: 'Show a better move', plain: true, run: () => watch('better') } : null,
         { label: over ? 'Accept the draw' : 'Play on', plain: true, run: async () => {
           this.g.counts.playedOn++;
           this.chance = null;
@@ -308,10 +328,26 @@ class CoachGame {
         } },
       ]);
     };
-    const head = verdict.kind === 'missed-win' || verdict.kind === 'missed-mate' || verdict.kind === 'draw' ? 'Wait.'
+    const head = verdict.grade === 'slip' ? 'Hold on.'
+      : verdict.kind === 'missed-win' || verdict.kind === 'missed-mate' || verdict.kind === 'draw' || verdict.kind === 'weaker' ? 'Wait.'
       : verdict.grade === 'blunder' ? 'Wait. That is a serious mistake.' : 'Wait. That is a mistake.';
     this.speak([h('p.coach-head', head), verdict.text, 'Do you want to take it back?'], 'warn');
-    offer(false);
+    offer();
+  }
+
+  /** After a move the coach only remarked on: play the better move on the board, then carry on. */
+  async showBetter(better) {
+    this.board.setMovable(null);
+    this.setActions([]);
+    this.speak(['Watch the board.']);
+    const seq = this.seq;
+    const text = await this.playLine(better.fen, better.line, better.ply);
+    if (seq !== this.seq || this.dead) return;
+    this.better = null;
+    this.draw();
+    const open = this.chance?.fen === this.chess.fen();
+    this.yourTurn([betterLine(text, better.line), better.why, 'Tap Take back if you want to try it. If not, it is your move.',
+      open ? 'And do not forget: I have left you a chance here.' : null], open ? 'chance' : '');
   }
 
   takeBack(verdict, fenBefore) {
@@ -338,6 +374,7 @@ class CoachGame {
     for (let i = 0; i < 2; i++) { delete this.g.flags[this.ply - 1]; this.chess.undo(); this.g.sans.pop(); }
     this.chance = null;
     this.retry = null;
+    this.better = null;
     this.save();
     this.draw();
     const fen = this.chess.fen();

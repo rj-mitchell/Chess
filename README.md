@@ -20,7 +20,11 @@ to play full games against, built for learning rather than for winning.
 - **Play the coach**: a full game against the Stockfish engine, set up as a teacher.
   - It checks every move you make. If one loses material, allows a checkmate or misses a win, it
     stops before replying, says what is wrong, and offers to let you take it back. "Show me why"
-    plays the punishing line on the board.
+    plays the punishing line on the board, and "Show a better move" plays what you could have done.
+  - It also stops for an ordinary move that passes up an obvious better one: a checkmate in one or
+    two, or a piece that could simply be taken, even when you are winning anyway.
+  - A move that is only a little worse gets a remark and the game goes on. "Show a better move"
+    is still there on your next turn.
   - A bar beside the board shows who is ahead, with a few words under it.
   - It is strong but beatable: it plays good moves, then slips on purpose now and then, more
     often on the gentler levels and more often when it is well ahead. When it has slipped it
