@@ -326,7 +326,7 @@ export function judgeMove(fen, uci, before, after, ended = null) {
   // Otherwise do not nag when the game is still clearly won, or was already lost.
   const stillWinning = wpNow >= 80;
   const alreadyLost = wpBest <= 12;
-  if (!obvious && (drop < 7 || stillWinning || alreadyLost)) return result;
+  if (!obvious && (drop < 6 || stillWinning || alreadyLost)) return result;
   result.grade = drop >= 15 ? 'blunder' : drop >= 10 ? 'mistake' : obvious ? 'slip' : 'inaccuracy';
   const first = new Chess(afterFen);
   const r1 = playUci(first, reply.pv[0]);
@@ -384,20 +384,10 @@ export function judgeMove(fen, uci, before, after, ended = null) {
     result.betterWhy = `It wins ${what}.`;
   } else {
     result.kind = 'weaker';
-    // Nothing concrete to point at. Stop the game for a serious one, or for a mistake when one move stood out
-    // from all the others; otherwise mention it and move on.
-    const second = before[1];
-    const standsOut = !second || wpBest - winPercent(second) >= 6;
-    if (result.grade === 'mistake' && standsOut) {
-      result.text = 'There was one move here that was clearly better than the rest.';
-    } else if (result.grade === 'mistake') {
-      result.grade = 'inaccuracy';
-      result.text = `That is playable, but ${bestSan} was stronger.`;
-    } else {
-      result.text = result.grade === 'inaccuracy'
-        ? `That is fine, but ${bestSan} was a little better.`
-        : 'That move gives me a much better position. There was something stronger.';
-    }
+    // Nothing is lost at once, but the position gets worse. explain.js looks for the reasons.
+    result.text = result.grade === 'blunder' ? 'That move makes your position much worse.'
+      : result.grade === 'mistake' ? 'That move makes your position worse.'
+      : `That is not quite the best. ${bestSan} was a little better.`;
   }
   return result;
 }

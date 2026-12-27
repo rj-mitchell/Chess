@@ -8,6 +8,7 @@ import {
   LEVELS, JUDGE_DEPTH, WIDE_DEPTH, winPercent, advantageWords, judgeMove, findChance, pickReply, slipDue, pickSlip,
   slipLine, foundLine, chanceHint, retryNudge, playUci, seeded, tellLine, imbalance, materialWords,
 } from './coach.js';
+import { explainWeaker, explainIdea, LESSON_TITLES } from './explain.js';
 import { masthead } from './views.js';
 import { store } from './store.js';
 import { h, append, sleep, plural, loadJson } from './util.js';
@@ -16,6 +17,7 @@ import { h, append, sleep, plural, loadJson } from './util.js';
 // call out "King's Pawn Game" a move before it becomes the Italian Game.
 const GENERAL_OPENINGS = new Set(["King's Pawn Game", "Queen's Pawn Game", "King's Knight Opening", 'Zukertort Opening', 'Indian Defence']);
 const OPENING_LESSONS = [[/^Italian Game/, 'italian-game'], [/^Queen's Gambit/, 'queens-gambit']];
+const lessonLink = (id) => (id && LESSON_TITLES[id] ? h('p.lesson-pointer', 'There is a lesson on this: ', h('a', { href: `#lesson-${id}` }, LESSON_TITLES[id]), '.') : null);
 const bookKey = (chess) => chess.fen().split(' ').slice(0, 2).join(' ');
 /** "the Italian Game", but "Petrov's Defence" with no "the". */
 const withArticle = (family) => (/^(?!King's|Queen's|Bishop's)\S+'s /.test(family) ? family : `the ${family}`);
@@ -204,7 +206,7 @@ class CoachGame {
     this.g.sans.forEach((san, i) => {
       const flag = this.g.flags[i];
       moveList.append(h(`li${i === this.g.sans.length - 1 ? '.on' : ''}`,
-        i % 2 === 0 ? h('span.num', `${i / 2 + 1}.`) : null, san + (flag === 'blunder' ? '??' : flag === 'mistake' ? '?' : flag === 'slip' ? '?!' : '')));
+        i % 2 === 0 ? h('span.num', `${i / 2 + 1}.`) : null, san + (flag === 'blunder' ? '??' : flag === 'mistake' ? '?' : flag === 'slip' || flag === 'inaccuracy' ? '?!' : '')));
     });
     moveList.scrollTop = moveList.scrollHeight;
     this.showMaterial();
@@ -329,35 +331,48 @@ class CoachGame {
     const verdict = judgeMove(fenBefore, uci, before, after, over?.type || null);
     if (verdict.share != null) this.setShare(verdict.share);
 
+    // A move that loses nothing at once but makes the position worse: look on the board for the reasons.
+    if (verdict.kind === 'weaker' && !over) verdict.reasons = explainWeaker(fenBefore, uci, before, after);
+    const better = {
+      fen: fenBefore, ply: this.ply - 1, bestUci: verdict.bestUci, pv: before[0].pv,
+      line: verdict.better.length ? verdict.better : [verdict.bestUci],
+      why: verdict.betterWhy, end: verdict.betterEnd, points: verdict.reasons?.points || [], lesson: verdict.reasons?.lesson || null,
+      threats: verdict.kind === 'weaker', when: this.ply + 1,
+    };
+
     const chance = this.chance?.fen === fenBefore ? this.chance.chance : null;
-    let note = null;
+    let notes = [];
     const stop = verdict.grade === 'slip' || verdict.grade === 'mistake' || verdict.grade === 'blunder';
     this.better = null;
-    if (chance && verdict.drop < 7 && !stop) { this.g.counts.chancesTaken++; note = foundLine(this.g.counts.chancesTaken); }
+    if (chance && verdict.drop < 7 && !stop) { this.g.counts.chancesTaken++; notes = [foundLine(this.g.counts.chancesTaken)]; }
     else if (verdict.grade === 'inaccuracy') {
-      note = verdict.text;
-      // the game goes on, but the better move can still be looked at once the coach has replied
-      this.better = { fen: fenBefore, line: verdict.better.length ? verdict.better : [verdict.bestUci], ply: this.ply - 1, why: verdict.betterWhy, end: verdict.betterEnd, when: this.ply + 1 };
+      // a small slip: say why, name the better move, and let the game go on
+      const r = verdict.reasons;
+      notes = r ? [r.why[0] || (r.special ? null : 'That is not quite the best.'), r.better.join(' ')] : [verdict.text];
+      const i = this.ply - 1;
+      this.g.flags[i] = 'inaccuracy';
+      (this.g.notes ||= []).push({ move: `${Math.floor(i / 2) + 1}${i % 2 ? '...' : '.'}${this.g.sans[i]}`, text: notes.join(' '), back: false });
+      this.better = better;
     }
 
     // A warned move may be taken back, so a chance on the board stays open until the move stands.
-    if (stop) { this.warn(verdict, fenBefore, after, over); return; }
+    if (stop) { this.warn(verdict, fenBefore, after, over, better); return; }
     this.chance = null;
     this.retry = null;
     if (over) { this.finish(); return; }
-    await this.coachMove(after, { note });
+    await this.coachMove(after, { notes });
   }
 
-  warn(verdict, fenBefore, after, over) {
+  warn(verdict, fenBefore, after, over, better) {
     const i = this.ply - 1;
+    const r = verdict.reasons;
     this.g.flags[i] = verdict.grade;
     this.g.counts.warned++;
     const label = `${Math.floor(i / 2) + 1}${i % 2 ? '...' : '.'}${this.g.sans[i]}`;
-    (this.g.notes ||= []).push({ move: label, text: verdict.text, back: false });
+    (this.g.notes ||= []).push({ move: label, text: r?.why[0] || r?.allows || verdict.text, back: false });
     this.save();
     this.draw();
     const canShowWhy = ['hangs', 'mated', 'attack'].includes(verdict.kind) && verdict.refutation.length > 0;
-    const canShowBetter = verdict.better.length > 0;
     const seen = { why: false, better: false };
     const watch = async (which) => {
       this.setActions([]);
@@ -368,15 +383,11 @@ class CoachGame {
         const told = tellLine(this.chess.fen(), verdict.refutation, this.me);
         await this.playLine(this.chess.fen(), verdict.refutation, this.ply, told);
         said = [...told, verdict.refutationEnd, 'Do you want to take your move back?'];
-      } else if (verdict.better.length > 1) {
-        const told = tellLine(fenBefore, verdict.better, this.me);
-        await this.playLine(fenBefore, verdict.better, this.ply - 1, ['Here is what you could have played.', ...told]);
-        said = [...told, verdict.betterEnd, 'Do you want to take your move back and play it?'];
       } else {
-        const text = await this.playLine(fenBefore, verdict.better, this.ply - 1, ['Watch the board.']);
-        said = [`A better move was ${text}.`, verdict.betterWhy, 'Do you want to take your move back and play it?'];
+        said = await this.tellBetter(better);
+        if (said) said.push('Do you want to take your move back and play it?');
       }
-      if (seq !== this.seq || this.dead) return;
+      if (seq !== this.seq || this.dead || !said) return;
       seen[which] = true;
       this.draw();
       this.speak(said, 'warn');
@@ -386,7 +397,7 @@ class CoachGame {
       this.setActions([
         { label: 'Take it back', primary: true, run: () => this.takeBack(verdict, fenBefore) },
         canShowWhy && !seen.why ? { label: 'Show me why', plain: true, run: () => watch('why') } : null,
-        canShowBetter && !seen.better ? { label: 'Show a better move', plain: true, run: () => watch('better') } : null,
+        !seen.better ? { label: 'Show a better move', plain: true, run: () => watch('better') } : null,
         { label: over ? 'Accept the draw' : 'Play on', plain: true, run: async () => {
           this.g.counts.playedOn++;
           this.chance = null;
@@ -397,28 +408,56 @@ class CoachGame {
         } },
       ]);
     };
-    const head = verdict.grade === 'slip' ? 'Hold on.'
+    const quiet = verdict.kind === 'weaker';
+    const head = verdict.grade === 'slip' || (quiet && verdict.grade === 'mistake') ? 'Hold on.'
       : ['missed-win', 'missed-mate', 'draw', 'weaker'].includes(verdict.kind) ? 'Wait.'
       : verdict.grade === 'blunder' ? 'Wait. That is a serious mistake.' : 'Wait. That is a mistake.';
-    this.speak([h('p.coach-head', head), verdict.text, 'Do you want to take it back?'], 'warn');
+    // for a quiet mistake: what is wrong with the move, what it lets the coach do, and where to read more
+    const reasons = quiet && r ? [...r.why, r.allows, r.why.length ? lessonLink(r.lesson) : null] : [];
+    // when one move stood out, the point is the move that was missed, not the one that was played
+    const main = quiet && r?.special ? 'There was a much stronger move here.' : verdict.text;
+    this.speak([h('p.coach-head', head), main, ...reasons, quiet && r?.special ? 'Do you want to take it back and look for it?' : 'Do you want to take it back?'], 'warn');
     offer();
   }
 
-  /** After a move the coach only remarked on: play the better move on the board, then carry on. */
+  /** Ask the engine something outside the usual one look at each position. */
+  probe(fen, opts) {
+    this.engine ||= new Engine();
+    return this.engine.analyse(fen, opts);
+  }
+
+  /**
+   * Play the better move on the board and say what it does. A line that wins something is told move by move.
+   * For a single move, the engine is asked what lies behind it: a sacrifice is followed until it pays off,
+   * and a quiet move is checked for a threat. Returns the paragraphs to show, or null if the game moved on.
+   */
+  async tellBetter(b) {
+    const seq = this.seq;
+    if (b.line.length > 1) {
+      const told = tellLine(b.fen, b.line, this.me);
+      await this.playLine(b.fen, b.line, b.ply, ['Here is what you could have played.', ...told]);
+      return [...told, b.end];
+    }
+    this.thinking('Working out the idea');
+    let idea = null;
+    try { idea = await explainIdea(b.fen, b.bestUci, b.pv, this.me, (fen, opts) => this.probe(fen, opts), { threats: b.threats }); } catch (err) { console.warn(err); }
+    if (seq !== this.seq || this.dead) return null;
+    if (idea && idea.line.length > 1) {
+      await this.playLine(b.fen, idea.line, b.ply, [idea.intro, ...idea.told]);
+      return [...idea.told, ...idea.end];
+    }
+    const text = await this.playLine(b.fen, b.line, b.ply, ['Watch the board.']);
+    const points = b.points.length ? b.points : [b.why];
+    return [`A better move was ${text}.`, ...points, ...(idea ? idea.end : []), b.points.length ? lessonLink(b.lesson) : null];
+  }
+
+  /** After a move the coach only remarked on: show the better move, then carry on. */
   async showBetter(better) {
     this.board.setMovable(null);
     this.setActions([]);
     const seq = this.seq;
-    let said;
-    if (better.line.length > 1) {
-      const told = tellLine(better.fen, better.line, this.me);
-      await this.playLine(better.fen, better.line, better.ply, ['Here is what you could have played.', ...told]);
-      said = [...told, better.end];
-    } else {
-      const text = await this.playLine(better.fen, better.line, better.ply, ['Watch the board.']);
-      said = [`A better move was ${text}.`, better.why];
-    }
-    if (seq !== this.seq || this.dead) return;
+    const said = await this.tellBetter(better);
+    if (seq !== this.seq || this.dead || !said) return;
     this.better = null;
     this.draw();
     const open = this.chance?.fen === this.chess.fen();
@@ -461,7 +500,7 @@ class CoachGame {
     this.yourTurn(['Back one move. Try something else.']);
   }
 
-  async coachMove(lines, { strict = false, note = null }) {
+  async coachMove(lines, { strict = false, notes = [] }) {
     const seq = this.seq;
     const fen = this.chess.fen();
     const started = Date.now();
@@ -489,7 +528,7 @@ class CoachGame {
     this.draw();
     const mine = ++this.seq;
     if (this.ended()) { this.finish(); return; }
-    this.yourTurn([note, this.openingNote(), 'Your move.']);
+    this.yourTurn([...notes, this.openingNote(), 'Your move.']);
 
     // Now look at the new position: update the bar, and say so if there is something to win.
     const shareBefore = 100 - winPercent(lines[0]);
@@ -501,7 +540,7 @@ class CoachGame {
     this.chance = { fen: this.chess.fen(), chance };
     this.g.counts.chances++;
     this.save();
-    this.speak([note, slipLine(this.g.counts.chances - 1, chance.kind)], 'chance');
+    this.speak([...notes, slipLine(this.g.counts.chances - 1, chance.kind)], 'chance');
   }
 
   async hint() {

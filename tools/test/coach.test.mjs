@@ -7,6 +7,7 @@ import {
   LEVELS, JUDGE_DEPTH, WIDE_DEPTH, winPercent, advantageWords, describeSwing, lineOutcome, judgeMove, findChance,
   pickReply, slipDue, pickSlip, chanceHint, seeded, playUci, tellLine, shownLine, imbalance, materialWords, slipLine,
 } from '../../js/coach.js';
+import { moveFacts, explainWeaker, explainIdea, givesUp, compensation, passFen } from '../../js/explain.js';
 import { readFileSync } from 'node:fs';
 import { blank } from '../../js/store.js';
 
@@ -179,6 +180,89 @@ test('judging: nothing is called a loss unless it is lost within a few moves', a
   assert.equal(hang.refutation.length, 1);
   assert.equal(hang.refutationEnd, 'So I win a bishop.');
   assert.equal(hang.betterWhy, 'It keeps your pieces safe.');
+});
+
+const italian = fenAfter('e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5');
+const friedLiver = fenAfter('e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Nf6', 'Ng5', 'd5', 'exd5', 'Nxd5');
+const ids = (facts) => facts.map((f) => f.id);
+
+test('reasons: what is wrong with a quiet move, read off the board', () => {
+  const facts = (fen, san) => { const c = new Chess(fen); const m = c.move(san); return moveFacts(fen, m.from + m.to, 'w'); };
+  assert.ok(ids(facts(italian, 'Bd3').bad).includes('blocks-pawn'));
+  assert.match(facts(italian, 'Bd3').bad[0].text, /in front of your d-pawn/);
+  assert.ok(ids(facts(italian, 'Ke2').bad).includes('king-walk'));
+  assert.equal(facts(italian, 'Ke2').bad[0].lesson, 'king-safety');
+  assert.ok(ids(facts(italian, 'Na3').bad).includes('rim'));
+  assert.ok(ids(facts(italian, 'h4').bad).includes('flank-pawn'));
+  assert.ok(ids(facts(italian, 'Ng1').bad).includes('backwards'));
+  assert.ok(ids(facts(italian, 'Ba6').bad).includes('loose-a6'), 'a piece left to be taken is named');
+  // sound moves have nothing against them
+  assert.deepEqual(facts(italian, 'c3').bad, []);
+  assert.deepEqual(facts(italian, 'O-O').bad, []);
+  assert.deepEqual(facts(italian, 'd3').bad, []);
+  // a pawn pushed from in front of a castled king
+  const castled = fenAfter('e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'O-O', 'Nf6', 'd3', 'd6');
+  assert.ok(ids(facts(castled, 'g4').bad).includes('shelter'));
+  assert.ok(!ids(facts(castled, 'h3').bad).includes('shelter'), 'one step with the h-pawn is a normal move');
+});
+
+test('reasons: what a good move does, read off the board', () => {
+  const good = (fen, uci, me, pv) => ids(moveFacts(fen, uci, me, pv).good);
+  assert.ok(good(italian, 'e1g1', 'w').includes('castle'));
+  assert.ok(good(italian, 'b1c3', 'w').includes('develops'));
+  // c3 gets ready for d4, as the engine's line shows
+  const prep = moveFacts(italian, 'c2c3', 'w', ['c2c3', 'g8f6', 'd2d4']).good.find((f) => f.id === 'prepares');
+  assert.match(prep.text, /gets ready for d4/);
+  // a knight on d5 that no pawn can chase away
+  const sicilian = fenAfter('e4', 'c5', 'Nf3', 'd6', 'd4', 'cxd4', 'Nxd4', 'Nf6', 'Nc3', 'a6', 'Be2', 'e5', 'Nb3', 'Be7', 'O-O', 'O-O', 'Be3', 'Be6');
+  assert.ok(good(sicilian, 'c3d5', 'w').includes('outpost'));
+  // a bishop pinning a knight to the queen, said in the coach's voice when the coach plays it
+  const pin = moveFacts(fenAfter('e4', 'e5', 'Nf3', 'd6', 'd4'), 'c8g4', 'w').good.find((f) => f.id === 'pin');
+  assert.equal(pin.text, 'It pins your knight to your queen.');
+  // a knight fork is a fork
+  assert.ok(good('r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1', 'b5c7', 'w').includes('fork'));
+  // but a knight that can simply be taken does not "attack" anything: Nxf7 here is a sacrifice, not a fork
+  assert.ok(!good(friedLiver, 'g5f7', 'w').includes('fork'));
+  assert.equal(givesUp(friedLiver, 'g5f7'), true);
+  assert.equal(givesUp(italian, 'c2c3'), false);
+  assert.equal(givesUp(italian, 'c4f7'), true);
+});
+
+test('reasons: what a sacrifice buys', () => {
+  const c = new Chess(friedLiver);
+  for (const san of ['Nxf7', 'Kxf7', 'Qf3+', 'Ke6']) c.move(san);
+  const got = compensation(c, 'w');
+  assert.ok(got.some((t) => t.includes('dragged out to e6')), got.join(' | '));
+  assert.ok(got.some((t) => t === 'my knight on d5 is pinned and cannot move'), got.join(' | '));
+  // nothing is claimed in a quiet position
+  assert.deepEqual(compensation(new Chess(italian), 'w'), []);
+  // passing the move: not allowed when a king is in check
+  assert.equal(passFen(italian).split(' ')[1], 'b');
+  assert.equal(passFen(c.fen()) && passFen(c.fen()).split(' ')[1], 'b');
+  assert.equal(passFen(fenAfter('e4', 'e5', 'Bc4', 'Nc6', 'Bxf7+')), null);
+});
+
+test('judging: a quiet mistake is explained, and a missed sacrifice is shown to the end', async () => {
+  // losing the right to castle, for nothing
+  const fen = italian;
+  const c = new Chess(fen); c.move('Ke2');
+  const before = await look(fen), after = await look(c.fen());
+  const verdict = judgeMove(fen, 'e1e2', before, after);
+  assert.equal(verdict.kind, 'weaker');
+  assert.ok(['mistake', 'blunder'].includes(verdict.grade), verdict.grade);
+  const why = explainWeaker(fen, 'e1e2', before, after);
+  assert.match(why.why[0], /can never castle/);
+  assert.equal(why.lesson, 'king-safety');
+  assert.match(why.better[0], / was better\. /);
+  // the knight sacrifice on f7: the idea is followed with the engine and told in words
+  const lines = await look(friedLiver);
+  const idea = await explainIdea(friedLiver, 'g5f7', ['g5f7', 'e8f7', 'd1f3', 'f7e6'], 'w', (f, o) => engine.analyse(f, o));
+  assert.ok(idea, 'there is something to say about Nxf7');
+  assert.equal(idea.line[0], 'g5f7');
+  assert.equal(idea.told[0], 'You take my pawn on f7 with your knight.');
+  assert.ok(idea.line.length >= 3 && idea.end.length >= 1, JSON.stringify(idea));
+  assert.match(idea.intro, /Nxf7/);
+  assert.ok(lines.length > 0);
 });
 
 test('material: who has the extra pieces', () => {

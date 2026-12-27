@@ -23,8 +23,14 @@ to play full games against, built for learning rather than for winning.
     plays the punishing line on the board, and "Show a better move" plays what you could have done.
   - It also stops for an ordinary move that passes up an obvious better one: a checkmate in one or
     two, or a piece that could simply be taken, even when you are winning anyway.
-  - A move that is only a little worse gets a remark and the game goes on. "Show a better move"
-    is still there on your next turn.
+  - Quiet mistakes are explained too. When a move loses nothing but makes the position worse,
+    the coach looks on the board for the reason (a blocked pawn, a king that can no longer
+    castle, a knight on the edge, a piece left loose, time wasted in the opening) and says what
+    the better move does instead, with a pointer to the lesson on it. A clear one stops the
+    game; a small one gets a remark and a `?!` in the move list, and the game goes on.
+  - When the better move is not obvious, "Show a better move" asks the engine for the idea
+    behind it. A sacrifice is played out until it pays off, or until the coach can say what it
+    buys ("my king has been dragged out to e6"). A quiet move is checked for a threat behind it.
   - A bar beside the board shows who is ahead, with a few words under it. Below that is the
     material count (the extra pieces each side has, and the balance in points) and the name of
     the opening, which the coach also says out loud the first time it comes up.
@@ -65,6 +71,7 @@ Pages to deploy this branch from the repository root.
 | `js/puzzle.js` | Puzzle trainer, review session, today's puzzle |
 | `js/play.js` | Play the coach: set-up, the game screen, warnings, take-backs, hints |
 | `js/coach.js` | The coach's judgement: grading a move, what a line wins, which move it plays, when it slips |
+| `js/explain.js` | The coach's reasons in words: what a quiet move does for a position, and the idea behind a sacrifice |
 | `js/engine.js` | Runs Stockfish in a background worker and talks to it |
 | `js/vendor/stockfish/` | [Stockfish.js](https://github.com/nmrugg/stockfish.js) 19, small single-threaded build (GPLv3) |
 | `js/store.js` | Saved progress, rating, review schedule and the game in progress |

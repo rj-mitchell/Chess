@@ -46,13 +46,13 @@ export class Engine {
    * Analyse a position. Scores are for the side to move.
    * Returns lines, best first: [{ move, cp, mate, pv: ['e2e4', ...], depth }]
    */
-  analyse(fen, { depth = 12, multipv = 1, movetime = 4000 } = {}) {
+  analyse(fen, { depth = 12, multipv = 1, movetime = 4000, searchmoves = null } = {}) {
     const run = async () => {
       await this.ready;
       if (this.dead) throw new Error('The chess engine was closed.');
       const lines = new Map();
       await this._until(`setoption name MultiPV value ${multipv}\nisready`, (l) => l === 'readyok', null, 15000);
-      await this._until(`position fen ${fen}\ngo depth ${depth} movetime ${movetime}`, (l) => l.startsWith('bestmove'), (l) => {
+      await this._until(`position fen ${fen}\ngo depth ${depth} movetime ${movetime}${searchmoves ? ` searchmoves ${searchmoves.join(' ')}` : ''}`, (l) => l.startsWith('bestmove'), (l) => {
         const m = l.match(/^info .*?depth (\d+) .*?multipv (\d+) score (cp|mate) (-?\d+).*? pv (.+)$/);
         if (!m || / (upperbound|lowerbound) /.test(l)) return;
         const pv = m[5].trim().split(/\s+/);
