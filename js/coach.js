@@ -121,11 +121,40 @@ function firstSwap(fen, pv) {
 }
 
 /**
+ * An engine line sometimes stops in the middle of a swap, straight after a capture. Left like that it reads as
+ * a piece lost for nothing, so carry the swap on from the board: each side takes back on that square with its
+ * cheapest piece, for as long as taking back does not simply lose that piece too.
+ */
+export function finishSwap(fen, pv) {
+  const chess = new Chess(fen);
+  let last = null;
+  for (const uci of pv) { last = playUci(chess, uci); if (!last) return pv; }
+  if (!last || !last.captured || pv.length > 4) return pv;
+  const sq = last.to, out = [...pv];
+  const cost = (m) => (m.piece === 'k' ? 100 : PIECE_VALUE[m.piece]);
+  let onSquare = last.piece;
+  for (let i = 0; i < 4; i++) {
+    const caps = chess.moves({ verbose: true }).filter((m) => m.to === sq && m.captured && (!m.promotion || m.promotion === 'q'));
+    if (!caps.length) break;
+    const m = caps.sort((a, b) => cost(a) - cost(b))[0];
+    const probe = new Chess(chess.fen());
+    probe.move(m);
+    const takenAgain = probe.moves({ verbose: true }).some((r) => r.to === sq && r.captured);
+    if (takenAgain && cost(m) > PIECE_VALUE[onSquare]) break;   // taking back would lose more than it wins
+    chess.move(m);
+    out.push(m.from + m.to + (m.promotion || ''));
+    onSquare = m.piece;
+  }
+  return out;
+}
+
+/**
  * The shortest honest version of an engine line for showing: what it wins within a few moves, cut back to
  * the first swap when that already tells the whole story (engine lines like to tack unrelated trades on the end).
  * Returns the outcome (see lineOutcome) with `line`, the moves to show, and `simple`, true when it is one swap.
  */
-export function shownLine(fen, pv, side) {
+export function shownLine(fen, pv0, side) {
+  const pv = finishSwap(fen, pv0);
   const full = lineOutcome(fen, pv, side, SHORT);
   const line = pv.slice(0, Math.max(full.plies, 1));
   if (!full.plies || full.mate) return { ...full, line, simple: full.plies <= 1 };
@@ -299,17 +328,28 @@ export function judgeMove(fen, uci, before, after, ended = null) {
   const afterFen = chess.fen();
   // What each line wins, looking only a few moves ahead: a capture deep in an engine line is not something
   // to tell a young player their move "loses".
-  const punish = shownLine(afterFen, reply.pv, me);            // what the coach's best reply does to the player
+  let punish = shownLine(afterFen, reply.pv, me);              // what the coach's best reply does to the player
   const missed = shownLine(fen, best.pv, me);                  // what the player's best move would have done
   const gap = scoreValue(best) + scoreValue(reply);            // how much better the engine thinks the best move is
-  const got = (played.captured ? PIECE_VALUE[played.captured] : 0)
-    + (played.promotion ? PIECE_VALUE[played.promotion] - 1 : 0) + punish.gain;
+  // What the move comes to once the coach has replied. A capture counts for what it took: taking a queen and
+  // being taken back is a swap, not a lost queen.
+  const took = (played.captured ? PIECE_VALUE[played.captured] : 0) + (played.promotion ? PIECE_VALUE[played.promotion] - 1 : 0);
+  if (played.captured && took + punish.gain > -1) {
+    // The player's capture can cost more than the coach's first swap shows: the coach takes something else
+    // first and still takes back afterwards. Then the whole short line is the story, not just its first swap.
+    const pv = finishSwap(afterFen, reply.pv);
+    const whole = lineOutcome(afterFen, pv, me, SHORT);
+    if (took + whole.gain <= -1) punish = { ...whole, line: pv.slice(0, Math.max(whole.plies, 1)), simple: false };
+  }
+  const got = took + punish.gain;
   const spare = missed.gain - got;                             // material the best move wins and this one does not
+  const wonBack = { ...punish.won };                           // what the player took, on the move or in the line
+  if (played.captured) wonBack[played.captured] = (wonBack[played.captured] || 0) + 1;
   // A loss or a win is only "real" when the engine's own judgement moves by about as much. If it does not,
   // the material would have gone anyway, or comes straight back.
   // And it has to be short enough to follow: one swap, or at most three moves.
   const clear = (line) => line.simple || line.plies <= 3;
-  const loses = punish.gain <= -1 && gap >= 60 * -punish.gain && clear(punish);
+  const loses = got <= -1 && gap >= 60 * -got && clear(punish);
   const couldWin = missed.gain >= 1 && spare >= 1 && gap >= 60 * spare && clear(missed);
 
   // An obvious better move: a quick checkmate, or material that could simply be taken. These are worth
@@ -363,17 +403,17 @@ export function judgeMove(fen, uci, before, after, ended = null) {
     result.kind = 'hangs';
     result.text = 'That lets me get a pawn through to make a new queen.';
     result.refutation = punish.line;
-  } else if (loses && !(couldWin && missed.gain >= 2 && missed.gain > -punish.gain)) {
+  } else if (loses && !(couldWin && missed.gain >= 2 && missed.gain > -got)) {
     result.kind = 'hangs';
     result.refutation = punish.line;
-    result.refutationEnd = endWords('I', punish.lost, punish.won);
+    result.refutationEnd = endWords('I', punish.lost, wonBack);
     if (!couldWin && missed.gain >= 0) result.betterWhy = 'It keeps your pieces safe.';
     const taken = r1?.captured;
-    if (taken && punish.simple && Math.abs(-punish.gain - PIECE_VALUE[taken]) <= 1) {
+    if (taken && punish.simple && !played.captured && Math.abs(-got - PIECE_VALUE[taken]) <= 1) {
       // the simple case: the first capture, and any taking back on that square, is the whole story
       result.text = `That move loses your ${PIECE_NAME[taken]}. I can take it on ${r1.to}.`;
     } else {
-      const what = describeSwing(punish.lost, punish.won);
+      const what = describeSwing(punish.lost, wonBack);
       const how = taken ? ` It starts with me taking your ${PIECE_NAME[taken]} on ${r1.to}.` : r1 && first.inCheck() ? ' It starts with a check.' : '';
       result.text = `That move loses ${what}.${how}`;
     }

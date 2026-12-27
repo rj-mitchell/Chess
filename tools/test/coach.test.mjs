@@ -8,6 +8,7 @@ import {
   pickReply, slipDue, pickSlip, chanceHint, seeded, playUci, tellLine, shownLine, imbalance, materialWords, slipLine,
 } from '../../js/coach.js';
 import { moveFacts, explainWeaker, explainIdea, givesUp, compensation, passFen } from '../../js/explain.js';
+import { gameReview, gameStats } from '../../js/review.js';
 import { readFileSync } from 'node:fs';
 import { blank } from '../../js/store.js';
 
@@ -263,6 +264,75 @@ test('judging: a quiet mistake is explained, and a missed sacrifice is shown to 
   assert.ok(idea.line.length >= 3 && idea.end.length >= 1, JSON.stringify(idea));
   assert.match(idea.intro, /Nxf7/);
   assert.ok(lines.length > 0);
+});
+
+test('judging: a swap is not a loss', () => {
+  // White takes the queen on d4 and the rook takes back: queens are swapped. Even if another move was far
+  // better (the engine lines here are made up to say so), the coach must not say the move loses a queen.
+  const fen = '3r2k1/5ppp/8/8/3q4/8/5PPP/R2Q2K1 w - - 0 1';
+  const before = [{ move: 'a1a7', cp: 700, mate: null, pv: ['a1a7'] }, { move: 'd1d4', cp: 100, mate: null, pv: ['d1d4', 'd8d4'] }];
+  const after = [{ move: 'd8d4', cp: -100, mate: null, pv: ['d8d4', 'a1a7'] }];
+  const verdict = judgeMove(fen, 'd1d4', before, after);
+  assert.equal(verdict.kind, 'weaker', verdict.text);
+  assert.doesNotMatch(verdict.text, /queen/);
+  assert.ok(!ids(moveFacts(fen, 'd1d4', 'w').bad).some((id) => id.startsWith('loose')), 'the queen that took a queen is not "left hanging"');
+  // The same for a bishop taking a defended knight
+  const trade = fenAfter('e4', 'e5', 'Nf3', 'Nc6', 'Bb5', 'a6');
+  const v2 = judgeMove(trade, 'b5c6', [{ move: 'b5a4', cp: 300, mate: null, pv: ['b5a4'] }], [{ move: 'd7c6', cp: 0, mate: null, pv: ['d7c6'] }]);
+  assert.notEqual(v2.kind, 'hangs', v2.text);
+  // A capture that does cost something: the knight takes a knight, but that uncovers the bishop on e3. The
+  // coach takes the bishop with check and then takes the knight back as well.
+  const uncover = 'r1b2rk1/ppp1nppp/2np1q2/2b5/3NPP2/2P1B3/PP2B1PP/RN1Q1RK1 w - - 1 11';
+  const v4 = judgeMove(uncover, 'd4c6', [{ move: 'd1d2', cp: 60, mate: null, pv: ['d1d2'] }],
+    [{ move: 'c5e3', cp: 330, mate: null, pv: ['c5e3', 'g1h1', 'b7c6'] }]);
+  assert.equal(v4.kind, 'hangs', v4.text);
+  assert.equal(v4.text, 'That move loses a bishop. It starts with me taking your bishop on e3.');
+  assert.deepEqual(v4.refutation, ['c5e3', 'g1h1', 'b7c6']);
+  // An engine line that stops straight after the first capture of a swap is finished off from the board
+  const offered = '3q2k1/5ppp/8/8/8/8/3Q1PPP/3R2K1 b - - 0 1';      // the queen on d2 is guarded by the rook
+  assert.deepEqual(shownLine(offered, ['d8d2'], 'w').line, ['d8d2', 'd1d2']);
+  assert.equal(shownLine(offered, ['d8d2'], 'w').gain, 0, 'queen takes queen, rook takes back: level');
+  // and a rook taking that queen really does win material, taking back or not
+  assert.equal(shownLine('3r2k1/5ppp/8/8/8/8/3Q1PPP/3R2K1 b - - 0 1', ['d8d2'], 'w').gain, -4);
+  // But giving a queen for a knight is still a loss, and is described as what it is
+  const bad = '3r2k1/5ppp/8/8/3n4/8/5PPP/R2Q2K1 w - - 0 1';
+  const v3 = judgeMove(bad, 'd1d4', [{ move: 'a1a7', cp: 100, mate: null, pv: ['a1a7'] }], [{ move: 'd8d4', cp: 600, mate: null, pv: ['d8d4'] }]);
+  assert.equal(v3.kind, 'hangs');
+  assert.equal(v3.text, 'That move loses a queen for a knight. It starts with me taking your queen on d4.');
+  assert.equal(v3.refutationEnd, 'So I win a queen for a knight.');
+});
+
+test('rundown: what went well and what to work on, counted from the game', () => {
+  const texts = (bag) => bag.map((x) => x.text).join(' | ');
+  // a tidy opening: centre pawns, everything out, castled early, every chance taken
+  const tidy = 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3 Nxe4 O-O Bxc3 bxc3 d5 Bd3 O-O Qc2 Bf5 Ba3 Re8 Rae1 Qd7 Nd2 Nxd2 Qxd2 Bxd3 Qxd3 Rxe1 Rxe1 Re8'.split(' ');
+  const a = gameReview(tidy, 'w', { tags: [], counts: { chances: 3, chancesTaken: 3 } });
+  assert.match(texts(a.good), /punished me every time/);
+  assert.match(texts(a.good), /castled on move 8/);
+  assert.match(texts(a.good), /pawn in the centre/);
+  assert.deepEqual(a.work, []);
+  assert.equal(gameStats(tidy, 'w').out.c1, 12);
+  // the queenside left at home, pieces left loose, pawns pushed from in front of the king
+  const slow = 'e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 d3 d6 h3 O-O Re1 a6 a4 Be6 Bxe6 fxe6 c3 Qe8 Kh2 Bb6 Kg1 Nh5 Kh2 Nf4 g3 Nh5 Kg2 Qg6'.split(' ');
+  const b = gameReview(slow, 'w', { tags: [{ ply: 16, kind: 'hangs', fault: null }, { ply: 22, kind: 'weaker', fault: 'loose-e3' }, { ply: 22, kind: 'weaker', fault: 'loose-e3' }, { ply: 26, kind: 'weaker', fault: 'shelter' }], counts: { chances: 0, chancesTaken: 0 } });
+  assert.match(texts(b.work), /slow to bring out your queenside pieces\. Your knight on b1 and bishop on c1 were still at home on move 12/);
+  assert.match(texts(b.work), /left a piece where I could take it twice \(moves 9 and 12\)/, 'the same move tried twice counts once');
+  assert.match(texts(b.work), /pawns away from your king once \(move 14\)/);
+  assert.equal(b.work[0].lesson, 'checks-captures-threats');
+  assert.ok(b.work.every((x) => x.lesson), 'everything to work on points at a lesson');
+  // Black: no centre pawn and a king that never castled
+  const odd = 'e4 a6 d4 h6 Nf3 b5 Bd3 Bb7 O-O e6 Re1 Nf6 Nbd2 Be7 c3 d6 a4 b4 cxb4 Nc6 b5 axb5 axb5 Rxa1 bxc6 Bxc6 Qc2 Kd7 Nb3 Ra8 Bd2 Qg8'.split(' ');
+  const c = gameReview(odd, 'b', { tags: [], counts: {} });
+  assert.match(texts(c.work), /did not get a pawn into the centre\. Pawns on e5 and d5/);
+  assert.match(texts(c.work), /Your king moved on move 14, so you could not castle/);
+  // a game saved before slips were recorded: nothing is claimed about loose pieces
+  const old = gameReview(tidy, 'w', { tags: null, counts: {} });
+  assert.doesNotMatch(texts(old.good), /single piece/);
+  // too short to say anything
+  assert.equal(gameReview(['e4', 'e5', 'Nf3', 'Nc6'], 'w'), null);
+  // an endgame where the king comes out
+  const stats = gameStats('e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 d4 exd4 Qxd4 Qxd4 Nxd4 Bd7 Be3 O-O-O Nd2 Ne7 O-O-O Ng6 Nc4 Be7 Rd2 Rhe8 Rhd1 Bf8 f3 c5 Ne2 Bc6 Rxd8+ Rxd8 Rxd8+ Kxd8 Kd2 Ke8 Kd3 Bb5 b3 Ne5+ Kc3 Nxc4 bxc4 Bc6 Nf4 Bd6 Nd5 Kd7 Kd3 f6'.split(' '), 'w');
+  assert.ok(stats.endgameMoves >= 5 && stats.kingBest === 'd3', JSON.stringify([stats.endgameMoves, stats.kingBest]));
 });
 
 test('material: who has the extra pieces', () => {

@@ -220,7 +220,7 @@ try {
     await page.waitForSelector(`${PB}.interactive`, { timeout: 30000 });
   };
   const counts = { warned: 0, takenBack: 0, playedOn: 0, chances: 0, chancesTaken: 0, hints: 0 };
-  const italian = { v: 1, colour: 'w', level: 'steady', seed: 7, sans: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5'], flags: {}, sinceSlip: 99, slips: 0, counts };
+  const italian = { v: 1, colour: 'w', level: 'steady', seed: 7, sans: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5'], flags: {}, tags: [], sinceSlip: 99, slips: 0, counts };
 
   await page.goto(`${BASE}#home`);
   await page.waitForSelector('.hero');
@@ -286,6 +286,8 @@ try {
   await page.waitForSelector('.coach-say.warn', { timeout: 40000 });
   ok(/can never castle/.test(await coachText()) && await moveCount() === 7, 'a move that loses nothing but spoils the position is stopped and explained');
   ok(await page.locator('.coach-say a[href="#lesson-king-safety"]').count() === 1, 'with a pointer to the lesson on it');
+  st = await store();
+  ok(st.game.tags.some((t) => t.kind === 'weaker' && t.fault === 'king-walk') && st.game.tags.some((t) => t.fault === 'rim'), 'the kind of each slip is kept for the rundown at the end');
   await page.getByRole('button', { name: 'Show a better move' }).click();
   await page.waitForFunction(() => document.querySelector('.coach-text')?.textContent.includes('A better move was'), null, { timeout: 60000 });
   ok(/A better move was 4\.\S+\. \S/.test((await coachText()).replace(/\n+/g, ' ')), 'the better move comes with what it does');
@@ -328,7 +330,28 @@ try {
   ok(await page.locator('.game-recap li').count() === 1 && await page.locator('.game-recap a[href="#lesson-checks-captures-threats"]').count() === 1, 'the end of the game recaps the warned moves and points to a lesson');
   await page.getByRole('button', { name: 'Play again' }).click();
   await page.waitForSelector('.setup');
-  ok((await page.locator('.setup').innerText()).includes('1 played, 1 won'), 'the set-up screen shows the games so far');
+
+  // the rundown after a game: what went well and what to work on, counted from the moves
+  const legal = ['e4', 'e5', 'Nf3', 'd6', 'Bc4', 'h6', 'Nc3', 'a6', 'd3', 'b5', 'Bb3', 'Bg4', 'O-O', 'a5', 'a3', 'a4', 'Ba2', 'Nc6', 'Nxe5', 'Bxd1', 'Bxf7+', 'Ke7'];
+  await putGame({ ...italian, colour: 'w', level: 'gentle', sans: legal, notes: [], tags: [{ ply: 8, kind: 'weaker', fault: 'flank-pawn' }] });
+  await playMove({ from: 'c3', to: 'd5' }, PB);
+  await page.waitForSelector('.game-summary', { timeout: 30000 });
+  const rundown = (await page.locator('.game-rundown').innerText()).replace(/\n+/g, ' ');
+  ok(/What you did well/.test(rundown) && /You castled on move 7/.test(rundown) && /pawn in the centre/.test(rundown), 'after the game the coach says what went well');
+  ok(!/What to work on/.test(rundown) || await page.locator('.game-rundown a[href^="#lesson-"]').count() >= 1, 'and anything to work on points to a lesson');
+  await page.getByRole('button', { name: 'Play again' }).click();
+  await page.waitForSelector('.setup');
+  // giving a game up half way still gets the rundown
+  await putGame({ ...italian, colour: 'w', level: 'gentle', sans: legal.slice(0, 18), notes: [], tags: [{ ply: 14, kind: 'hangs', fault: null }, { ply: 16, kind: 'hangs', fault: null }] });
+  await page.getByRole('button', { name: 'New game' }).click();
+  await page.getByRole('button', { name: 'Yes, new game' }).click();
+  await page.waitForSelector('.game-rundown');
+  st = await store();
+  ok(/left a piece where I could take it twice \(moves 8 and 9\)/.test(await coachText()) && st.game === null, 'a game given up half way gets a rundown too');
+  ok(await page.locator('.game-rundown a[href="#lesson-checks-captures-threats"]').count() === 1, 'with a link to the lesson');
+  await page.getByRole('button', { name: 'New game' }).click();
+  await page.waitForSelector('.setup');
+  ok((await page.locator('.setup').innerText()).includes('2 played, 2 won'), 'the set-up screen shows the games so far');
 
     // ---------------------------------------------------------------- menus
   console.log('Menus');

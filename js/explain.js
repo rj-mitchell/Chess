@@ -14,7 +14,7 @@ export const LESSON_TITLES = {
   'opening-principles': 'Opening principles', 'king-safety': 'Keep your king safe', 'piece-activity': 'Active pieces',
   'pawn-weaknesses': 'Weak pawns', outposts: 'Outposts', 'open-files': 'Rooks need open files', pins: 'Pins',
   'passed-pawns': 'Passed pawns', 'king-in-the-endgame': 'The king joins in', 'when-to-trade': 'When to trade pieces',
-  forks: 'Forks', 'discovered-attacks': 'Discovered attacks',
+  forks: 'Forks', 'discovered-attacks': 'Discovered attacks', 'checks-captures-threats': 'Look before you move',
 };
 
 // ------------------------------------------------------------ board helpers
@@ -251,6 +251,8 @@ export function moveFacts(fen, uci, me, pv = []) {
   // pieces left where they can be taken: the one that moved, or one that was already under attack
   for (const p of piecesOf(after, c)) {
     if (PIECE_VALUE[p.type] < 3 || !inDanger(after, p.square)) continue;
+    // a piece that has just taken something worth as much is being swapped, not left hanging
+    if (p.square === mv.to && mv.captured && PIECE_VALUE[mv.captured] >= PIECE_VALUE[p.type]) continue;
     const text = p.square === mv.to
       ? `On ${mv.to} ${own} ${PIECE_NAME[p.type]} is attacked and not safely protected.`
       : `${Own} ${PIECE_NAME[p.type]} on ${p.square} is attacked and not safely protected.`;
@@ -372,7 +374,7 @@ export function explainWeaker(fen, uci, before, after) {
     lesson ||= good[0].lesson;
   } else better.push(`${bestSan} was ${special ? 'much stronger' : 'better'}.`);
   const points = sacrifice ? [] : good.slice(0, 2).filter((f, i) => i === 0 || f.weight >= 4).map((f) => f.text);
-  return { why, allows, better, points, sacrifice, special, lesson, bestSan, moved: mv?.san };
+  return { why, allows, better, points, sacrifice, special, lesson, bestSan, moved: mv?.san, fault: faults[0]?.id || null };
 }
 
 /** Does this move give up material straight away: a piece put where it can be taken, or used to take something cheaper? */

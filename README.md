@@ -28,6 +28,13 @@ to play full games against, built for learning rather than for winning.
     castle, a knight on the edge, a piece left loose, time wasted in the opening) and says what
     the better move does instead, with a pointer to the lesson on it. A clear one stops the
     game; a small one gets a remark and a `?!` in the move list, and the game goes on.
+  - A swap is never called a loss. Taking a queen and being taken back is an exchange, and the
+    coach counts what your own capture took before it says a move loses anything.
+  - After the game (or when you give one up half way) the coach gives a rundown: up to three
+    things you did well and three to work on, each with its lesson. It is counted from the
+    game itself: centre pawns in the opening, which pieces were still at home on move 12, when
+    you castled, pieces left to be taken, chances taken, rooks on open files, swaps when ahead
+    or behind, and what the king did in the endgame.
   - When the better move is not obvious, "Show a better move" asks the engine for the idea
     behind it. A sacrifice is played out until it pays off, or until the coach can say what it
     buys ("my king has been dragged out to e6"). A quiet move is checked for a threat behind it.
@@ -72,6 +79,7 @@ Pages to deploy this branch from the repository root.
 | `js/play.js` | Play the coach: set-up, the game screen, warnings, take-backs, hints |
 | `js/coach.js` | The coach's judgement: grading a move, what a line wins, which move it plays, when it slips |
 | `js/explain.js` | The coach's reasons in words: what a quiet move does for a position, and the idea behind a sacrifice |
+| `js/review.js` | The rundown after a game: what went well and what to work on, counted from the moves and the warnings |
 | `js/engine.js` | Runs Stockfish in a background worker and talks to it |
 | `js/vendor/stockfish/` | [Stockfish.js](https://github.com/nmrugg/stockfish.js) 19, small single-threaded build (GPLv3) |
 | `js/store.js` | Saved progress, rating, review schedule and the game in progress |

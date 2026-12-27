@@ -9,6 +9,7 @@ import {
   slipLine, foundLine, chanceHint, retryNudge, playUci, seeded, tellLine, imbalance, materialWords,
 } from './coach.js';
 import { explainWeaker, explainIdea, LESSON_TITLES } from './explain.js';
+import { gameReview } from './review.js';
 import { masthead } from './views.js';
 import { store } from './store.js';
 import { h, append, sleep, plural, loadJson } from './util.js';
@@ -18,6 +19,7 @@ import { h, append, sleep, plural, loadJson } from './util.js';
 const GENERAL_OPENINGS = new Set(["King's Pawn Game", "Queen's Pawn Game", "King's Knight Opening", 'Zukertort Opening', 'Indian Defence']);
 const OPENING_LESSONS = [[/^Italian Game/, 'italian-game'], [/^Queen's Gambit/, 'queens-gambit']];
 const lessonLink = (id) => (id && LESSON_TITLES[id] ? h('p.lesson-pointer', 'There is a lesson on this: ', h('a', { href: `#lesson-${id}` }, LESSON_TITLES[id]), '.') : null);
+const lessonAnchor = (id) => (id && LESSON_TITLES[id] ? h('a', { href: `#lesson-${id}` }, LESSON_TITLES[id]) : null);
 const bookKey = (chess) => chess.fen().split(' ').slice(0, 2).join(' ');
 /** "the Italian Game", but "Petrov's Defence" with no "the". */
 const withArticle = (family) => (/^(?!King's|Queen's|Bishop's)\S+'s /.test(family) ? family : `the ${family}`);
@@ -78,7 +80,7 @@ function setupScreen(root) {
 
 export function newGame(colour, level, seed = Math.floor(Math.random() * 2 ** 31)) {
   return {
-    v: 1, colour, level, seed, sans: [], flags: {}, notes: [], sinceSlip: 99, slips: 0,
+    v: 1, colour, level, seed, sans: [], flags: {}, notes: [], tags: [], sinceSlip: 99, slips: 0,
     counts: { warned: 0, takenBack: 0, playedOn: 0, chances: 0, chancesTaken: 0, hints: 0 },
   };
 }
@@ -351,6 +353,7 @@ class CoachGame {
       notes = r ? [r.why[0] || (r.special ? null : 'That is not quite the best.'), r.better.join(' ')] : [verdict.text];
       const i = this.ply - 1;
       this.g.flags[i] = 'inaccuracy';
+      this.tag(i, verdict);
       (this.g.notes ||= []).push({ move: `${Math.floor(i / 2) + 1}${i % 2 ? '...' : '.'}${this.g.sans[i]}`, text: notes.join(' '), back: false });
       this.better = better;
     }
@@ -363,11 +366,27 @@ class CoachGame {
     await this.coachMove(after, { notes });
   }
 
+  /** Keep what kind of slip a move was, for the rundown at the end. Games saved before this have no list. */
+  tag(ply, verdict) {
+    if (this.g.tags) this.g.tags.push({ ply, kind: verdict.kind, fault: verdict.reasons?.fault || null });
+  }
+
+  /** What went well and what to work on, counted from the moves of the game. */
+  rundown() {
+    const review = gameReview(this.g.sans, this.me, { tags: this.g.tags || null, counts: this.g.counts });
+    if (!review || (!review.good.length && !review.work.length)) return null;
+    const items = (bag) => h('ul', bag.map((x) => h('li', x.text, lessonAnchor(x.lesson) ? [' Lesson: ', lessonAnchor(x.lesson), '.'] : null)));
+    return h('div.game-rundown',
+      review.good.length ? [h('p.recap-title.went-well', 'What you did well'), items(review.good)] : null,
+      review.work.length ? [h('p.recap-title.work-on', 'What to work on'), items(review.work)] : null);
+  }
+
   warn(verdict, fenBefore, after, over, better) {
     const i = this.ply - 1;
     const r = verdict.reasons;
     this.g.flags[i] = verdict.grade;
     this.g.counts.warned++;
+    this.tag(i, verdict);
     const label = `${Math.floor(i / 2) + 1}${i % 2 ? '...' : '.'}${this.g.sans[i]}`;
     (this.g.notes ||= []).push({ move: label, text: r?.why[0] || r?.allows || verdict.text, back: false });
     this.save();
@@ -601,7 +620,14 @@ class CoachGame {
     this.board.setMovable(null);
     this.speak(['Give up this game and start a new one?']);
     this.setActions([
-      { label: 'Yes, new game', primary: true, run: () => { store.clearGame(); show(this.root); } },
+      { label: 'Yes, new game', primary: true, run: () => {
+        const rundown = this.rundown();
+        store.clearGame();
+        if (!rundown) { show(this.root); return; }
+        // a game given up half way still has something to teach
+        this.speak([h('p.coach-head', 'Before you go, here is how that game went.'), rundown]);
+        this.setActions([{ label: 'New game', primary: true, run: () => show(this.root) }, { label: 'Back to the lessons', href: '#home' }]);
+      } },
       { label: 'Keep playing', plain: true, run: () => { this.ui.sayEl.innerHTML = keepText; this.ui.bubble.className = keepTone; this.yourTurn(null); } },
     ]);
   }
@@ -625,9 +651,10 @@ class CoachGame {
       this.setShare(50);
     }
     const n = this.g.counts;
+    const rundown = this.rundown();
     const summary = h('ul.game-summary',
       h('li', n.warned ? `I warned you about ${plural(n.warned, 'mistake')}. You took ${n.takenBack} back.` : 'I did not have to warn you about a single mistake.'),
-      n.chances ? h('li', `I left you ${plural(n.chances, 'chance')}. You took ${n.chancesTaken}.`) : null,
+      n.chances && !rundown?.textContent.includes('I slipped') ? h('li', `I left you ${plural(n.chances, 'chance')}. You took ${n.chancesTaken}.`) : null,
       n.hints ? h('li', `You asked for a hint on ${plural(n.hints, 'move')}.`) : null);
     const notes = (this.g.notes || []).slice(-6);
     const recap = notes.length ? h('div.game-recap',
@@ -638,7 +665,7 @@ class CoachGame {
     this.ui.advantage.textContent = verdictWords;
     this.ui.bar.setAttribute('aria-label', verdictWords);
     store.finishGame(result);
-    this.speak([h('p.coach-head', head), text, summary, recap], result === 'won' ? 'good' : '');
+    this.speak([h('p.coach-head', head), text, rundown, summary, recap], result === 'won' ? 'good' : '');
     this.setActions([
       { label: 'Play again', primary: true, run: () => show(this.root) },
       { label: 'Back to the lessons', href: '#home' },

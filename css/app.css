@@ -474,6 +474,10 @@ button { font: inherit; color: inherit; }
 .recap-title { font-weight: 700; }
 .game-recap ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.25rem; }
 .recap-back { color: var(--good); font-weight: 700; }
+.game-rundown { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.97rem; }
+.game-rundown ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.game-rundown .recap-title { margin-top: 0.25rem; }
+.game-rundown .went-well { color: var(--good); }
 
 /* play the coach: material and opening name */
 .status { display: flex; flex-direction: column; gap: 0.3rem; }
