@@ -8,6 +8,7 @@ import {
   pickReply, slipDue, pickSlip, chanceHint, seeded, playUci, tellLine, shownLine, imbalance, materialWords, slipLine,
 } from '../../js/coach.js';
 import { moveFacts, explainWeaker, explainIdea, givesUp, compensation, passFen } from '../../js/explain.js';
+import { swapStory, bearingOn } from '../../js/coach.js';
 import { gameReview, gameStats } from '../../js/review.js';
 import { readFileSync } from 'node:fs';
 import { blank } from '../../js/store.js';
@@ -333,6 +334,40 @@ test('rundown: what went well and what to work on, counted from the game', () =>
   // an endgame where the king comes out
   const stats = gameStats('e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 d4 exd4 Qxd4 Qxd4 Nxd4 Bd7 Be3 O-O-O Nd2 Ne7 O-O-O Ng6 Nc4 Be7 Rd2 Rhe8 Rhd1 Bf8 f3 c5 Ne2 Bc6 Rxd8+ Rxd8 Rxd8+ Kxd8 Kd2 Ke8 Kd3 Bb5 b3 Ne5+ Kc3 Nxc4 bxc4 Bc6 Nf4 Bd6 Nd5 Kd7 Kd3 f6'.split(' '), 'w');
   assert.ok(stats.endgameMoves >= 5 && stats.kingBest === 'd3', JSON.stringify([stats.endgameMoves, stats.kingBest]));
+});
+
+test('judging: a protected piece that is lost is explained by counting', () => {
+  // Black has just pushed the pawn to d5. Pawn, knight and bishop attack it; only knight and queen protect it.
+  const before = 'r4rk1/pppq1ppp/2np1n2/4p3/2P5/2NPPB2/P2Q1PPP/3R1RK1 b - - 0 1';
+  const after = 'r4rk1/pppq1ppp/2n2n2/3pp3/2P5/2NPPB2/P2Q1PPP/3R1RK1 w - - 0 2';
+  assert.deepEqual(bearingOn(after, 'd5', 'w').map((x) => x.type), ['p', 'n', 'b']);
+  assert.deepEqual(bearingOn(after, 'd5', 'b').map((x) => x.type), ['n', 'q']);
+  const v = judgeMove(before, 'd6d5', [{ move: 'a7a6', cp: 0, mate: null, pv: ['a7a6'] }],
+    [{ move: 'c4d5', cp: 120, mate: null, pv: ['c4d5', 'c6b4', 'e3e4'] }]);
+  assert.equal(v.kind, 'hangs');
+  assert.equal(v.text, 'That move loses your pawn. I have three pieces attacking d5: my pawn, knight and bishop. You have only two protecting it: your knight and queen.');
+  assert.deepEqual(v.refutation, ['c4d5', 'f6d5', 'c3d5', 'd7d5', 'f3d5'], 'the line shown is the taking back the player was counting on');
+  assert.deepEqual(v.refutationTold, ['I take your pawn on d5 with my pawn.', 'Say you take back with your knight.', 'Then I take again with my knight.', 'Say you take back with your queen.', 'Then I take again with my bishop.']);
+  assert.match(v.refutationEnd, /you run out of pieces first\. The best you can do is let the pawn go\./);
+  // pieces lined up behind one another are counted: two rooks against one
+  const rooks = swapStory('3r2k1/5ppp/8/3p4/8/8/3R1PPP/3R2K1 w - - 0 1', 'd5');
+  assert.equal(rooks.kind, 'count');
+  assert.match(rooks.text, /two pieces attacking d5: my two rooks\. You have only one protecting it: your rook\./);
+  // protected, but taken by something worth less
+  const cheap = swapStory('rnbqkb1r/ppp1pppp/8/3p4/3Pn3/5P2/PPP1P1PP/RNBQKBNR w KQkq - 0 1', 'e4');
+  assert.equal(cheap.kind, 'cheaper');
+  assert.match(cheap.text, /is protected, but I can take it with my pawn\. A pawn is worth less than a knight/);
+  // nothing protects it
+  assert.equal(swapStory(fenAfter('e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'Ba6'), 'a6').kind, 'free');
+  // enough defenders: no story, because nothing is lost
+  assert.equal(swapStory(fenAfter('e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'd3'), 'e4'), null);
+  assert.equal(swapStory('3r2k1/5ppp/8/3p4/8/8/3R1PPP/6K1 w - - 0 1', 'd5'), null, 'one attacker, one defender, and the attacker is worth more');
+  // a king cannot take back onto an attacked square, so it is not counted as if it could
+  const king = swapStory('6k1/5ppp/8/8/8/3p4/3KR1PP/3R4 b - - 0 1', 'd3');
+  assert.ok(king === null || king.kind !== 'count' || king.line.length === 2 * king.defenders.length + 1);
+  // the same counting is used when the piece is only left loose, not lost at once
+  const loose = moveFacts(before, 'd6d5', 'b').bad.find((f) => f.id === 'loose-d5');
+  assert.ok(!loose, 'a pawn is not reported as a loose piece');
 });
 
 test('material: who has the extra pieces', () => {

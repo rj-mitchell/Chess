@@ -331,6 +331,17 @@ try {
   await page.getByRole('button', { name: 'Play again' }).click();
   await page.waitForSelector('.setup');
 
+  // a protected pawn that is lost all the same: the coach counts the attackers and the defenders
+  await putGame({ ...italian, colour: 'w', level: 'steady', sans: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Nf6', 'd3', 'Bc5', 'Nc3', 'd6'], notes: [] });
+  await playMove({ from: 'd3', to: 'd4' }, PB);
+  await page.waitForSelector('.coach-say.warn', { timeout: 40000 });
+  ok(/three pieces attacking d4: my pawn, knight and bishop\. You have only two protecting it: your knight and queen\./.test(await coachText()), 'a piece with more attackers than defenders is explained by counting them');
+  await page.getByRole('button', { name: 'Show me why' }).click();
+  await page.waitForFunction(() => document.querySelector('.coach-text')?.textContent.includes('take your move back'), null, { timeout: 60000 });
+  ok(/Say you take back with your knight\..*Then I take again with my knight\..*you run out of pieces first/.test((await coachText()).replace(/\n+/g, ' ')), 'and Show me why plays the taking back out to the end');
+  await page.getByRole('button', { name: 'Take it back' }).click();
+  await page.waitForSelector(`${PB}.interactive`);
+
   // the rundown after a game: what went well and what to work on, counted from the moves
   const legal = ['e4', 'e5', 'Nf3', 'd6', 'Bc4', 'h6', 'Nc3', 'a6', 'd3', 'b5', 'Bb3', 'Bg4', 'O-O', 'a5', 'a3', 'a4', 'Ba2', 'Nc6', 'Nxe5', 'Bxd1', 'Bxf7+', 'Ke7'];
   await putGame({ ...italian, colour: 'w', level: 'gentle', sans: legal, notes: [], tags: [{ ply: 8, kind: 'weaker', fault: 'flank-pawn' }] });

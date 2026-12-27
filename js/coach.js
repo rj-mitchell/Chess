@@ -279,6 +279,97 @@ export function tellLine(fen, ucis, me) {
   return out;
 }
 
+// ------------------------------------------------------------ counting attackers and defenders
+const NUMBER = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
+const cost = (type) => (type === 'k' ? 100 : PIECE_VALUE[type]);
+
+/**
+ * The pieces of one colour that bear on a square, cheapest first. A piece lined up behind another counts too:
+ * a rook behind a rook, or a bishop behind a pawn that attacks the square.
+ */
+export function bearingOn(fen, sq, colour) {
+  const chess = new Chess(fen);
+  const found = [];
+  for (let pass = 0; pass < 6; pass++) {
+    const fresh = chess.attackers(sq, colour).filter((a) => !found.some((f) => f.square === a));
+    if (!fresh.length) break;
+    for (const a of fresh) {
+      const type = chess.get(a).type;
+      found.push({ square: a, type });
+      if (type !== 'k') chess.remove(a);        // look through it at whatever stands behind
+    }
+  }
+  return found.sort((a, b) => cost(a.type) - cost(b.type));
+}
+
+/** "pawn, knight and bishop", or "two rooks and queen" */
+function namePieces(types) {
+  const groups = [];
+  for (const t of types) { const g = groups.find((x) => x.t === t); if (g) g.n++; else groups.push({ t, n: 1 }); }
+  const parts = groups.map((g) => (g.n === 1 ? PIECE_NAME[g.t] : `${NUMBER[g.n]} ${PIECE_NAME[g.t]}s`));
+  return parts.length <= 1 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`;
+}
+
+/**
+ * Why the player's piece on `sq` is lost even though it is protected, with the side to move doing the taking.
+ * Either more pieces attack it than protect it, or it can be taken by something worth less. Returns null when
+ * neither is the story, or
+ *   { kind: 'count' | 'cheaper' | 'free', text, line, told, end, attackers, defenders }
+ * where `line` is the taking and taking back on that square and `told` says each move of it in words.
+ */
+export function swapStory(fen, sq) {
+  const chess = new Chess(fen);
+  const coach = chess.turn(), player = coach === 'w' ? 'b' : 'w';
+  const victim = chess.get(sq);
+  if (!victim || victim.color !== player || victim.type === 'k') return null;
+  const attackers = bearingOn(fen, sq, coach), defenders = bearingOn(fen, sq, player);
+  if (!attackers.length) return null;
+  const name = PIECE_NAME[victim.type];
+  if (!defenders.length) return { kind: 'free', text: `Your ${name} on ${sq} is attacked and nothing protects it.`, line: [], told: [], end: '', attackers, defenders };
+
+  // play the captures out, each side taking with its cheapest piece for as long as it legally can
+  const line = [], movers = [], won = [];
+  for (let i = 0; i < 12; i++) {
+    const caps = chess.moves({ verbose: true }).filter((m) => m.to === sq && m.captured && (!m.promotion || m.promotion === 'q'));
+    if (!caps.length) break;
+    const m = caps.sort((a, b) => cost(a.piece) - cost(b.piece))[0];
+    chess.move(m);
+    line.push(m.from + m.to + (m.promotion || ''));
+    movers.push(m.piece);
+    won.push(PIECE_VALUE[m.captured]);
+  }
+  if (!line.length) return null;
+  // work back from the end: a side takes only if that comes out ahead
+  const value = new Array(won.length + 1).fill(0);
+  for (let i = won.length - 1; i >= 0; i--) value[i] = won[i] - Math.max(0, value[i + 1]);
+  if (value[0] < 1) return null;                 // the piece is safe enough after all
+  const takesBack = value.length > 1 && value[1] > 0;   // is taking back the player's best?
+
+  if (cost(movers[0]) < PIECE_VALUE[victim.type] && line.length >= 2) {
+    const mine = PIECE_NAME[movers[0]];
+    return {
+      kind: 'cheaper', attackers, defenders, line: line.slice(0, 2),
+      text: `Your ${name} on ${sq} is protected, but I can take it with my ${mine}. A ${mine} is worth less than a ${name}, so the swap is good for me.`,
+      told: [`I take your ${name} on ${sq} with my ${mine}.`, `Say you take back with your ${PIECE_NAME[movers[1]]}.`],
+      end: `You get my ${mine}, but it cost you a ${name}.`,
+    };
+  }
+  // more attackers than defenders, and every one of them really can take
+  if (attackers.length > defenders.length && line.length === 2 * defenders.length + 1) {
+    const a = attackers.length, d = defenders.length;
+    const told = line.map((_, i) => (i === 0 ? `I take your ${name} on ${sq} with my ${PIECE_NAME[movers[0]]}.`
+      : i % 2 ? `Say you take back with your ${PIECE_NAME[movers[i]]}.`
+        : `Then I take again with my ${PIECE_NAME[movers[i]]}.`));
+    return {
+      kind: 'count', attackers, defenders, line, told,
+      text: `I have ${NUMBER[a]} pieces attacking ${sq}: my ${namePieces(attackers.map((x) => x.type))}. `
+        + `You have only ${NUMBER[d]} protecting it: your ${namePieces(defenders.map((x) => x.type))}.`,
+      end: `Each time you take back, I take again, and you run out of pieces first.${takesBack ? '' : ` The best you can do is let the ${name} go.`}`,
+    };
+  }
+  return null;
+}
+
 // ------------------------------------------------------------ judging the player's move
 /**
  * Judge a move the player has made.
@@ -409,7 +500,15 @@ export function judgeMove(fen, uci, before, after, ended = null) {
     result.refutationEnd = endWords('I', punish.lost, wonBack);
     if (!couldWin && missed.gain >= 0) result.betterWhy = 'It keeps your pieces safe.';
     const taken = r1?.captured;
-    if (taken && punish.simple && !played.captured && Math.abs(-got - PIECE_VALUE[taken]) <= 1) {
+    // a protected piece that is lost all the same: say how the counting goes
+    const story = taken && !r1.flags.includes('e') ? swapStory(afterFen, r1.to) : null;
+    if (story && story.kind !== 'free') {
+      const simple = !played.captured && Math.abs(-got - PIECE_VALUE[taken]) <= 1;
+      result.text = `${simple ? `That move loses your ${PIECE_NAME[taken]}.` : `That move loses ${describeSwing(punish.lost, wonBack)}.`} ${story.text}`;
+      result.refutation = story.line;
+      result.refutationTold = story.told;
+      result.refutationEnd = story.kind === 'count' ? story.end : `${story.end} ${result.refutationEnd}`;
+    } else if (taken && punish.simple && !played.captured && Math.abs(-got - PIECE_VALUE[taken]) <= 1) {
       // the simple case: the first capture, and any taking back on that square, is the whole story
       result.text = `That move loses your ${PIECE_NAME[taken]}. I can take it on ${r1.to}.`;
     } else {

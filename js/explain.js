@@ -6,7 +6,7 @@
 // For moves whose point lies deeper (a sacrifice, or a quiet move with a threat behind it) it asks the
 // engine for the follow-up and tells that instead.
 import { Chess } from './vendor/chess.js';
-import {
+import { swapStory,
   PIECE_NAME, PIECE_VALUE, playUci, material, tellLine, shownLine, describeSwing, winPercent, advantageWords, sanOf,
 } from './coach.js';
 
@@ -253,7 +253,10 @@ export function moveFacts(fen, uci, me, pv = []) {
     if (PIECE_VALUE[p.type] < 3 || !inDanger(after, p.square)) continue;
     // a piece that has just taken something worth as much is being swapped, not left hanging
     if (p.square === mv.to && mv.captured && PIECE_VALUE[mv.captured] >= PIECE_VALUE[p.type]) continue;
-    const text = p.square === mv.to
+    // when it is the player's piece, say how the counting goes: nothing protects it, too few protect it,
+    // or something cheaper can take it
+    const story = c === me ? swapStory(after.fen(), p.square) : null;
+    const text = story ? story.text : p.square === mv.to
       ? `On ${mv.to} ${own} ${PIECE_NAME[p.type]} is attacked and not safely protected.`
       : `${Own} ${PIECE_NAME[p.type]} on ${p.square} is attacked and not safely protected.`;
     add(bad, `loose-${p.square}`, 6, text);

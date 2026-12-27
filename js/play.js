@@ -399,7 +399,7 @@ class CoachGame {
       let said;
       if (which === 'why') {
         // each move of the line is put into words as it is played
-        const told = tellLine(this.chess.fen(), verdict.refutation, this.me);
+        const told = verdict.refutationTold || tellLine(this.chess.fen(), verdict.refutation, this.me);
         await this.playLine(this.chess.fen(), verdict.refutation, this.ply, told);
         said = [...told, verdict.refutationEnd, 'Do you want to take your move back?'];
       } else {

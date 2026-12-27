@@ -28,6 +28,10 @@ to play full games against, built for learning rather than for winning.
     castle, a knight on the edge, a piece left loose, time wasted in the opening) and says what
     the better move does instead, with a pointer to the lesson on it. A clear one stops the
     game; a small one gets a remark and a `?!` in the move list, and the game goes on.
+  - A protected piece that is lost all the same is explained by counting: "I have three pieces
+    attacking d5: my pawn, knight and bishop. You have only two protecting it." Pieces lined up
+    behind one another count. "Show me why" then plays the taking back out until the defenders
+    run out. A piece taken by something worth less gets that reason.
   - A swap is never called a loss. Taking a queen and being taken back is an exchange, and the
     coach counts what your own capture took before it says a move loses anything.
   - After the game (or when you give one up half way) the coach gives a rundown: up to three
